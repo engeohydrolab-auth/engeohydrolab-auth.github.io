@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας · ΑΠΘ</title>
+<meta name="description" content="Διαδραστικές εκπαιδευτικές εφαρμογές τεχνικής γεωλογίας · Interactive educational applications in engineering geology · Aristotle University of Thessaloniki">
+<link rel="icon" href="assets/lab-logo.png">
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--soft:#f7f8fa;--blue:#1f6fd1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--blue)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 28px 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+header p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.logos{display:flex;align-items:center;gap:18px;flex-shrink:0}
+.logos img{height:92px;width:auto}.logos img.geo{height:90px}
+.lang{display:flex;gap:6px;margin:18px 0 0}
+.lang button{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--ink)}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lang button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.intro{max-width:760px;margin:18px 0 6px;color:#374151}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.app{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.app h3{margin:0;font-size:18px;font-weight:600;line-height:1.3}
+.app p{margin:0;color:#4b5563;font-size:15px;flex:1}
+.app .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.app .open{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:14px}
+.app .open:focus-visible,.app .pdf:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app .pdf{display:inline-block;padding:9px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px;color:var(--ink)}
+.ref{background:var(--soft);border-radius:12px;padding:16px 18px;font-size:15px}
+footer{margin-top:32px;padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer p{margin:0 0 8px}
+@media(max-width:760px){header{flex-direction:column-reverse;align-items:flex-start}.logos img{height:60px}.logos img.geo{height:56px}header h1{font-size:21px}.wrap{padding:16px 16px 0}}
+[data-l]{display:none}
+html[lang=el] [data-l=el],html[lang=en] [data-l=en]{display:revert}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1><span data-l="el">Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας</span><span data-l="en">Laboratory of Engineering Geology and Hydrogeology</span></h1>
+    <p><span data-l="el">Τμήμα Γεωλογίας · Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης</span><span data-l="en">School of Geology · Aristotle University of Thessaloniki</span></p>
+  </div>
+  <div class="logos"><img class="geo" src="assets/auth-geology.jpg" alt="Τμήμα Γεωλογίας ΑΠΘ · School of Geology AUTh"><img src="assets/lab-logo.png" alt="Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας · Laboratory of Engineering Geology and Hydrogeology"></div>
+</header>
+
+<div class="lang" role="group" aria-label="Γλώσσα / Language">
+  <button type="button" id="b-el" aria-pressed="true">Ελληνικά</button>
+  <button type="button" id="b-en" aria-pressed="false">English</button>
+</div>
+
+<p class="intro"><span data-l="el">Διαδραστικές εφαρμογές για τα μαθήματα τεχνικής γεωλογίας και γεωκινδύνων. Ανοίγουν σε οποιονδήποτε browser, σε υπολογιστή ή κινητό, χωρίς εγκατάσταση. Κάθε εφαρμογή περιλαμβάνει λύση βήμα-βήμα, σκαριφήματα των παραμέτρων, ασκήσεις με αυτόματο έλεγχο και βιβλιογραφία, και συνοδεύεται από έκθεση επαλήθευσης.</span><span data-l="en">Interactive applications for the courses in engineering geology and geohazards. They open in any web browser, on a computer or a phone, with no installation. Each application includes a step-by-step solution, sketches of the parameters, exercises with automatic checking and references, and comes with a validation report.</span></p>
+
+<h2><span data-l="el">Εφαρμογές</span><span data-l="en">Applications</span></h2>
+<div class="grid" id="apps"></div>
+
+<h2><span data-l="el">Βιβλιογραφία</span><span data-l="en">Reference</span></h2>
+<div class="ref">
+  <span data-l="el">Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωκίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις.</span><span data-l="en">Papathanassiou, G. (2022). <i>Engineering Geology and Geohazards</i> [Undergraduate textbook, in Greek]. Kallipos, Open Academic Editions.</span>
+  <a href="http://dx.doi.org/10.57713/kallipos-96">http://dx.doi.org/10.57713/kallipos-96</a>
+</div>
+
+<footer>
+  <p data-l="el"><b>Αποποίηση ευθύνης.</b> Οι εφαρμογές αναπτύχθηκαν από το Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας του Τμήματος Γεωλογίας ΑΠΘ αποκλειστικά για εκπαιδευτικούς σκοπούς. Οι υπολογισμοί βασίζονται σε απλουστευμένες μεθόδους της βιβλιογραφίας και δεν υποκαθιστούν την επαγγελματική μελέτη ούτε την κρίση έμπειρου μηχανικού ή γεωλόγου. Παρέχονται «ως έχουν», χωρίς καμία εγγύηση.</p>
+  <p data-l="en"><b>Disclaimer.</b> The applications were developed by the Laboratory of Engineering Geology and Hydrogeology, School of Geology, Aristotle University of Thessaloniki, for educational purposes only. The calculations are based on simplified methods from the literature and do not replace a professional design study or the judgement of an experienced engineer or geologist. They are provided “as is”, without warranty of any kind.</p>
+  <p><span data-l="el">Άδεια χρήσης: </span><span data-l="en">Licence: </span><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <p>Author: Dr. George Papathanassiou</p>
+</footer>
+</div>
+
+<script>
+{
+const APPS=[
+ ['kinematic-analysis','Κινηματική ανάλυση','Kinematic Analysis','Επίπεδη ολίσθηση, σφηνοειδής ολίσθηση και ανατροπή σε στερεόγραμμα, για έως 4 ασυνέχειες· γωνία τριβής κατά Patton ή Barton.','Planar sliding, wedge sliding and toppling on a stereonet, for up to 4 discontinuities; friction angle after Patton or Barton.'],
+ ['planar-sliding','Ανάλυση οριακής ισορροπίας βραχωδών πρανών','Limit Equilibrium Analysis of Rock Slopes','Επίπεδη ολίσθηση με ρωγμή εφελκυσμού, νερό, σεισμό και αγκύρωση· ανάλυση ευαισθησίας και Monte Carlo.','Planar sliding with tension crack, water, earthquake and rock bolts; sensitivity analysis and Monte Carlo.'],
+ ['wedge-failure','Σφηνοειδής αστοχία','Wedge Failure','Πλήρης λύση Hoek &amp; Bray με συνοχή, τριβή, νερό και σεισμό· στερεόγραμμα και πιθανότητα αστοχίας.','Hoek &amp; Bray comprehensive solution with cohesion, friction, water and earthquake; stereonet and probability of failure.'],
+ ['toppling','Αστοχία τύπου ανατροπής','Toppling','Ανατροπή τεμαχών σε κλιμακωτή βάση κατά Goodman &amp; Bray, με νερό και σεισμό.','Block toppling on a stepped base after Goodman &amp; Bray, with water and earthquake.'],
+ ['lpi-spt','Εκτίμηση Δείκτη Δυναμικού Ρευστοποίησης LPI','Liquefaction Potential Index (LPI)','Ρευστοποίηση από δεδομένα SPT κατά Youd et al. (2001) και Boulanger &amp; Idriss (2014)· LPI κατά Iwasaki et al.','Liquefaction from SPT data after Youd et al. (2001) and Boulanger &amp; Idriss (2014); LPI after Iwasaki et al.'],
+ ['geostatic-stresses','Υπολογισμός γεωστατικών τάσεων','Geostatic Stresses','Ολικές και ενεργές τάσεις, πίεση πόρων και οριζόντιες τάσεις σε στρωματωμένο έδαφος.','Total and effective stresses, pore water pressure and horizontal stresses in layered soil.'],
+ ['rhrs','Αξιολόγηση επικινδυνότητας βραχοκαταπτώσεων (RHRS)','RHRS · Rockfall Hazard Rating','Rockfall Hazard Rating System (Pierson et al. 1990) σε μονάδες SI· σενάρια παρέμβασης και ιεράρχηση πρανών.','Rockfall Hazard Rating System (Pierson et al. 1990) in SI units; remediation scenarios and ranking of slopes.']];
+const card=(L,a)=>{const g=L==='el';return `<div class="app" data-l="${L}"><h3>${g?a[1]:a[2]}</h3><p>${g?a[3]:a[4]}</p><div class="links"><a class="open" href="${L}/${a[0]}.html">${g?'Άνοιγμα εφαρμογής':'Open application'}</a><a class="pdf" href="${L}/validation/${a[0]}.pdf">${g?'Έκθεση επαλήθευσης (PDF)':'Validation report (PDF)'}</a></div></div>`;};
+document.getElementById('apps').innerHTML=APPS.map(a=>card('el',a)+card('en',a)).join('');
+const T={el:'Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας · ΑΠΘ',en:'Laboratory of Engineering Geology and Hydrogeology · AUTh'};
+function setLang(L,push){document.documentElement.lang=L;document.title=T[L];
+  document.getElementById('b-el').setAttribute('aria-pressed',L==='el');document.getElementById('b-en').setAttribute('aria-pressed',L==='en');
+  if(push)history.replaceState(null,'','#'+L);}
+document.getElementById('b-el').onclick=()=>setLang('el',true);
+document.getElementById('b-en').onclick=()=>setLang('en',true);
+const h=location.hash.slice(1);
+setLang(h==='en'||h==='el'?h:((navigator.language||'').toLowerCase().startsWith('el')?'el':'en'),false);
+}
+</script>
+</body>
+</html>
