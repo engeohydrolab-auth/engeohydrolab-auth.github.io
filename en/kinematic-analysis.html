@@ -203,10 +203,11 @@ small.lc{font-weight:400;color:var(--muted);font-size:12.5px}
       <div class="seg"><button data-sm="direct" class="on">σ<sub>n</sub> direct</button><button data-sm="calc">σ<sub>n</sub> from geometry</button></div>
       <div id="c_sn"></div>
       <div id="snCalc" style="display:none">
-        <div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>j</sub> − cotψ<sub>f</sub>]·sinψ<sub>j</sub>·cosψ<sub>j</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>f</sub>·tanψ<sub>j</sub>)<sup>1/2</sup></div></div>
+        <div class="seg" style="margin-bottom:8px"><button data-se="hb" class="on">Hoek &amp; Bray</button><button data-se="wm">W·cosψ<sub>j</sub>/A</button></div>
+        <div id="snEqHB"><div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>j</sub> − cotψ<sub>f</sub>]·sinψ<sub>j</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>f</sub>·tanψ<sub>j</sub>)<sup>1/2</sup></div></div></div><div id="snEqWM" style="display:none"><div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>j</sub> − cotψ<sub>f</sub>]·sinψ<sub>j</sub>·cosψ<sub>j</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>f</sub>·tanψ<sub>j</sub>)<sup>1/2</sup></div></div></div>
         <div class="p"><div class="top"><label>Discontinuity checked <small>ψ<sub>j</sub> = its dip</small></label></div><select id="snJ" class="full"></select></div>
         <div id="c_H"></div>
-        <p class="note" style="margin:2px 0 8px">Hoek &amp; Bray (1981), Wyllie &amp; Mah (2004): mean normal stress on the sliding plane, with a tension crack at its critical position, dry slope. Valid when ψ<sub>f</sub> &gt; ψ<sub>j</sub>.</p>
+        <p class="note" id="snNoteHB" style="margin:2px 0 8px">Hoek &amp; Bray (1981); Wyllie &amp; Mah (2004, ch. 6): equation and chart of the course for the normal stress on the sliding plane, with a tension crack at its critical position, dry slope. The equation gives the weight of the block per unit area of the plane (W/A). Valid when ψ<sub>f</sub> &gt; ψ<sub>j</sub>.</p><p class="note" id="snNoteWM" style="margin:2px 0 8px;display:none">Wyllie &amp; Mah (2004, ch. 1): σ<sub>n</sub> = W·cosψ<sub>j</sub>/A, the component of the weight normal to the plane per unit area. Same geometry (tension crack at its critical position, dry slope); the value is smaller than that of the Hoek &amp; Bray chart by the factor cosψ<sub>j</sub>. Valid when ψ<sub>f</sub> &gt; ψ<sub>j</sub>.</p>
       </div>
       <div id="c_gam"></div>
       <div class="res" id="snRes"></div>
@@ -271,7 +272,7 @@ small.lc{font-weight:400;color:var(--muted);font-size:12.5px}
         <div><h3>Planar sliding</h3><ol><li>The discontinuity daylights in the slope face: ψ<sub>f</sub> &gt; ψ<sub>j</sub>.</li><li>Its dip direction is roughly parallel to that of the face (±20°).</li><li>Its dip exceeds the friction angle: ψ<sub>j</sub> &gt; φ.</li></ol><p>Markland test: ψ<sub>f</sub> &gt; ψ<sub>j</sub> &gt; φ. On the stereonet, the dip vector of the discontinuity plots inside the red zone.</p></div>
         <div><h3>Wedge sliding</h3><ol><li>The line of intersection of the two discontinuities daylights in the face: its plunge is smaller than the apparent dip of the face in its trend.</li><li>The plunge of the intersection exceeds the friction angle: ψ<sub>i</sub> &gt; φ.</li></ol><p>Hocking test: if the dip direction of one discontinuity lies between the dip direction of the face and the trend of the intersection, sliding takes place on that plane only; otherwise along the line of intersection.</p></div>
         <div><h3>Toppling</h3><ol><li>Dip direction opposite to that of the face, ±20°.</li><li>General criterion: ψ<sub>j</sub> &gt; 70°.</li><li>Goodman (1980): ψ<sub>j</sub> ≥ (90° − ψ<sub>f</sub>) + φ.</li></ol><p>On the stereonet, the pole of the discontinuity plots inside the toppling zone, near the primitive circle, towards the dip direction of the face.</p></div>
-        <div><h3>Friction angle</h3><ol><li>Patton (1966): φ = φ<sub>b</sub> + i.</li><li>Barton (1973), Barton &amp; Choubey (1977): τ = σ<sub>n</sub>·tan[φ<sub>b</sub> + JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>)], hence i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>).</li><li>Weathered joint walls: φ<sub>r</sub> = (φ<sub>b</sub> − 20°) + 20·r/R.</li><li>JCS from the Schmidt hammer: log<sub>10</sub>JCS = 0.00088·γ·R + 1.01.</li><li>Normal stress σ<sub>n</sub>: direct input or from the slope geometry (Hoek &amp; Bray 1981): σ<sub>n</sub> = γ·H·[(1 − (z/H)²)·cotψ<sub>j</sub> − cotψ<sub>f</sub>]·sinψ<sub>j</sub>·cosψ<sub>j</sub> / [2(1 − z/H)], z/H = 1 − (cotψ<sub>f</sub>·tanψ<sub>j</sub>)<sup>1/2</sup>.</li></ol><p>On the stereonet, φ plots as a circle centred on the net with radius 90° − φ (the friction circle).</p></div>
+        <div><h3>Friction angle</h3><ol><li>Patton (1966): φ = φ<sub>b</sub> + i.</li><li>Barton (1973), Barton &amp; Choubey (1977): τ = σ<sub>n</sub>·tan[φ<sub>b</sub> + JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>)], hence i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>).</li><li>Weathered joint walls: φ<sub>r</sub> = (φ<sub>b</sub> − 20°) + 20·r/R.</li><li>JCS from the Schmidt hammer: log<sub>10</sub>JCS = 0.00088·γ·R + 1.01.</li><li>Normal stress σ<sub>n</sub>: direct input or from the slope geometry, with a tension crack at its critical position z/H = 1 − (cotψ<sub>f</sub>·tanψ<sub>j</sub>)<sup>1/2</sup>, by one of two methods: (a) Hoek &amp; Bray (1981), Wyllie &amp; Mah (2004, ch. 6), equation and chart of the course: σ<sub>n</sub> = γ·H·[(1 − (z/H)²)·cotψ<sub>j</sub> − cotψ<sub>f</sub>]·sinψ<sub>j</sub> / [2(1 − z/H)], which equals W/A; (b) Wyllie &amp; Mah (2004, ch. 1): σ<sub>n</sub> = W·cosψ<sub>j</sub>/A, i.e. the value of (a) multiplied by cosψ<sub>j</sub>.</li></ol><p>On the stereonet, φ plots as a circle centred on the net with radius 90° − φ (the friction circle).</p></div>
       </div>
     </section>
     <section class="tp" id="t_ex">
@@ -348,13 +349,15 @@ function apparentDip(dip,dd,tr){const c=Math.cos((tr-dd)*D2R);return c<=0?0:Math
 function between(a,b,c){const ac=adiff(c,a), ab=adiff(b,a);return ac>=0?(ab>=0&&ab<=ac):(ab<=0&&ab>=ac);}
 
 /* ---- mean normal stress on a sliding plane with a tension crack at its critical position, dry slope
-   σn/(γH) = [(1 − (z/H)²)·cotψp − cotψf]·sinψp·cosψp / [2(1 − z/H)],  z/H = 1 − (cotψf·tanψp)^1/2   (Hoek & Bray 1981; Wyllie & Mah 2004) ---- */
-function normalStressHB(gam,H,psiF,psiP){
+   (a) Hoek & Bray (1981), Wyllie & Mah (2004, ch. 6), course chart: σn/(γH) = [(1 − (z/H)²)·cotψp − cotψf]·sinψp / [2(1 − z/H)]  (= W/A)
+   (b) Wyllie & Mah (2004, ch. 1): σn = W·cosψp/A = (a)·cosψp;   z/H = 1 − (cotψf·tanψp)^1/2 ---- */
+function normalStressHB(gam,H,psiF,psiP,eq){
   if(!(psiP>0&&psiP<psiF&&psiF<90&&gam>0&&H>0))return null;
   const t=Math.tan(psiP*D2R), cf=1/Math.tan(psiF*D2R);
   const zH=1-Math.sqrt(cf*t);
-  const ratio=((1-zH*zH)/t-cf)*Math.sin(psiP*D2R)*Math.cos(psiP*D2R)/(2*(1-zH));
-  return {zH,ratio,sn:ratio*gam*H/1000};                                   // γ in kN/m³, H in m → σn in MPa
+  const ratioHB=((1-zH*zH)/t-cf)*Math.sin(psiP*D2R)/(2*(1-zH));        // Hoek & Bray chart = W/A
+  const ratio=eq==='wm'?ratioHB*Math.cos(psiP*D2R):ratioHB;              // Wyllie & Mah (2004, ch. 1): W·cosψp/A
+  return {zH,ratioHB,ratio,eq:eq==='wm'?'wm':'hb',sn:ratio*gam*H/1000};                                   // γ in kN/m³, H in m → σn in MPa
 }
 /* ---- friction angle: direct, Patton (φb + i), Barton (φb or φr + JRC·log10(JCS/σn)) ---- */
 function friction(f){
@@ -367,7 +370,7 @@ function friction(f){
     o.JCS=f.jcsMode==='schmidt'?Math.pow(10,0.00088*f.gam*f.RL+1.01):f.JCS;  // Deere & Miller chart, Barton & Choubey (1977)
     o.sn=f.sn;
     if(f.snMode==='calc'){                                                  // Hoek & Bray (1981), Wyllie & Mah (2004)
-      o.snHB=normalStressHB(f.gam,f.H,f.psiF,f.psiP);
+      o.snHB=normalStressHB(f.gam,f.H,f.psiF,f.psiP,f.snEq);
       if(!o.snHB){o.phi=NaN;o.err='The normal-stress equation applies only when 0° < ψ<sub>j</sub> < ψ<sub>f</sub> < 90° (the discontinuity daylights in the face). Choose another discontinuity or enter σ<sub>n</sub> directly.';return o;}
       o.sn=o.snHB.sn;
     }
@@ -465,7 +468,7 @@ const PRESETS=[
 const TYPES={B:'Bedding',J:'Joint',S:'Schistosity',F:'Fault'};
 const JRCPROF=[['—',null],['Stepped, rough (I)',20],['Stepped, smooth (II)',14],['Stepped, slickensided (III)',11],['Undulating, rough (IV)',14],['Undulating, smooth (V)',11],['Undulating, slickensided (VI)',7],['Planar, rough (VII)',2.5],['Planar, smooth (VIII)',1.5],['Planar, slickensided (IX)',0.5]];
 
-const S={face:{dip:60,dd:120},J:[],fr:{mode:'direct',phi:30,phib:28,i:4,weath:false,r:30,R:45,JRC:5,jcsMode:'direct',JCS:50,RL:40,gam:26,sn:0.1,snMode:'direct',H:20,snJ:0},lim:20,topple:'goodman',view:'all',net:'area',preset:'P1'};
+const S={face:{dip:60,dd:120},J:[],fr:{mode:'direct',phi:30,phib:28,i:4,weath:false,r:30,R:45,JRC:5,jcsMode:'direct',JCS:50,RL:40,gam:26,sn:0.1,snMode:'direct',snEq:'hb',H:20,snJ:0},lim:20,topple:'goodman',view:'all',net:'area',preset:'P1'};
 
 /* ---------- numeric controls ---------- */
 function numCtrl(id,sym,lab,mn,mx,st,get,set){
@@ -507,6 +510,7 @@ function buildStatic(){
     if(S.fr.snMode==='calc'){const cur=S.J[S.fr.snJ];if(!(cur&&cur.on&&cur.dip<S.face.dip)){const k=S.J.findIndex(j=>j.on&&j.dip>0&&j.dip<S.face.dip);if(k>=0)S.fr.snJ=k;}}
     syncFr();custom();update();});
   $('snJ').onchange=()=>{S.fr.snJ=+$('snJ').value;custom();update();};
+  document.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{S.fr.snEq=b.dataset.se;syncFr();custom();update();});
   $('weath').onchange=()=>{S.fr.weath=$('weath').checked;syncFr();custom();update();};
   $('topCrit').onchange=()=>{S.topple=$('topCrit').value;custom();update();};
   $('addJ').onclick=()=>{if(S.J.length<4){S.J.push({name:'J'+(S.J.length+1),dip:60,dd:wrap360(S.face.dd+90),type:'J',on:true});buildJoints();custom();update();}};
@@ -523,6 +527,8 @@ function syncFr(){
   document.querySelectorAll('[data-sm]').forEach(b=>b.classList.toggle('on',b.dataset.sm===S.fr.snMode));
   $('c_sn').style.display=S.fr.snMode==='direct'?'':'none';$('snCalc').style.display=S.fr.snMode==='calc'?'':'none';
   $('c_gam').style.display=(S.fr.jcsMode==='schmidt'||S.fr.snMode==='calc')?'':'none';
+  const wm=S.fr.snEq==='wm';document.querySelectorAll('[data-se]').forEach(b=>b.classList.toggle('on',b.dataset.se===(wm?'wm':'hb')));
+  $('snEqHB').style.display=wm?'none':'';$('snEqWM').style.display=wm?'':'none';$('snNoteHB').style.display=wm?'none':'';$('snNoteWM').style.display=wm?'':'none';
   snOptions();
   $('weath').checked=S.fr.weath;$('weathBox').style.display=S.fr.weath?'':'none';
 }
@@ -551,7 +557,7 @@ function buildJoints(){
 function loadPreset(id){
   const p=PRESETS.find(q=>q.id===id);if(!p)return;LOADING=true;
   S.preset=id;S.face={dip:p.face[0],dd:p.face[1]};
-  S.fr={...S.fr,weath:false,jcsMode:'direct',snMode:'direct',snJ:0,...p.fr};
+  S.fr={...S.fr,weath:false,jcsMode:'direct',snMode:'direct',snEq:'hb',snJ:0,...p.fr};
   S.J=p.J.map(([d,a,t],k)=>({name:'J'+(k+1),dip:d,dd:a,type:t,on:true}));
   S.lim=20;S.topple='goodman';$('topCrit').value='goodman';
   buildStatic2();buildJoints();syncFr();
@@ -599,7 +605,7 @@ function update(){
     if(S.fr.jcsMode==='schmidt')t+=L(`log<sub>10</sub>JCS = 0.00088·γ·R + 1.01 = 0.00088·${fmt(S.fr.gam,1)}·${fmt(S.fr.RL,0)} + 1.01 = ${fmt(Math.log10(F.JCS),3)} → JCS = ${fmt(F.JCS,0)}&nbsp;MPa`);
     if(F.snHB){const h=F.snHB,jn=jr.name;
       t+=L(`${jn}: ψ<sub>j</sub> = ${fmt(jr.dip,0)}°, ψ<sub>f</sub> = ${fmt(S.face.dip,0)}° → z/H = 1 − (cot${fmt(S.face.dip,0)}°·tan${fmt(jr.dip,0)}°)<sup>1/2</sup> = ${fmt(h.zH,3)}`);
-      t+=L(`σ<sub>n</sub>/(γH) = ${fmt(h.ratio,3)} → σ<sub>n</sub> = ${fmt(h.ratio,3)}·${fmt(S.fr.gam,1)}·${fmt(S.fr.H,1)} = ${fmt(h.sn*1000,0)}&nbsp;kPa = ${fmt(h.sn,3)}&nbsp;MPa`);}
+      t+=L((h.eq==='wm'?`σ<sub>n</sub>/(γH) = ${fmt(h.ratioHB,4)}·cos${fmt(jr.dip,0)}° = ${fmt(h.ratio,3)} (W·cosψ<sub>j</sub>/A)`:`σ<sub>n</sub>/(γH) = ${fmt(h.ratio,3)} (Hoek &amp; Bray)`)+` → σ<sub>n</sub> = ${fmt(h.ratio,3)}·${fmt(S.fr.gam,1)}·${fmt(S.fr.H,1)} = ${fmt(h.sn*1000,0)}&nbsp;kPa = ${fmt(h.sn,3)}&nbsp;MPa`);}
     t+=L(`i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>) = ${fmt(S.fr.JRC,1)}·log<sub>10</sub>(${fmt(F.JCS,0)}/${fmt(F.sn,F.sn<0.1?3:2)}) = ${fmt(F.i,1)}°`);
     t+=L(`φ = ${S.fr.weath?'φ<sub>r</sub>':'φ<sub>b</sub>'} + i = ${fmt(F.base,1)}° + ${fmt(F.i,1)}° = <b>${fmt(F.phi,1)}°</b>`);
   }
@@ -607,12 +613,12 @@ function update(){
   // results shown next to the inputs and in the main panel
   if(F.mode==='barton'){
     $('snRes').style.display=F.snHB?'':'none';
-    if(F.snHB)$('snRes').innerHTML=`σ<sub>n</sub> = <b>${fmt(F.sn*1000,0)} kPa</b> = ${fmt(F.sn,3)} MPa <span class="mut">(${jr.name}, ψ<sub>j</sub> = ${fmt(jr.dip,0)}°, z/H = ${fmt(F.snHB.zH,3)})</span>`;
+    if(F.snHB)$('snRes').innerHTML=`σ<sub>n</sub> = <b>${fmt(F.sn*1000,0)} kPa</b> = ${fmt(F.sn,3)} MPa <span class="mut">(${jr.name}, ψ<sub>j</sub> = ${fmt(jr.dip,0)}°, z/H = ${fmt(F.snHB.zH,3)}, ${F.snHB.eq==='wm'?'W·cosψ<sub>j</sub>/A':'Hoek &amp; Bray'})</span>`;
     $('iRes').innerHTML=`i = <b>${fmt(F.i,1)}°</b> → φ = ${fmt(F.base,1)}° + ${fmt(F.i,1)}° = <b>${fmt(F.phi,1)}°</b>`;
   }
   $('fsum').innerHTML=F.mode==='direct'?`Friction angle: <b>φ = ${fmt(F.phi,1)}°</b>`:
     F.mode==='patton'?`Friction angle: <b>φ = ${fmt(F.phi,1)}°</b> (φ<sub>b</sub> = ${fmt(S.fr.phib,1)}° + i = ${fmt(S.fr.i,1)}°)`:
-    `Friction angle (Barton): <b>φ = ${fmt(F.phi,1)}°</b> = ${S.fr.weath?'φ<sub>r</sub>':'φ<sub>b</sub>'} ${fmt(F.base,1)}° + i ${fmt(F.i,1)}° · σ<sub>n</sub> = ${fmt(F.sn*1000,0)} kPa${F.snHB?' (from geometry, '+jr.name+')':''} · JCS = ${fmt(F.JCS,0)} MPa`;
+    `Friction angle (Barton): <b>φ = ${fmt(F.phi,1)}°</b> = ${S.fr.weath?'φ<sub>r</sub>':'φ<sub>b</sub>'} ${fmt(F.base,1)}° + i ${fmt(F.i,1)}° · σ<sub>n</sub> = ${fmt(F.sn*1000,0)} kPa${F.snHB?' (from geometry, '+jr.name+', '+(S.fr.snEq==='wm'?'W·cosψ<sub>j</sub>/A':'Hoek &amp; Bray')+')':''} · JCS = ${fmt(F.JCS,0)} MPa`;
   // verdict cards
   const nm=j=>j.name;
   const pl=R.plane.filter(q=>q.ok).map(q=>nm(q.j));

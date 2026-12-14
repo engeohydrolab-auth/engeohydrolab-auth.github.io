@@ -202,10 +202,11 @@ small.lc{font-weight:400;color:var(--muted);font-size:12.5px}
       <div class="seg"><button data-sm="direct" class="on">σ<sub>n</sub> απευθείας</button><button data-sm="calc">σ<sub>n</sub> από τη γεωμετρία</button></div>
       <div id="c_sn"></div>
       <div id="snCalc" style="display:none">
-        <div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub>·cosψ<sub>α</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup></div></div>
+        <div class="seg" style="margin-bottom:8px"><button data-se="hb" class="on">Hoek &amp; Bray</button><button data-se="wm">W·cosψ<sub>α</sub>/A</button></div>
+        <div id="snEqHB"><div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup></div></div></div><div id="snEqWM" style="display:none"><div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub>·cosψ<sub>α</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup></div></div></div>
         <div class="p"><div class="top"><label>Ασυνέχεια που ελέγχεται <small>ψ<sub>α</sub> = η κλίση της</small></label></div><select id="snJ" class="full"></select></div>
         <div id="c_H"></div>
-        <p class="note" style="margin:2px 0 8px">Hoek &amp; Bray (1981), Wyllie &amp; Mah (2004): μέση ορθή τάση στο επίπεδο ολίσθησης, με εφελκυστική ρωγμή στην κρίσιμη θέση, ξηρές συνθήκες. Ισχύει όταν ψ<sub>π</sub> &gt; ψ<sub>α</sub>.</p>
+        <p class="note" id="snNoteHB" style="margin:2px 0 8px">Hoek &amp; Bray (1981)· Wyllie &amp; Mah (2004, κεφ. 6): τύπος και διάγραμμα του μαθήματος για την ορθή τάση στο επίπεδο ολίσθησης, με εφελκυστική ρωγμή στην κρίσιμη θέση, ξηρές συνθήκες. Ο τύπος δίνει το βάρος του τεμάχους ανά μονάδα εμβαδού του επιπέδου (W/A). Ισχύει όταν ψ<sub>π</sub> &gt; ψ<sub>α</sub>.</p><p class="note" id="snNoteWM" style="margin:2px 0 8px;display:none">Wyllie &amp; Mah (2004, κεφ. 1): σ<sub>n</sub> = W·cosψ<sub>α</sub>/A, η συνιστώσα του βάρους κάθετα στο επίπεδο ανά μονάδα εμβαδού. Ίδια γεωμετρία (εφελκυστική ρωγμή στην κρίσιμη θέση, ξηρές συνθήκες)· η τιμή είναι μικρότερη από του διαγράμματος Hoek &amp; Bray κατά τον παράγοντα cosψ<sub>α</sub>. Ισχύει όταν ψ<sub>π</sub> &gt; ψ<sub>α</sub>.</p>
       </div>
       <div id="c_gam"></div>
       <div class="res" id="snRes"></div>
@@ -270,7 +271,7 @@ small.lc{font-weight:400;color:var(--muted);font-size:12.5px}
         <div><h3>Επίπεδη ολίσθηση</h3><ol><li>Η ασυνέχεια «ανατέλλει» στο πρανές: ψ<sub>π</sub> &gt; ψ<sub>α</sub>.</li><li>Διεύθυνση κλίσης περίπου παράλληλη με του πρανούς (±20°).</li><li>Κλίση μεγαλύτερη από τη γωνία τριβής: ψ<sub>α</sub> &gt; φ.</li></ol><p>Δοκιμή Markland: ψ<sub>π</sub> &gt; ψ<sub>α</sub> &gt; φ. Στο στερεόγραμμα: το διάνυσμα κλίσης της ασυνέχειας πέφτει στην κόκκινη ζώνη.</p></div>
         <div><h3>Σφηνοειδής ολίσθηση</h3><ol><li>Η τομή των δύο ασυνεχειών «ανατέλλει» στο πρανές: η βύθισή της είναι μικρότερη από τη φαινόμενη κλίση του πρανούς στη διεύθυνσή της.</li><li>Βύθιση τομής μεγαλύτερη από τη γωνία τριβής: ψ<sub>τ</sub> &gt; φ.</li></ol><p>Δοκιμή Hocking: αν μεταξύ της διεύθυνσης κλίσης του πρανούς και της διεύθυνσης της τομής βρίσκεται η διεύθυνση κλίσης μιας ασυνέχειας, η ολίσθηση γίνεται πάνω σε αυτή· αλλιώς κατά μήκος της τομής.</p></div>
         <div><h3>Ανατροπή</h3><ol><li>Φορά κλίσης αντίρροπη του πρανούς, ±20°.</li><li>Γενικό κριτήριο: ψ<sub>α</sub> &gt; 70°.</li><li>Goodman (1980): ψ<sub>α</sub> ≥ (90° − ψ<sub>π</sub>) + φ.</li></ol><p>Στο στερεόγραμμα: ο πόλος της ασυνέχειας πέφτει στη ζώνη ανατροπής, κοντά στον περιμετρικό κύκλο, προς τη διεύθυνση κλίσης του πρανούς.</p></div>
-        <div><h3>Γωνία τριβής</h3><ol><li>Patton (1966): φ = φ<sub>b</sub> + i.</li><li>Barton (1973), Barton &amp; Choubey (1977): τ = σ<sub>n</sub>·tan[φ<sub>b</sub> + JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>)], άρα i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>).</li><li>Αποσαθρωμένα τοιχώματα: φ<sub>r</sub> = (φ<sub>b</sub> − 20°) + 20·r/R.</li><li>JCS από σφύρα Schmidt: log<sub>10</sub>JCS = 0,00088·γ·R + 1,01.</li><li>Ορθή τάση σ<sub>n</sub>: απευθείας ή από τη γεωμετρία (Hoek &amp; Bray 1981): σ<sub>n</sub> = γ·H·[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub>·cosψ<sub>α</sub> / [2(1 − z/H)], z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup>.</li></ol><p>Στο στερεόγραμμα η φ προβάλλεται ως κύκλος με κέντρο το κέντρο του δικτύου και ακτίνα 90° − φ.</p></div>
+        <div><h3>Γωνία τριβής</h3><ol><li>Patton (1966): φ = φ<sub>b</sub> + i.</li><li>Barton (1973), Barton &amp; Choubey (1977): τ = σ<sub>n</sub>·tan[φ<sub>b</sub> + JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>)], άρα i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>).</li><li>Αποσαθρωμένα τοιχώματα: φ<sub>r</sub> = (φ<sub>b</sub> − 20°) + 20·r/R.</li><li>JCS από σφύρα Schmidt: log<sub>10</sub>JCS = 0,00088·γ·R + 1,01.</li><li>Ορθή τάση σ<sub>n</sub>: απευθείας ή από τη γεωμετρία, με εφελκυστική ρωγμή στην κρίσιμη θέση z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup>, με μία από δύο μεθόδους: (α) Hoek &amp; Bray (1981), Wyllie &amp; Mah (2004, κεφ. 6), τύπος και διάγραμμα του μαθήματος: σ<sub>n</sub> = γ·H·[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub> / [2(1 − z/H)], που ισούται με W/A· (β) Wyllie &amp; Mah (2004, κεφ. 1): σ<sub>n</sub> = W·cosψ<sub>α</sub>/A, δηλαδή η τιμή της (α) επί cosψ<sub>α</sub>.</li></ol><p>Στο στερεόγραμμα η φ προβάλλεται ως κύκλος με κέντρο το κέντρο του δικτύου και ακτίνα 90° − φ.</p></div>
       </div>
     </section>
     <section class="tp" id="t_ex">
@@ -348,13 +349,15 @@ function apparentDip(dip,dd,tr){const c=Math.cos((tr-dd)*D2R);return c<=0?0:Math
 function between(a,b,c){const ac=adiff(c,a), ab=adiff(b,a);return ac>=0?(ab>=0&&ab<=ac):(ab<=0&&ab>=ac);}
 
 /* ---- mean normal stress on a sliding plane with a tension crack at its critical position, dry slope
-   σn/(γH) = [(1 − (z/H)²)·cotψp − cotψf]·sinψp·cosψp / [2(1 − z/H)],  z/H = 1 − (cotψf·tanψp)^1/2   (Hoek & Bray 1981; Wyllie & Mah 2004) ---- */
-function normalStressHB(gam,H,psiF,psiP){
+   (a) Hoek & Bray (1981), Wyllie & Mah (2004, ch. 6), course chart: σn/(γH) = [(1 − (z/H)²)·cotψp − cotψf]·sinψp / [2(1 − z/H)]  (= W/A)
+   (b) Wyllie & Mah (2004, ch. 1): σn = W·cosψp/A = (a)·cosψp;   z/H = 1 − (cotψf·tanψp)^1/2 ---- */
+function normalStressHB(gam,H,psiF,psiP,eq){
   if(!(psiP>0&&psiP<psiF&&psiF<90&&gam>0&&H>0))return null;
   const t=Math.tan(psiP*D2R), cf=1/Math.tan(psiF*D2R);
   const zH=1-Math.sqrt(cf*t);
-  const ratio=((1-zH*zH)/t-cf)*Math.sin(psiP*D2R)*Math.cos(psiP*D2R)/(2*(1-zH));
-  return {zH,ratio,sn:ratio*gam*H/1000};                                   // γ in kN/m³, H in m → σn in MPa
+  const ratioHB=((1-zH*zH)/t-cf)*Math.sin(psiP*D2R)/(2*(1-zH));        // Hoek & Bray chart = W/A
+  const ratio=eq==='wm'?ratioHB*Math.cos(psiP*D2R):ratioHB;              // Wyllie & Mah (2004, ch. 1): W·cosψp/A
+  return {zH,ratioHB,ratio,eq:eq==='wm'?'wm':'hb',sn:ratio*gam*H/1000};                                   // γ in kN/m³, H in m → σn in MPa
 }
 /* ---- friction angle: direct, Patton (φb + i), Barton (φb or φr + JRC·log10(JCS/σn)) ---- */
 function friction(f){
@@ -367,7 +370,7 @@ function friction(f){
     o.JCS=f.jcsMode==='schmidt'?Math.pow(10,0.00088*f.gam*f.RL+1.01):f.JCS;  // Deere & Miller chart, Barton & Choubey (1977)
     o.sn=f.sn;
     if(f.snMode==='calc'){                                                  // Hoek & Bray (1981), Wyllie & Mah (2004)
-      o.snHB=normalStressHB(f.gam,f.H,f.psiF,f.psiP);
+      o.snHB=normalStressHB(f.gam,f.H,f.psiF,f.psiP,f.snEq);
       if(!o.snHB){o.phi=NaN;o.err='Ο τύπος της ορθής τάσης ισχύει μόνο όταν 0° < ψ<sub>α</sub> < ψ<sub>π</sub> < 90° (η ασυνέχεια «ανατέλλει» στο πρανές). Επιλέξτε άλλη ασυνέχεια ή δώστε τη σ<sub>n</sub> απευθείας.';return o;}
       o.sn=o.snHB.sn;
     }
@@ -465,7 +468,7 @@ const PRESETS=[
 const TYPES={B:'Στρώση',J:'Διάκλαση',S:'Σχιστότητα',F:'Ρήγμα'};
 const JRCPROF=[['—',null],['Κλιμακωτή, τραχεία (I)',20],['Κλιμακωτή, λεία (II)',14],['Κλιμακωτή, ολισθηρή (III)',11],['Κυματοειδής, τραχεία (IV)',14],['Κυματοειδής, λεία (V)',11],['Κυματοειδής, ολισθηρή (VI)',7],['Επίπεδη, τραχεία (VII)',2.5],['Επίπεδη, λεία (VIII)',1.5],['Επίπεδη, ολισθηρή (IX)',0.5]];
 
-const S={face:{dip:60,dd:120},J:[],fr:{mode:'direct',phi:30,phib:28,i:4,weath:false,r:30,R:45,JRC:5,jcsMode:'direct',JCS:50,RL:40,gam:26,sn:0.1,snMode:'direct',H:20,snJ:0},lim:20,topple:'goodman',view:'all',net:'area',preset:'P1'};
+const S={face:{dip:60,dd:120},J:[],fr:{mode:'direct',phi:30,phib:28,i:4,weath:false,r:30,R:45,JRC:5,jcsMode:'direct',JCS:50,RL:40,gam:26,sn:0.1,snMode:'direct',snEq:'hb',H:20,snJ:0},lim:20,topple:'goodman',view:'all',net:'area',preset:'P1'};
 
 /* ---------- numeric controls ---------- */
 function numCtrl(id,sym,lab,mn,mx,st,get,set){
@@ -507,6 +510,7 @@ function buildStatic(){
     if(S.fr.snMode==='calc'){const cur=S.J[S.fr.snJ];if(!(cur&&cur.on&&cur.dip<S.face.dip)){const k=S.J.findIndex(j=>j.on&&j.dip>0&&j.dip<S.face.dip);if(k>=0)S.fr.snJ=k;}}
     syncFr();custom();update();});
   $('snJ').onchange=()=>{S.fr.snJ=+$('snJ').value;custom();update();};
+  document.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{S.fr.snEq=b.dataset.se;syncFr();custom();update();});
   $('weath').onchange=()=>{S.fr.weath=$('weath').checked;syncFr();custom();update();};
   $('topCrit').onchange=()=>{S.topple=$('topCrit').value;custom();update();};
   $('addJ').onclick=()=>{if(S.J.length<4){S.J.push({name:'J'+(S.J.length+1),dip:60,dd:wrap360(S.face.dd+90),type:'J',on:true});buildJoints();custom();update();}};
@@ -523,6 +527,8 @@ function syncFr(){
   document.querySelectorAll('[data-sm]').forEach(b=>b.classList.toggle('on',b.dataset.sm===S.fr.snMode));
   $('c_sn').style.display=S.fr.snMode==='direct'?'':'none';$('snCalc').style.display=S.fr.snMode==='calc'?'':'none';
   $('c_gam').style.display=(S.fr.jcsMode==='schmidt'||S.fr.snMode==='calc')?'':'none';
+  const wm=S.fr.snEq==='wm';document.querySelectorAll('[data-se]').forEach(b=>b.classList.toggle('on',b.dataset.se===(wm?'wm':'hb')));
+  $('snEqHB').style.display=wm?'none':'';$('snEqWM').style.display=wm?'':'none';$('snNoteHB').style.display=wm?'none':'';$('snNoteWM').style.display=wm?'':'none';
   snOptions();
   $('weath').checked=S.fr.weath;$('weathBox').style.display=S.fr.weath?'':'none';
 }
@@ -551,7 +557,7 @@ function buildJoints(){
 function loadPreset(id){
   const p=PRESETS.find(q=>q.id===id);if(!p)return;LOADING=true;
   S.preset=id;S.face={dip:p.face[0],dd:p.face[1]};
-  S.fr={...S.fr,weath:false,jcsMode:'direct',snMode:'direct',snJ:0,...p.fr};
+  S.fr={...S.fr,weath:false,jcsMode:'direct',snMode:'direct',snEq:'hb',snJ:0,...p.fr};
   S.J=p.J.map(([d,a,t],k)=>({name:'J'+(k+1),dip:d,dd:a,type:t,on:true}));
   S.lim=20;S.topple='goodman';$('topCrit').value='goodman';
   buildStatic2();buildJoints();syncFr();
@@ -599,7 +605,7 @@ function update(){
     if(S.fr.jcsMode==='schmidt')t+=L(`log<sub>10</sub>JCS = 0,00088·γ·R + 1,01 = 0,00088·${fmt(S.fr.gam,1)}·${fmt(S.fr.RL,0)} + 1,01 = ${fmt(Math.log10(F.JCS),3)} → JCS = ${fmt(F.JCS,0)}&nbsp;MPa`);
     if(F.snHB){const h=F.snHB,jn=jr.name;
       t+=L(`${jn}: ψ<sub>α</sub> = ${fmt(jr.dip,0)}°, ψ<sub>π</sub> = ${fmt(S.face.dip,0)}° → z/H = 1 − (cot${fmt(S.face.dip,0)}°·tan${fmt(jr.dip,0)}°)<sup>1/2</sup> = ${fmt(h.zH,3)}`);
-      t+=L(`σ<sub>n</sub>/(γH) = ${fmt(h.ratio,3)} → σ<sub>n</sub> = ${fmt(h.ratio,3)}·${fmt(S.fr.gam,1)}·${fmt(S.fr.H,1)} = ${fmt(h.sn*1000,0)}&nbsp;kPa = ${fmt(h.sn,3)}&nbsp;MPa`);}
+      t+=L((h.eq==='wm'?`σ<sub>n</sub>/(γH) = ${fmt(h.ratioHB,4)}·cos${fmt(jr.dip,0)}° = ${fmt(h.ratio,3)} (W·cosψ<sub>α</sub>/A)`:`σ<sub>n</sub>/(γH) = ${fmt(h.ratio,3)} (Hoek &amp; Bray)`)+` → σ<sub>n</sub> = ${fmt(h.ratio,3)}·${fmt(S.fr.gam,1)}·${fmt(S.fr.H,1)} = ${fmt(h.sn*1000,0)}&nbsp;kPa = ${fmt(h.sn,3)}&nbsp;MPa`);}
     t+=L(`i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>) = ${fmt(S.fr.JRC,1)}·log<sub>10</sub>(${fmt(F.JCS,0)}/${fmt(F.sn,F.sn<0.1?3:2)}) = ${fmt(F.i,1)}°`);
     t+=L(`φ = ${S.fr.weath?'φ<sub>r</sub>':'φ<sub>b</sub>'} + i = ${fmt(F.base,1)}° + ${fmt(F.i,1)}° = <b>${fmt(F.phi,1)}°</b>`);
   }
@@ -607,12 +613,12 @@ function update(){
   // results shown next to the inputs and in the main panel
   if(F.mode==='barton'){
     $('snRes').style.display=F.snHB?'':'none';
-    if(F.snHB)$('snRes').innerHTML=`σ<sub>n</sub> = <b>${fmt(F.sn*1000,0)} kPa</b> = ${fmt(F.sn,3)} MPa <span class="mut">(${jr.name}, ψ<sub>α</sub> = ${fmt(jr.dip,0)}°, z/H = ${fmt(F.snHB.zH,3)})</span>`;
+    if(F.snHB)$('snRes').innerHTML=`σ<sub>n</sub> = <b>${fmt(F.sn*1000,0)} kPa</b> = ${fmt(F.sn,3)} MPa <span class="mut">(${jr.name}, ψ<sub>α</sub> = ${fmt(jr.dip,0)}°, z/H = ${fmt(F.snHB.zH,3)}, ${F.snHB.eq==='wm'?'W·cosψ<sub>α</sub>/A':'Hoek &amp; Bray'})</span>`;
     $('iRes').innerHTML=`i = <b>${fmt(F.i,1)}°</b> → φ = ${fmt(F.base,1)}° + ${fmt(F.i,1)}° = <b>${fmt(F.phi,1)}°</b>`;
   }
   $('fsum').innerHTML=F.mode==='direct'?`Γωνία τριβής: <b>φ = ${fmt(F.phi,1)}°</b>`:
     F.mode==='patton'?`Γωνία τριβής: <b>φ = ${fmt(F.phi,1)}°</b> (φ<sub>b</sub> = ${fmt(S.fr.phib,1)}° + i = ${fmt(S.fr.i,1)}°)`:
-    `Γωνία τριβής (Barton): <b>φ = ${fmt(F.phi,1)}°</b> = ${S.fr.weath?'φ<sub>r</sub>':'φ<sub>b</sub>'} ${fmt(F.base,1)}° + i ${fmt(F.i,1)}° · σ<sub>n</sub> = ${fmt(F.sn*1000,0)} kPa${F.snHB?' (από τη γεωμετρία, '+jr.name+')':''} · JCS = ${fmt(F.JCS,0)} MPa`;
+    `Γωνία τριβής (Barton): <b>φ = ${fmt(F.phi,1)}°</b> = ${S.fr.weath?'φ<sub>r</sub>':'φ<sub>b</sub>'} ${fmt(F.base,1)}° + i ${fmt(F.i,1)}° · σ<sub>n</sub> = ${fmt(F.sn*1000,0)} kPa${F.snHB?' (από τη γεωμετρία, '+jr.name+', '+(S.fr.snEq==='wm'?'W·cosψ<sub>α</sub>/A':'Hoek &amp; Bray')+')':''} · JCS = ${fmt(F.JCS,0)} MPa`;
   // verdict cards
   const nm=j=>j.name;
   const pl=R.plane.filter(q=>q.ok).map(q=>nm(q.j));
