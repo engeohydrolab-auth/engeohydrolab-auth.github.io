@@ -202,7 +202,7 @@ small.lc{font-weight:400;color:var(--muted);font-size:12.5px}
       <div class="seg"><button data-sm="direct" class="on">σ<sub>n</sub> απευθείας</button><button data-sm="calc">σ<sub>n</sub> από τη γεωμετρία</button></div>
       <div id="c_sn"></div>
       <div id="snCalc" style="display:none">
-        <div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup></div></div>
+        <div class="eq"><span class="frl">σ<sub>n</sub> / (γ·H) =</span> <span class="frac"><span>[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub>·cosψ<sub>α</sub></span><span>2(1 − z/H)</span></span><div style="margin-top:4px">z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup></div></div>
         <div class="p"><div class="top"><label>Ασυνέχεια που ελέγχεται <small>ψ<sub>α</sub> = η κλίση της</small></label></div><select id="snJ" class="full"></select></div>
         <div id="c_H"></div>
         <p class="note" style="margin:2px 0 8px">Hoek &amp; Bray (1981), Wyllie &amp; Mah (2004): μέση ορθή τάση στο επίπεδο ολίσθησης, με εφελκυστική ρωγμή στην κρίσιμη θέση, ξηρές συνθήκες. Ισχύει όταν ψ<sub>π</sub> &gt; ψ<sub>α</sub>.</p>
@@ -270,7 +270,7 @@ small.lc{font-weight:400;color:var(--muted);font-size:12.5px}
         <div><h3>Επίπεδη ολίσθηση</h3><ol><li>Η ασυνέχεια «ανατέλλει» στο πρανές: ψ<sub>π</sub> &gt; ψ<sub>α</sub>.</li><li>Διεύθυνση κλίσης περίπου παράλληλη με του πρανούς (±20°).</li><li>Κλίση μεγαλύτερη από τη γωνία τριβής: ψ<sub>α</sub> &gt; φ.</li></ol><p>Δοκιμή Markland: ψ<sub>π</sub> &gt; ψ<sub>α</sub> &gt; φ. Στο στερεόγραμμα: το διάνυσμα κλίσης της ασυνέχειας πέφτει στην κόκκινη ζώνη.</p></div>
         <div><h3>Σφηνοειδής ολίσθηση</h3><ol><li>Η τομή των δύο ασυνεχειών «ανατέλλει» στο πρανές: η βύθισή της είναι μικρότερη από τη φαινόμενη κλίση του πρανούς στη διεύθυνσή της.</li><li>Βύθιση τομής μεγαλύτερη από τη γωνία τριβής: ψ<sub>τ</sub> &gt; φ.</li></ol><p>Δοκιμή Hocking: αν μεταξύ της διεύθυνσης κλίσης του πρανούς και της διεύθυνσης της τομής βρίσκεται η διεύθυνση κλίσης μιας ασυνέχειας, η ολίσθηση γίνεται πάνω σε αυτή· αλλιώς κατά μήκος της τομής.</p></div>
         <div><h3>Ανατροπή</h3><ol><li>Φορά κλίσης αντίρροπη του πρανούς, ±20°.</li><li>Γενικό κριτήριο: ψ<sub>α</sub> &gt; 70°.</li><li>Goodman (1980): ψ<sub>α</sub> ≥ (90° − ψ<sub>π</sub>) + φ.</li></ol><p>Στο στερεόγραμμα: ο πόλος της ασυνέχειας πέφτει στη ζώνη ανατροπής, κοντά στον περιμετρικό κύκλο, προς τη διεύθυνση κλίσης του πρανούς.</p></div>
-        <div><h3>Γωνία τριβής</h3><ol><li>Patton (1966): φ = φ<sub>b</sub> + i.</li><li>Barton (1973), Barton &amp; Choubey (1977): τ = σ<sub>n</sub>·tan[φ<sub>b</sub> + JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>)], άρα i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>).</li><li>Αποσαθρωμένα τοιχώματα: φ<sub>r</sub> = (φ<sub>b</sub> − 20°) + 20·r/R.</li><li>JCS από σφύρα Schmidt: log<sub>10</sub>JCS = 0,00088·γ·R + 1,01.</li><li>Ορθή τάση σ<sub>n</sub>: απευθείας ή από τη γεωμετρία (Hoek &amp; Bray 1981): σ<sub>n</sub> = γ·H·[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub> / [2(1 − z/H)], z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup>.</li></ol><p>Στο στερεόγραμμα η φ προβάλλεται ως κύκλος με κέντρο το κέντρο του δικτύου και ακτίνα 90° − φ.</p></div>
+        <div><h3>Γωνία τριβής</h3><ol><li>Patton (1966): φ = φ<sub>b</sub> + i.</li><li>Barton (1973), Barton &amp; Choubey (1977): τ = σ<sub>n</sub>·tan[φ<sub>b</sub> + JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>)], άρα i = JRC·log<sub>10</sub>(JCS/σ<sub>n</sub>).</li><li>Αποσαθρωμένα τοιχώματα: φ<sub>r</sub> = (φ<sub>b</sub> − 20°) + 20·r/R.</li><li>JCS από σφύρα Schmidt: log<sub>10</sub>JCS = 0,00088·γ·R + 1,01.</li><li>Ορθή τάση σ<sub>n</sub>: απευθείας ή από τη γεωμετρία (Hoek &amp; Bray 1981): σ<sub>n</sub> = γ·H·[(1 − (z/H)²)·cotψ<sub>α</sub> − cotψ<sub>π</sub>]·sinψ<sub>α</sub>·cosψ<sub>α</sub> / [2(1 − z/H)], z/H = 1 − (cotψ<sub>π</sub>·tanψ<sub>α</sub>)<sup>1/2</sup>.</li></ol><p>Στο στερεόγραμμα η φ προβάλλεται ως κύκλος με κέντρο το κέντρο του δικτύου και ακτίνα 90° − φ.</p></div>
       </div>
     </section>
     <section class="tp" id="t_ex">
@@ -348,12 +348,12 @@ function apparentDip(dip,dd,tr){const c=Math.cos((tr-dd)*D2R);return c<=0?0:Math
 function between(a,b,c){const ac=adiff(c,a), ab=adiff(b,a);return ac>=0?(ab>=0&&ab<=ac):(ab<=0&&ab>=ac);}
 
 /* ---- mean normal stress on a sliding plane with a tension crack at its critical position, dry slope
-   σn/(γH) = [(1 − (z/H)²)·cotψp − cotψf]·sinψp / [2(1 − z/H)],  z/H = 1 − (cotψf·tanψp)^1/2   (Hoek & Bray 1981; Wyllie & Mah 2004) ---- */
+   σn/(γH) = [(1 − (z/H)²)·cotψp − cotψf]·sinψp·cosψp / [2(1 − z/H)],  z/H = 1 − (cotψf·tanψp)^1/2   (Hoek & Bray 1981; Wyllie & Mah 2004) ---- */
 function normalStressHB(gam,H,psiF,psiP){
   if(!(psiP>0&&psiP<psiF&&psiF<90&&gam>0&&H>0))return null;
   const t=Math.tan(psiP*D2R), cf=1/Math.tan(psiF*D2R);
   const zH=1-Math.sqrt(cf*t);
-  const ratio=((1-zH*zH)/t-cf)*Math.sin(psiP*D2R)/(2*(1-zH));
+  const ratio=((1-zH*zH)/t-cf)*Math.sin(psiP*D2R)*Math.cos(psiP*D2R)/(2*(1-zH));
   return {zH,ratio,sn:ratio*gam*H/1000};                                   // γ in kN/m³, H in m → σn in MPa
 }
 /* ---- friction angle: direct, Patton (φb + i), Barton (φb or φr + JRC·log10(JCS/σn)) ---- */
