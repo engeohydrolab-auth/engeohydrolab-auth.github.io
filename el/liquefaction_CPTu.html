@@ -184,8 +184,8 @@
     <h2>Σεισμική φόρτιση και υπόγειο νερό</h2>
     <div class="sl">
       <label for="amax">a<sub>max</sub> (g)</label>
-      <input type="range" id="amax_r" min="0.05" max="0.80" step="0.01" value="0.30" aria-label="a max">
-      <input type="number" id="amax" step="0.01" min="0.01" value="0.30">
+      <input type="range" id="amax_r" min="0.10" max="0.80" step="0.01" value="0.30" aria-label="a max">
+      <input type="number" id="amax" step="0.01" min="0.10" value="0.30">
       <label for="Mw">Μέγεθος M<sub>w</sub></label>
       <input type="range" id="Mw_r" min="5.0" max="8.5" step="0.1" value="6.3" aria-label="Mw">
       <input type="number" id="Mw" step="0.1" min="4" max="9.5" value="6.3">
@@ -334,7 +334,6 @@
     <button data-t="tSens">Ευαισθησία</button>
     <button data-t="tEx">Άσκηση</button>
     <button data-t="tEq">Εξισώσεις και παραδοχές</button>
-    <button data-t="tRef">Βιβλιογραφία</button>
   </nav>
 
   <div class="tp on" id="tProf">
@@ -358,7 +357,7 @@
   </div>
 
   <div class="tp" id="tSens">
-    <p class="hint">Μεταβολή των δεικτών με την a<sub>max</sub> (0.05–0.60 g), με όλες τις άλλες παραμέτρους σταθερές. Η κατακόρυφη γραμμή δείχνει την τρέχουσα τιμή.</p>
+    <p class="hint">Μεταβολή των δεικτών με την a<sub>max</sub> (0.10–0.60 g), με όλες τις άλλες παραμέτρους σταθερές. Η κατακόρυφη γραμμή δείχνει την τρέχουσα τιμή.</p>
     <div class="two"><div id="sens1"></div><div id="sens2"></div></div><div class="two" style="margin-top:10px"><div id="sens3"></div><div id="sens4"></div></div>
     <div style="margin-top:12px;overflow-x:auto"><table id="senst"></table></div>
   </div>
@@ -373,9 +372,38 @@
     <table class="eqt" id="eqt"></table>
   </div>
 
-  <div class="tp refs" id="tRef">
-    <ol id="refs"></ol>
-  </div>
+</div>
+
+<div class="card refs">
+  <h2>Βιβλιογραφία</h2>
+  <ol>
+    <li>Boulanger, R.W., Idriss, I.M. (2014). <i>CPT and SPT based liquefaction triggering procedures</i>. Report No. UCD/CGM-14/01, Center for Geotechnical Modeling, University of California, Davis, 134 pp.</li>
+    <li>Cetin, K.O., Bilge, H.T., Wu, J., Kammerer, A.M., Seed, R.B. (2009). Probabilistic model for the assessment of cyclically induced reconsolidation (volumetric) settlements. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 135(3), 387–398.</li>
+    <li>GeoLogismiki (2018). <i>CLiq User’s Manual</i>. GeoLogismiki, Serres, Greece.</li>
+    <li>Hutabarat, D., Bray, J.D. (2021a). Effective stress analysis of liquefiable sites to estimate the severity of sediment ejecta. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 147(5), 04021024.</li>
+    <li>Hutabarat, D., Bray, J.D. (2021b). Seismic response characteristics of liquefiable sites with and without sediment ejecta manifestation. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 147(6), 04021040.</li>
+    <li>Hutabarat, D., Bray, J.D. (2022). Estimating the severity of liquefaction ejecta using the cone penetration test. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 148(3), 04021195.</li>
+    <li>Hynes, M.E., Olsen, R.S. (1999). Influence of confining stress on liquefaction resistance. <i>Proceedings of the International Workshop on Physics and Mechanics of Soil Liquefaction</i>, Balkema, Rotterdam, 145–152.</li>
+    <li>Idriss, I.M., Boulanger, R.W. (2008). <i>Soil liquefaction during earthquakes</i>. Monograph MNO-12, Earthquake Engineering Research Institute, Oakland, CA, 261 pp.</li>
+    <li>Ishihara, K., Yoshimine, M. (1992). Evaluation of settlements in sand deposits following liquefaction during earthquakes. <i>Soils and Foundations</i>, 32(1), 173–188.</li>
+    <li>Iwasaki, T., Tatsuoka, F., Tokida, K., Yasuda, S. (1978). A practical method for assessing soil liquefaction potential based on case studies at various sites in Japan. <i>Proceedings of the 2nd International Conference on Microzonation</i>, San Francisco, 885–896.</li>
+    <li>Iwasaki, T., Tokida, K., Tatsuoka, F., Watanabe, S., Yasuda, S., Sato, H. (1982). Microzonation for soil liquefaction potential using simplified methods. <i>Proceedings of the 3rd International Earthquake Microzonation Conference</i>, Seattle, 1319–1330.</li>
+    <li>Robertson, P.K. (2009a). Interpretation of cone penetration tests — a unified approach. <i>Canadian Geotechnical Journal</i>, 46(11), 1337–1355.</li>
+    <li>Robertson, P.K. (2009b). Performance based earthquake design using the CPT. <i>Proceedings of the International Conference on Performance-Based Design in Earthquake Geotechnical Engineering (IS-Tokyo 2009)</i>, Tokyo.</li>
+    <li>Robertson, P.K. (2016). Cone penetration test (CPT)-based soil behaviour type (SBT) classification system — an update. <i>Canadian Geotechnical Journal</i>, 53(12), 1910–1927.</li>
+    <li>Robertson, P.K., Cabal, K.L. (2015). <i>Guide to cone penetration testing for geotechnical engineering</i>, 6th ed. Gregg Drilling &amp; Testing, Signal Hill, CA.</li>
+    <li>Robertson, P.K., Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test. <i>Canadian Geotechnical Journal</i>, 35(3), 442–459.</li>
+    <li>Seed, H.B., Idriss, I.M. (1971). Simplified procedure for evaluating soil liquefaction potential. <i>Journal of the Soil Mechanics and Foundations Division</i>, ASCE, 97(SM9), 1249–1273.</li>
+    <li>Tokimatsu, K., Yoshimi, Y. (1983). Empirical correlation of soil liquefaction based on SPT N-value and fines content. <i>Soils and Foundations</i>, 23(4), 56–74.</li>
+    <li>Tonkin &amp; Taylor (2013). <i>Liquefaction vulnerability study</i>. Report to the Earthquake Commission, Tonkin &amp; Taylor, Auckland, New Zealand.</li>
+    <li>van Ballegooy, S., Malan, P., Lacrosse, V., Jacka, M.E., Cubrinovski, M., Bray, J.D., O’Rourke, T.D., Crawford, S.A., Cowan, H. (2014). Assessment of liquefaction-induced land damage for residential Christchurch. <i>Earthquake Spectra</i>, 30(1), 31–55.</li>
+    <li>Yoshimine, M., Nishizaki, H., Amano, K., Hosono, Y. (2006). Flow deformation of liquefied sand under constant shear load and its application to analysis of flow slide of infinite slope. <i>Soil Dynamics and Earthquake Engineering</i>, 26(2–4), 253–264.</li>
+    <li>Youd, T.L., Idriss, I.M., Andrus, R.D., Arango, I., Castro, G., Christian, J.T., Dobry, R., Finn, W.D.L., Harder, L.F., Hynes, M.E., Ishihara, K., Koester, J.P., Liao, S.S.C., Marcuson, W.F., Martin, G.R., Mitchell, J.K., Moriwaki, Y., Power, M.S., Robertson, P.K., Seed, R.B., Stokoe, K.H. (2001). Liquefaction resistance of soils: summary report from the 1996 NCEER and 1998 NCEER/NSF workshops on evaluation of liquefaction resistance of soils. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 127(10), 817–833.</li>
+    <li>Zhang, G., Robertson, P.K., Brachman, R.W.I. (2002). Estimating liquefaction-induced ground settlements from CPT for level ground. <i>Canadian Geotechnical Journal</i>, 39(5), 1168–1180.</li>
+    <li>Zhang, G., Robertson, P.K., Brachman, R.W.I. (2004). Estimating liquefaction-induced lateral displacements using the standard penetration test or cone penetration test. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 130(8), 861–871.</li>
+    <li>Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωλογικοί Κίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις. <a href="http://dx.doi.org/10.57713/kallipos-96" target="_blank" rel="noopener">http://dx.doi.org/10.57713/kallipos-96</a></li>
+  </ol>
+  <p class="note">Youd et al. (2001): [22] — I<sub>c</sub>, C<sub>Q</sub>, K<sub>c</sub> κατά [16], K<sub>σ</sub> κατά [7]. Boulanger &amp; Idriss (2014): [1], [8]. CSR: [17]. I<sub>c</sub>, Q<sub>tn</sub> (B&amp;I, L<sub>D</sub>, C<sub>R</sub>): [12]· I<sub>B</sub>: [14]· φαινόμενο βάρος και k<sub>v</sub>: [15]· μεταβατικές στρώσεις: [13], [15]. LPI: [10], κατάταξη LPI: [11]. LSN και καθίζηση: [23], [9], [20], [19]· βάρος ε<sub>v</sub>: [2]. Πλευρική εξάπλωση: [24], [21], [8]. L<sub>D</sub>, C<sub>R</sub>: [6], [4], [5]· r<sub>u</sub>: [18]. Προεπιλεγμένες ρυθμίσεις: [3].</p>
 </div>
 
 <div class="disc" style="margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fafafa;color:var(--muted);font-size:12.5px;line-height:1.55">
@@ -901,7 +929,7 @@ function readP() {
 }
 function checkP(p) {
   const e = [];
-  if (!(p.amax > 0)) e.push('a<sub>max</sub> > 0');
+  if (!(p.amax >= 0.1 - 1e-9)) e.push('a<sub>max</sub> ≥ 0.10 g (για μικρότερες επιταχύνσεις δεν αναμένεται ρευστοποίηση)');
   if (!(p.Mw >= 4 && p.Mw <= 9.5)) e.push('M<sub>w</sub> μεταξύ 4 και 9.5');
   if (!(p.gwt0 >= 0) || !(p.gwt >= 0)) e.push('στάθμες νερού ≥ 0');
   if (!(p.a >= 0 && p.a <= 1)) e.push('0 ≤ a ≤ 1');
@@ -923,7 +951,7 @@ function compute() {
   P = readP();
   const errs = checkP(P);
   const warn = [];
-  if (errs.length) { $('warn').innerHTML = 'Ελέγξτε τις τιμές: ' + errs.join(', ') + '.'; return; }
+  if (errs.length) { $('warn').innerHTML = 'Ελέγξτε τις τιμές: ' + errs.join(', ') + '.'; renderEmpty(); return; }
   if (DATA.length < 3) { $('warn').innerHTML = 'Χρειάζονται τουλάχιστον 3 σημεία μέτρησης.'; RES = null; renderEmpty(); return; }
   RES = LQ.run(DATA, P);
   const zEnd = DATA[DATA.length - 1].z;
@@ -1214,7 +1242,7 @@ function lineChart(id, title, xs, series, xcur, ylab) {
 }
 function renderSens() {
   sensDirty = false;
-  const xs = []; for (let a = 0.05; a <= 0.6001; a += 0.05) xs.push(+a.toFixed(2));
+  const xs = []; for (let a = 0.10; a <= 0.6001; a += 0.05) xs.push(+a.toFixed(2));
   const rs = xs.map(a => LQ.run(DATA, Object.assign({}, P, { amax: a })));
   lineChart('sens1', 'LPI και LSN', xs, [
     { n: 'LPI Youd', c: COL.y, v: rs.map(r => r.Y.LPI) }, { n: 'LPI B&I', c: COL.b, v: rs.map(r => r.B.LPI) },
@@ -1288,35 +1316,7 @@ const EQ = [
   ['Παραδοχές υλοποίησης', 'α) Κάθε σημείο CPT αντιπροσωπεύει το διάστημα έως τα μέσα των γειτονικών σημείων· το πρώτο διάστημα επεκτείνεται έως την επιφάνεια. Η σ<sub>v</sub> υπολογίζεται ως Σ γ<sub>i</sub>(z<sub>i</sub> − z<sub>i−1</sub>). β) LPI: ακριβής ολοκλήρωση της γραμμικής συνάρτησης βάρους σε κάθε διάστημα· LSN και L<sub>D</sub>: κανόνας μέσου σημείου. γ) ε<sub>v</sub>: γραμμική παρεμβολή ως προς FS<sub>L</sub> μεταξύ των καμπυλών Zhang et al. (2002) (FS = 0.5, 0.6, …, 1.3, 2.0), q<sub>c1Ncs</sub> περιορισμένο στο 33–200. δ) r<sub>u</sub> = 0 για FS<sub>L</sub> ≥ 3. ε) Στη μέθοδο Youd, D<sub>r</sub> για τον K<sub>σ</sub>: D<sub>r</sub> = 0.478 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.063 (Idriss &amp; Boulanger 2008). στ) Ο I<sub>c</sub> για B&amp;I, L<sub>D</sub> και C<sub>R</sub> υπολογίζεται κατά Robertson (2009a), με (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ όριο C<sub>N</sub> (προεπιλογή 1.7). ζ) k<sub>v</sub>/k<sub>cs</sub> με I<sub>c</sub> περιορισμένο στο 1.0–3.27 (εύρος της συσχέτισης)'],
   ['Σημείωση για το CLiq', 'Οι προεπιλογές (εκθέτης n κατά Youd, εξαίρεση χαλαρής άμμου για K<sub>c</sub>, P<sub>L</sub>, C<sub>FC</sub>, όριο C<sub>N</sub> = 1.7, γ<sub>min</sub> = 1.4γ<sub>w</sub>, βάρος ε<sub>v</sub>, LSN έως 10 m) αντιστοιχούν στις ρυθμίσεις του λογισμικού CLiq (GeoLogismiki 2018). Ο αλγόριθμος του CLiq για τις μεταβατικές στρώσεις δεν είναι δημοσιευμένος· ο κανόνας της εφαρμογής συμφωνεί με το 89–97 % των σημείων που εξαιρεί το CLiq στα CPTu της Πηνειάδας. Μικρές διαφορές από το CLiq είναι αναμενόμενες'],
 ];
-const REFS = [
-  'Boulanger, R.W., Idriss, I.M. (2014). CPT and SPT based liquefaction triggering procedures. Report No. UCD/CGM-14/01, Center for Geotechnical Modeling, University of California, Davis, 134 pp.',
-  'GeoLogismiki (2018). CLiq User\'s Manual. GeoLogismiki, Serres, Greece.',
-  'Cetin, K.O., Bilge, H.T., Wu, J., Kammerer, A.M., Seed, R.B. (2009). Probabilistic model for the assessment of cyclically induced reconsolidation (volumetric) settlements. Journal of Geotechnical and Geoenvironmental Engineering, 135(3), 387–398.',
-  'Hutabarat, D., Bray, J.D. (2021a). Effective stress analysis of liquefiable sites to estimate the severity of sediment ejecta. Journal of Geotechnical and Geoenvironmental Engineering, 147(5), 04021024. https://doi.org/10.1061/(ASCE)GT.1943-5606.0002503',
-  'Hutabarat, D., Bray, J.D. (2021b). Seismic response characteristics of liquefiable sites with and without sediment ejecta manifestation. Journal of Geotechnical and Geoenvironmental Engineering, 147(6), 04021040. https://doi.org/10.1061/(ASCE)GT.1943-5606.0002506',
-  'Hutabarat, D., Bray, J.D. (2022). Estimating the severity of liquefaction ejecta using the cone penetration test. Journal of Geotechnical and Geoenvironmental Engineering, 148(3), 04021195.',
-  'Hynes, M.E., Olsen, R.S. (1999). Influence of confining stress on liquefaction resistance. Proc. International Workshop on Physics and Mechanics of Soil Liquefaction, Balkema, Rotterdam, 145–152.',
-  'Idriss, I.M., Boulanger, R.W. (2008). Soil liquefaction during earthquakes. Monograph MNO-12, Earthquake Engineering Research Institute, Oakland, CA.',
-  'Iwasaki, T., Tatsuoka, F., Tokida, K., Yasuda, S. (1978). A practical method for assessing soil liquefaction potential based on case studies at various sites in Japan. Proc. 2nd International Conference on Microzonation, San Francisco, 885–896.',
-  'Iwasaki, T., Tokida, K., Tatsuoka, F., Watanabe, S., Yasuda, S., Sato, H. (1982). Microzonation for soil liquefaction potential using simplified methods. Proc. 3rd International Conference on Microzonation, Seattle, Vol. 3, 1319–1330.',
-  'Liao, S.S.C., Whitman, R.V. (1986). Overburden correction factors for SPT in sand. Journal of Geotechnical Engineering, 112(3), 373–377.',
-  'Robertson, P.K. (2009b). Performance based earthquake design using the CPT. Proc. International Conference on Performance-Based Design in Earthquake Geotechnical Engineering (IS-Tokyo 2009), Tokyo.',
-  'Robertson, P.K. (2009a). Interpretation of cone penetration tests — a unified approach. Canadian Geotechnical Journal, 46(11), 1337–1355.',
-  'Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωλογικοί Κίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις. <a href="http://dx.doi.org/10.57713/kallipos-96" target="_blank" rel="noopener">http://dx.doi.org/10.57713/kallipos-96</a>',
-  'Robertson, P.K. (2016). Cone penetration test (CPT)-based soil behaviour type (SBT) classification system — an update. Canadian Geotechnical Journal, 53(12), 1910–1927.',
-  'Robertson, P.K., Cabal, K.L. (2015). Guide to cone penetration testing for geotechnical engineering, 6th ed. Gregg Drilling &amp; Testing, Signal Hill, CA.',
-  'Robertson, P.K., Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test. Canadian Geotechnical Journal, 35(3), 442–459.',
-  'Tokimatsu, K., Yoshimi, Y. (1983). Empirical correlation of soil liquefaction based on SPT N-value and fines content. Soils and Foundations, 23(4), 56–74.',
-  'Tonkin &amp; Taylor (2013). Liquefaction vulnerability study. Report to the Earthquake Commission, Tonkin &amp; Taylor, Auckland, New Zealand.',
-  'van Ballegooy, S., Malan, P., Lacrosse, V., Jacka, M.E., Cubrinovski, M., Bray, J.D., O\'Rourke, T.D., Crawford, S.A., Cowan, H. (2014). Assessment of liquefaction-induced land damage for residential Christchurch. Earthquake Spectra, 30(1), 31–55.',
-  'Youd, T.L., Idriss, I.M., Andrus, R.D., Arango, I., Castro, G., Christian, J.T., Dobry, R., Finn, W.D.L., Harder, L.F., Hynes, M.E., Ishihara, K., Koester, J.P., Liao, S.S.C., Marcuson, W.F., Martin, G.R., Mitchell, J.K., Moriwaki, Y., Power, M.S., Robertson, P.K., Seed, R.B., Stokoe, K.H. (2001). Liquefaction resistance of soils: summary report from the 1996 NCEER and 1998 NCEER/NSF workshops on evaluation of liquefaction resistance of soils. Journal of Geotechnical and Geoenvironmental Engineering, 127(10), 817–833.',
-  'Ishihara, K., Yoshimine, M. (1992). Evaluation of settlements in sand deposits following liquefaction during earthquakes. Soils and Foundations, 32(1), 173–188.',
-  'Zhang, G., Robertson, P.K., Brachman, R.W.I. (2002). Estimating liquefaction-induced ground settlements from CPT for level ground. Canadian Geotechnical Journal, 39(5), 1168–1180.',
-  'Zhang, G., Robertson, P.K., Brachman, R.W.I. (2004). Estimating liquefaction-induced lateral displacements using the standard penetration test or cone penetration test. Journal of Geotechnical and Geoenvironmental Engineering, 130(8), 861–871.',
-  'Yoshimine, M., Nishizaki, H., Amano, K., Hosono, Y. (2006). Flow deformation of liquefied sand under constant shear load and its application to analysis of flow slide of infinite slope. Soil Dynamics and Earthquake Engineering, 26(2–4), 253–264.'
-];
 $('eqt').innerHTML = '<tbody>' + EQ.map(e => `<tr><td>${e[0]}</td><td class="eq">${e[1]}</td></tr>`).join('') + '</tbody>';
-$('refs').innerHTML = REFS.slice().sort((a, b) => a.localeCompare(b)).map(r => `<li>${r}</li>`).join('');
 
 /* ---------------- events ---------------- */
 function latVis() { const m = $('latMode').value; document.querySelectorAll('.lat-s').forEach(e => e.style.display = m === 'slope' ? '' : 'none'); document.querySelectorAll('.lat-f').forEach(e => e.style.display = m === 'face' ? '' : 'none'); }
