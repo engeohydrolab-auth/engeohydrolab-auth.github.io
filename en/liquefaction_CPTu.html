@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquefaction Potential from CPTu Data</title>
+<meta name="claude:search" content="Interactive application for assessing liquefaction potential from CPTu data: LPI, LSN, LD, CR, settlement and lateral spreading. The user pastes or loads a CSV, TXT or Excel file and sees profiles, the LD–CR chart, a step-by-step solution and a table of results. Liquefaction potential calculator, CPT, CLiq-like.">
+<style>
+
+  :root{--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--soft:#f7f8fa;--blue:#1f6fd1;--youd:#1f6fd1;--bi:#c2410c;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 28px 0}
+  header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  header .logos{display:flex;align-items:center;gap:18px;flex-shrink:0}
+  header img{height:92px;width:auto} header img.geo{height:90px}
+  @media(max-width:900px){header{flex-direction:column-reverse;align-items:flex-start}header img{height:60px}header img.geo{height:56px}header h1{font-size:20px}.wrap{padding:16px 16px 0}}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin:0 0 12px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px;overflow-x:auto}
+  .layout{display:grid;grid-template-columns:470px 1fr;gap:24px;margin-top:22px;align-items:start}
+  .layout>*{min-width:0}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr}}
+  .params{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .params label{font-size:13px;color:var(--muted);display:block}
+  .params input,.params select{width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:14px;margin-top:2px;background:#fff}
+  .params input{text-align:right}
+  .sub{grid-column:1/-1;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{font-weight:600;color:var(--muted);font-size:12px;position:sticky;top:0;background:#fff}
+  td:first-child,th:first-child{text-align:left}
+  .data td input[type=number]{width:62px;padding:4px 5px;border:1px solid #e5e7eb;border-radius:5px;font:inherit;font-size:13px;text-align:right}
+  .data td input[type=number]:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+  .x{border:0;background:none;color:#9ca3af;cursor:pointer;font-size:16px;line-height:1}
+  .x:hover{color:var(--bad)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{border:1px solid #d1d5db;background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .btn:hover{background:var(--soft)}
+  .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .lpi{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.lpi{grid-template-columns:1fr}}
+  .lpi>div{border-radius:10px;padding:14px 16px;background:var(--soft)}
+  .lpi .m{font-size:13px;color:var(--muted)}
+  .lpi .v{font-size:40px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+  .lpi .c{font-size:14px;font-weight:600}
+  .lpi .s{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .c0{color:var(--ok)}.c1{color:#65a30d}.c2{color:var(--warn)}.c3{color:var(--bad)}
+  .plots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media(max-width:560px){.plots{grid-template-columns:1fr}}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .seg button{border:0;background:#fff;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .res td.liq{color:var(--bad);font-weight:600}.res td.safe{color:var(--ok)}
+  .res td.na{color:#9ca3af}
+  .alert{font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin-top:10px}
+  .alert:empty{display:none}
+  details summary{cursor:pointer;color:var(--muted);font-size:14px;margin:4px 0}
+  .eq{font-family:"Cambria Math","Times New Roman",serif;font-size:14.5px}
+  .eqt td{text-align:left;white-space:normal;vertical-align:top}
+  .eqt td:first-child{width:170px;color:var(--muted);font-family:inherit;font-size:13px}
+  .refs ol{margin:0;padding-left:22px;font-size:13.5px;line-height:1.55}
+  .refs li{margin-bottom:6px}
+  nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+  nav.tabs button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  nav.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+  .tp{display:none}.tp.on{display:block}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:14px}
+  .row select,.row input{padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:14px;background:#fff}
+  .row input[type=number]{width:96px;text-align:right}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .two>*{min-width:0}
+  .two h3{font-size:14px;margin:0 0 4px}
+  .step{padding:8px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .t{font-size:12.5px;color:var(--muted)}
+  .step .f{font-family:"Cambria Math","Times New Roman",serif;font-size:14.5px;overflow-x:auto;white-space:nowrap}
+  .step .v{font-family:"Cambria Math","Times New Roman",serif;font-size:13.5px;color:#4b5563;overflow-x:auto;white-space:nowrap}
+  .step .r{font-weight:600}
+  .sl{width:100%;margin:6px 0 0;accent-color:var(--ink)}
+  .res tbody tr{cursor:pointer} .res tbody tr:hover{background:var(--soft)} .res tbody tr.sel{background:#eef4ff}
+  .fb{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:6px}
+  .fb.good{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
+  .fb.no{background:#fef2f2;color:var(--bad);border:1px solid #fecaca}
+  .fb:empty{display:none}
+  .exg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px;font-size:14px;background:var(--soft);border-radius:8px;padding:10px 14px}
+  @media(max-width:640px){.exg{grid-template-columns:1fr 1fr}}
+  svg .pt{cursor:pointer}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding:16px 0 26px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media print{.btns,.x{display:none}.card{break-inside:avoid}}
+
+  /* ---- CPTu app additions ---- */
+  .idx{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.idx{grid-template-columns:1fr}}
+  .idx>div{border-radius:10px;padding:12px 16px;background:var(--soft)}
+  .idx .m{font-size:13px;color:var(--muted)}
+  .idx .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+  .idx .pair>div{min-width:0}
+  .idx .k{font-size:12px;font-weight:600}
+  .idx .k.y{color:var(--youd)} .idx .k.b{color:var(--bi)}
+  .idx .v{font-size:32px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+  .idx .c{font-size:13px;font-weight:600}
+  .idx .s{font-size:12px;color:var(--muted);margin-top:4px}
+  .sev{margin-top:14px;border-radius:10px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--line)}
+  .sev .sw{width:18px;height:18px;border-radius:4px;flex-shrink:0;border:1px solid rgba(0,0,0,.15)}
+  .sev b{font-size:16px}
+  .sev span{font-size:13px;color:var(--muted)}
+  .cz0{color:var(--ok)}.cz1{color:#65a30d}.cz2{color:var(--warn)}.cz3{color:#c2410c}.cz4{color:var(--bad)}
+  textarea{width:100%;min-height:150px;font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid #d1d5db;border-radius:6px;padding:8px;resize:vertical}
+  .units{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .units label{font-size:12.5px;color:var(--muted)}
+  .units select{width:100%;padding:5px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13px;background:#fff}
+  .chk{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink)}
+  .chk input{width:auto;margin-top:3px}
+  .stat{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .prof{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+  .prof svg{flex:0 0 auto;width:178px;height:auto}
+  .prof svg text{font-family:inherit}
+  .tblwrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .tblwrap table th{z-index:1}
+  .grp th{text-align:center!important}
+  .ldcr{max-width:620px}
+  .t1 th{text-align:left}
+  .exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:6px 14px;margin-top:12px;font-size:14px;background:var(--soft);border-radius:8px;padding:12px}
+  .fb{margin-top:10px;font-size:14px;font-weight:600}.fb.good{color:var(--ok)}.fb.no{color:var(--bad)}
+  .sl{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:2px 10px;align-items:center}
+  .sl label{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:8px}
+  .sl input[type=range]{width:100%;accent-color:#1f2328;height:28px}
+  .sl input[type=number]{width:100%;padding:5px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:14px}
+  .live{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+  @media(max-width:900px){.live{grid-template-columns:minmax(0,1fr)}}
+  .live-prof svg{width:50%;min-width:150px}
+  details summary{cursor:pointer;font-size:13px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:13.5px}
+  .kv span:nth-child(odd){color:var(--muted)}
+  .step h4{margin:10px 0 2px;font-size:13.5px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;background:#eef2f7;color:#374151;margin-left:6px;font-weight:500}
+  .y{color:var(--youd)} .b{color:var(--bi)}
+  .mini{font-size:12px;color:var(--muted)}
+  .hint{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+  input[type=file]{font-size:12.5px;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Liquefaction Potential from CPTu Data</h1>
+    <p>Interactive application · CPTu data · Youd et al. (2001) and Boulanger &amp; Idriss (2014) · LPI after Iwasaki et al. (1978, 1982) · LSN after van Ballegooy et al. (2014) · ejecta demand L<sub>D</sub> and crust resistance C<sub>R</sub> after Hutabarat &amp; Bray (2022) · settlement and lateral spreading after Zhang et al. (2002, 2004)</p>
+  </div>
+  <div class="logos"><img class="geo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAEsASwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAorgPi78evhF8CdE/t/4q+O9M0CB1Jgink3XNyR2hgTMkp4/hU474r56H7TH7UX7QR+z/ALLnwM/4Rvw5cHanjb4g7raF0J/1lvZJl5BjJDfOPUCuyhgK1ePtErR/mei+97+iuyXJLQ+vbu9s7C1lvb66it7eBS8ssrhERR1LMeAPrXz78Qf2/P2XPh/qDaEvxETxRrW/y00vwtbPqs7v/dBhBjDdsFxXG2f7BEvxEu49d/aw+OPjD4qXm4SnSEuW0vQ4mznalrAQSAe4K57ivof4e/Bz4VfCexXTvht8PdA8NwhdpOnWMcUjj/bkA3ufdmJrbkwND4pOo/L3V97u3/4ChXk/I+ek/ar/AGpviKF/4Ut+xb4gtrOX5o9V8c6pFpCBezG3++w+jmg+Bv8AgpH46Uy698a/hf8ADiGfIMHh3QZNTmiU/wC1cgjPuGr62wOuOa5jxZ8UPht4Diafxv8AEDw5oEajcW1PVILbj/gbA0441X5cPQivk5P/AMmuvwDl7s+cpP2KfjB4iQr8Qf26Pi7qAkwZU0R4dIjJ9lQsBSD/AIJr/CC7w/iL4p/GHXpSMNJf+MJCW+u1BXqfgb9rz9nT4m+Prf4ZfD34n6d4h8Q3ME9wkFhFNJF5cS7nPnbBH07BiTXsVXVx+YYd8s24dbcqj+SQlGD2Pkh/+CX/AOy5M/m3Fv4zlkIAaR/FFyWbA7mnf8Oyv2dIEEel6t8Q9NAGB9l8WXC45z3Bru/2rv2vvBv7JOneG9V8Z+Fdd1m38R3FzbRHSjDuhaFEY7hK65yH4wex9q8Ah/4LH/ACaHzR8NPiNgfeK2lmwU/UT13YeOe4ukq1FzlF9b/8El+yi7M9FH/BPm10Vll8B/tU/Hjw80f+rjTxV58Kn/cZBn86H/Zt/bR8J7ZPh/8Atx3mpxoCFtPFXhW2ug3P8UwLOfrivSP2XP2rfA37V/hvWfFHgTQtb0y10S/TT5l1VYVkeRoxJlRFI/GCByRzXtlcNfHY7D1HSxFnJbqUYv8ANMpRi1dHyOfGX/BSX4dbv7e+E3wv+KNlCcl/D2ry6VeSL/u3GEz7BTU1v/wUQ8I+E7hNP/aC+C/xL+FM5YK11quivdadkn+G5hGWHuEr6yqK5tLa8t5LS7t454JVKPFIgZGU9QVPBFZfXMPU/jUV6xbi/wBV+A+VrZnH/Df44fCH4v2Yvfhl8RtA8Rrt3NHY3qPNGP8AbiyJE/4EortwQehr54+JX7Bf7M3xHvP7bXwEvhPX1fzYda8KTHSruKT++PK/ds3uyGuEPw0/bt/Z/An+FvxU0z42eGbbpoHjMC11dY8fdivlOJG4HMjAf7NP6tha/wDAq2faen/ky0+/lC8luj7Dor5i+Hv7fHwv1XxDH8PvjToWs/B3xqSFOl+LYvItpmJxmC8IETqSRgtsz2zX0zDPDcxJPbypJHKodHRgVZSMggjggjvXJiMLWwrtWja+3Z+j2fyKUlLYkooorAYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFeC/tDfta+Ffgxf23w98LaLeeO/ihrShdH8IaR89wxYfLLcsMi3hHUs3JGSBgFhtQoVMTP2dJXf9avsvMTaWrPXfG3jrwd8OPDd54v8d+JNP0LRrBd9xe304ijT0GT1Y9AoyxPABNfKNx+0Z+0N+1RPLov7InhL/hE/BjMYpviX4qtGRJV7nTrNhmU9cOwI7ERnmtDwT+yF4x+LviW0+Lv7bWv2/izWrd/P0nwRZMR4e0IEcKYwSLmUd2YlT0JkGCPrO1tbayt4rSzt44IIEWOKKNAqIijAVVHAAHQDiu7mw2B0japPv8AYXovter08nuT70vJHzz8I/2G/hJ8PddPxA8cTah8TviBM3m3HifxZJ9slEmScwQuTHCBn5cbmUcBq+iwAKKK4q+Jq4qXPWk2/wCtuy8kUoqOwUUUVgM434yeCT8R/hP4v8BpJJFLrui3ljDJG5Ro5niYRuCOQQ+0/hX4KfsmeC/BnxH/AGm/BXgP4t6XPqWi65qb6ff27XUkEjytDIIwZEIcYlCZwRnpX9Dh4GT25r+fn4mxn4C/tv63d2zGCLwl8QzqUGONsC3onQfTy2A+lfccH1ZTpYnDQdm43Vt09Vp+BzYhapn7SfDP9j/9mz4Qa/ZeLPhz8JtJ0fWbBXFtfrJPLcRh0KPh5HY8qzA+xNex02KRJo1midXRxuVlOQQeQR+FOr4ytXq15c9WTk+7d/zOhJLY/OH/AILS/wDJOPht/wBhy9/9Jlqx/wAEnPGPwy8J/s3a/F408Y+F9KuLrxddSeTqmpW8DmIWtqobbKwO0kEA9Dg1T/4LTzBfAHwzg28vrWoPn0xbxj/2b9K4D9gH9hP4A/tH/AGfx38SNM1p9ZTX73TxPY6o0AEMaQso2YK5Bducd6+4oqg+G4LEScYuT1Su935o5nf22h+oHgvWfAGvWNxqPw91bw/qNmZylxPo08E0XnBQcO0JI3YI4POCK6GvLf2dv2cvh/8AsxeC7zwF8N5tWk0u91KTVZP7SuUnkEzxxxkBlRPl2xLwQT15r1InAJ9K+IrqmqjVJtx6N6M6Ve2p5r8fP2hPhn+zd4Gl8d/EzV2trYv5FnZ26eZdX8+MiKGPI3NgZJJCqOWIFfCWj/8ABVP49/GHxufCf7PX7M1rrMhDPHbXFzPd3HlA482UxeXHCvIySSoJA3Gvmn/gp78YdV+Jv7UmueGmu5DovgMLoWnwbvlWUKr3UmOm5pSVJ7rGg7V+n/7CP7Nei/s6fAnRrKXTYl8V+I7aHVfEV0VHmtPIu5Lfd12QqwQL03b26sa+sll+CybLYYrFQ9pVqbJtpJb9Oy383Yw55VJuMXZI8wX/AIKD/Eb4R3Nja/tefsweJvAFjfS+RHr+lyjUbDeRkBgOh6nasjtgcKa+vvAvj7wZ8TfC9l408A+I7HXdE1FN9te2cm+Nx0IPdWB4KsAynggGsH47+BNA+JPwb8ZeCfEdnBcWOq6LdxMJVBEcgiZo5R6Mjqrg9ioNfkj/AMEq/j34i+Hv7QVj8KJr+aTwx4/ElvNaMxMcGoJC0kNwg7M3lmJsfeDrnO1ccVLL6ObYKrisPDknT1aTbi15Xu09H1ZTm6clF6pn7A/EX4WfDr4t+H5PC3xK8G6V4i0uTP7i/txJ5Z/vRt96NuPvIQR618wTfszftBfswyvrf7H/AMQZPEPhaJjJN8NvF90ZrfbxlbC7JDQt1wrFRnlmfpX2SDkAjvRXi4fHVcOuRawe8Xqn8u/mrPzNHFPU8B+Bf7Znw8+LeuP8OfFOmaj8PPiVZ/JeeEfES+Rcl/W2dgFuFPUbcMRztxzX0DXlXx2/Zq+Ev7ROhx6V8RPDwe9s/m03WbNvI1HTpAch4JxyuDztOUJHK18/Wfxd+Pn7FN/b+Hf2j5L34jfCV5Rb6f8AEOxti+o6SpOETVIVyXUcDzRknszk7B0/VqON1wmk/wCRvf8Awvr6PXtcXM4/Efa1FZXhjxR4d8a6BY+KvCetWer6RqcK3Fpe2cyywzRnoysOD6eoOQcGtWvMacXZ7lhRRRSAKKKKACiiigAooooAKKKKACkJxyaCccmvj34x/Gn4h/tF/EPUf2Xv2W9XfTrfTW8jx94/iBaHRISSHs7Rh9+7bDLlTlTkAjDunThcLLFSaTslq29ku7/Rbt6ImUuU0/jP+0x46+IXjm6/Zu/ZAitdV8Ywny/E3i2Zd+leE4iSrFmwVluuoCDOGGMMQwX0j9nf9lzwH+z5p97fWM914i8Za63neIPFmqnzdR1OYnLEuxJjj3ciMHHQsWPNdR8FPgh8PPgB4FtPAHw30VbGwt/3k8zkPc3s5HzzzyYzJI2OT0AwFAUAV3p6VviMXFQ+r4XSHV9Zeb8u0dl5vUSj1luVG1fSk1RNEfUrVdRkga5S0MyiZoVYKZBHncVBIBbGATirdfhz/wAFCl+Jfwg/ba1/xVp3jXX4L+4W21vQNSW+kWe1tZE/1UTg5SOORZkCD5dowRya+iv2VP8AgrbDMbPwT+0/aiF/lhi8W2EHyMfW8t0Hy+8kQx6oOTXsVuFsT9UhjMK/aKSTaW6v2XX8/IhV1zOMtD9PKKzfDniXw94v0Sz8SeFdbsdX0rUIxNa3tlOs0EyHoyupIIrSr5hpxdmbBRRRSACMjFfhR/wU/wDDn9gftleMbhEKRazbabqKE8A77SNGP/fUTV+69eeeLP2e/gf488Zx/EDxx8LPDfiDxBFax2cd5qlil0ywoWKKEkygwXbnbnnrXt5BmscnxLrzi2nFqy+T/Qzqw9pGxQ/Zc8ew/E79nf4eeN4pllk1Hw9Zi5YNu/0mKMRTjPqJY3FepViLJ4M+H+iw2atovhzSbYERRAw2VvEMknavyqoySeK4TXf2r/2ZvDUhh1n49+AoJF6xjXreRh+CMTXmypzxNSU6EHZt2SV7FXUVqz5c/wCCqPwK+Nnx4h+HGjfCP4e3/iOLSX1S5v5LeWGNYWkFusakyOvJCuRj0NeR/s4ap/wUO/ZQ+G03w08M/skx6zZvqc+qfabuUyyB5UQMuILjBGI1x3619r3H7en7Htu+yX4++FmPP3JJXH5qhq7Y/tufsj6i4S3/AGgPBSk9PO1FYf1cCvfo4/G0sFHA1MLzQWusZb3v0a7mTjFy5lLUu/sr/EH45/Er4d3niD9oH4cQ+CfEaavNbQaZFbSwg2axRFJcSO5O52kGcgfL0rT/AGiP2ifh/wDszeB7bx78Rnvf7Ou9Tg0qNLKNZJ2klDEsqMy7giI7sAc4U4BPFdB4b+Mfwj8X7B4S+KHhLWTJ91bDWradj+CuT+lbXifwl4T8baVJofjHw1peu6bLy9rqVnHcwtxjO2QEd+teHKUPrPPXp8sb6xWmnZXNdbaM/BH9qTWPh1rX7U+q/ErwX4tsfEfg/wAWavB4ijuIgwkiSWRWuIJ4XAeN0cSDawGVKkZBr9/7K7tb60hvbG4jntriNZYZY2DI8bDKspHBBBBFfH/xe/4JXfsv/EhJbzwppN94B1VwSs2iTbrUt/tWspZMeyFK9v8ADng7xP8As/fs2WvgrwFb3PjfxD4M8Mm10qK4fy21O8iiPlqd7/IjPgBd/wAqAKDwK9zOswwuZ4fDww8nzQ920tNNNW9un66GVOMoNtnKft2/GrTvgh+zR4v1yS8ji1bWrKTQdGiJ+eW8ukaPKjv5cZklPsnuK/Lj/glv8LtS8f8A7V2h+I4reRtL8D20+tXsu35Q/ltDbpnpuaSQEDuI29K5v9ovxt8fPi18WNMH7Z1z4l8DabbSPDBGvhuT7Np0TYLm1ti6CUtgZfzGY4GWIAFfqb/wT+0r9l/RvhFcWP7M2t3OuW8d0g1/Vb6zlgvbm+8vIE3mIoAVT8qJlVDdyxLetOH+r2Tzpx9+dXeS1ik9Pi22vbzZF/a1L9EfUAGAB6UUVi+MPGnhL4f+HrvxX428R6foej2Kb7i9v7hYYox2BZupPZRkk8AGvgoxcnyxV2dRtVXv7Cx1Wyn03U7KC7tLqNoZ7eeNZI5Y2GGR1YEMpBwQRg1+Xn7Vn/BWq5vra78G/sw2U9rBIXt5fF9/b7XYADP2OBx8p5H7yUbhnhAcNXvP/BLL4r/Gv4s/BHVtS+K2ttrOn6Pqg0rQ9QulZr6dUjDzCaUn96qmSNVYjd94EnAx7eIyDGYPB/Xa9oq60fxa/wBbbmSqxlLlQniv4LfFH9i/Xb34sfssWN14j+HV1M134p+GLSs3kqeZLvSmOSjgcmIZ4GMOMBPpn4LfG/4c/H7wPaeP/hrriahp9x+7miYbLiznABaCePOY5FzyOhGCpIIJ7ojNfI3xw+AHjv4OeOLv9qP9kuwUa8583xl4IjOyy8U2oJLvGi8JdrlmBUZYkkZYssmMasMyXs67tU6S7+Uv0l9+mqduTVbH15RXnHwF+PPgL9oj4f2vj7wHeuYnY299Y3AC3WnXageZbTp/C65+jDDDINej15lSnOjN06is1ui076oKKKKgYUUUUAFFFFABRRXgn7W37Qup/BvwxpfhH4c6cutfFHx7df2R4Q0kANmc4D3co7QwhgxJ4J2g4XcRth6E8TUVKnu/6u/JbsTairs4j9pn4y+OPiN46X9j/wDZv1EweL9UgE3i/wATREmLwnpTY3Hcv/LzIpwqghlDLjDMGT3L4I/BXwL8Afh3pvw3+H+m/ZtPsV3zTSYM97cMB5lxO/8AHI5HJ6AYUAKABzH7L37O+m/s9eApNOu9SbXPGHiC4Oq+LPEExLT6pqL5Z2LN83lqWYID2JY/MzVZ+M37VHwR+AHiTw14W+Kni9NHu/FJl+ysYjJHBGmB5twVyYoyxCByMZDdArEd1aTrWwWCTlFa6LWTW8vTsui82yVp70j1uiqmlavpWu6dbaxompWuoWF5GJbe6tZllhmQ9GR1JVgfUHFW68xpp2ZZ8Ef8FNtGi8AeK/g1+1DFpkd3D4R8Qro+uRPEJFuNPnPmeW6kYKFVuUweP32O9fJ/7dPwd/Zq1D4taN4Q/ZFt73V/HWuzqL7w54biF1pUQddytGwP7mU5BaNMxquS3lYwf04/bW+GQ+LX7L3xC8IxWwmvV0iTU7AY+b7VaEXEYX3Yxlf+BGvBv+CSnhb4RH9nr/hN/Cfhy2i8ZS6hdaZ4k1CUiW5Z0YPFGjHmOEwvE2xcAtuJ3EZr7HLMyeDy+OMTblSbjZPRqWq5vJO//AOecOafL3Pzd+F3x6/aX/Ym8eXvh/TZ9S0G4tLjGq+F9ahZrO4I7vASMEjGJYyCRjDEV+z37Jf7RepftMfC+Hx/qXwx1vwe5ZYh9tw1pfHHMtnJw0kWRjLIuDwC2Ca6b4tfs7fBf45yaTP8VPh9pfiCbRLhLiymuEIkTa27yyykF4mP3omJRu4rV+IfxL+GfwP8GSeKPH/iTTPDOgadGsKNMQi8DCwwxqNztgYEaKTgcDFcebZth85hD2dC1Z7tdfRLe/nsVTpum9Xodj05Nee/Fz9oD4OfArS/7W+KvxA0nQFZS0NvNLvurgDP+qt0zLJ0/hXHvXzgvxh/av8A2umNv+zz4ef4SfDeclf+E58SWu/U9RiyRvsLToqkdHOfUSKRivS/hB+wv8Efhhqn/CZa5YXfxA8bzN51z4n8Wy/2hdvL/ejV8pFznBALAfxGvNeDo4X/AHyfvfyxs383tH8X5F8zl8Jwa/th/Hz4ysYf2Vv2YdYvtMkOIvFfjeT+ytNIx9+OLIeZef4Xz/s1Iv7NX7ZXxQHn/Gv9r648NWkqgPo3w804WSoD1UXb7ZD1xyG+tfXwTHAxx0pdpqf7RVLTDU4x82uZ/fK/4JByX+JnylpH/BM/9l+K5XUfGum+KfHd+OWu/EviO5uHc9yRG0an8q9I0P8AY3/ZW8OhRpn7P3gXKjAa40eK5b8WlDE165qOo6fpFnLqOqX1vZ2kA3Sz3EqxxxjOMszEAdR1NeNeIv2yfgBo++30DxfN421BZjbrYeDbCbW5mlDbShNsrRxnP991z2zTWKzHGP3Zzl6N2X3aIOWETs4/gN8DoU8uH4NeBY1HRV8OWYH/AKLqjqf7Nf7PGsxtHqnwK+H9wGzkv4bs8/mIwa8y1L9tWS2vJLbT/wBmH41XUcNu108k+iWtkREv35dlxcq/lrxmTG0E4JpdN/bq8Co1snjX4S/Fvwh503kSy6l4Smngtzt3qXe0aXAKEOMA5U56c1SwuYr3o83yev3J3DmgWvEv/BPb9jrxQji8+B2i2Tt0k0ua4sWU+o8mRR+lcc3/AAT3j8HN9p+Av7S3xX+H0qj5LUat/aOnj0zbybdw+rGvb/h5+0t8BfirdDTvAfxV8P6nqBBJ043P2e9TD7MPbTBJkO4gYKg8j1Fem4zUvH5hhn7OpOXpLX8JXDkg9UfHzX3/AAUe+C482+07wJ8dtFgALm0P9i6yyDqduBCTjsA5NdF4B/4KB/BjXNdj8EfFax134R+LSdjaV4zs2s42bOPkuSPLK56F9me1fT+36VzHxA+F/wAPviroUnhr4j+DdI8R6bID+41C1WYIT/EhI3Rt/tKQR60fW8PX0xFJLzh7r+74X9y9Q5WtmaOpaV4Y8a6IbHV9N0zXdHv4wxhuYY7q2njI4O1gyMCD15rJ+HHwq+Hfwh0e78P/AA08I6f4c0y9vpNRntLGMpE1w6qrOFyQuVRBgYACjAFfMd/+yJ8Z/wBnq5k8RfsW/FWe20xXM83w98WTteaRcc5KW8zHfbk4wMkEnrIBXZfBj9tjwv4w8Ur8I/jR4WvvhR8To9sZ0LXWC298xHDWdycJMrH7o4J/hL9ac8HN0nLCT54btLRr1j+quvMObX3lqcR+1N/wUi8HfBLxHdfCn4ceD9U8Z/ESOZbT7E1rNBaW87Y2KxKiS4Y5BCwghv74ry/wH+xN+0D+1f4gtPit+3X421G00uNvP0/wTYyeQYkPIV1Q7LVSMAhd05H3nQ19/XvgPwVqfi3T/H2oeFdKufEek20tpY6rLaI11bQyEF0SQjcoOO3TLYxuOW+P/Gej/DnwPr3j3X5RFp3h7TrjU7k5x+7hjLkD3OMD3IrejmccNTjSwFPlqPRyesr9o9l6a/mJw5neT0PxB/4KNa54Pi/aCl+FXw40Sw0fwp8NdOh0GysbCIRwLcEeddPgdXMkmxmOWJi5JNfrr+xp8LP+FOfszeAfBE1uIb6PSY7/AFFcYYXl0TPMG9SrSbPogr8Vf2fvCuq/tOftb+HNP19WupfFnid9Y1o43BoBI11dZ9BsV1/EV/QkoAAAGB6ele9xZP6phsPlyd2lzS83tf5u5lQXM3MWjrRSZHXIr4Y6T48/aC+FnjP9nb4iXf7YX7O+jyXiSLu+I/g63JWLXLFSS97Co4W6jBLkgc8tzmRZPpv4WfFDwZ8ZfAekfEfwBq6ajouswCaCUcOh6NHIv8EiMCrKehBrqCARg18SeIrSf9gL42/8J5pCtF8AvidqSxeILKNSYvCesycJeRqPuW8p4YDgcj+GJT61N/2lT9lL+LFe6/5kvsvzX2e/w9jN+479D7foqO3uILqCO5tpklilUPHIjBldSMggjggjkGpK8k0CiiigAooooAwvHXjbw38OPB+seO/F+pR2GjaFZyX17cP/AARoMnA7seAqjksQBya+ZP2Q/A3iT4r+L9W/bX+LumvBrni+E2fgvSZ+f7B8OgnytoPSWcEuzDqrEjHmkDN/aFmm/aq/aK0P9kvSJnfwP4N+z+KviVNE3yzkENZaWWHdyQ7L6EEcxmvsBVstLsgqrBa2trFgAARxxRqPyVQB9ABXqS/2LDKC/iVFr5R6L/t7d+Vu7I+J+SJ6/Kv/AIK7/sz6hZ6vZftOeHpby6s73yNH8QQPK0i2cirttp4wSdkbgeWyjCh9pxmQ19L6D/wVO/ZJ1XxTqXhnVPFGraKljfTWcGp3emvJY3qoxVZopId7BGxkF1XgivarrxR8A/2nPh/rHgfTfHXhrxboniOwksruDTtThmlCOMZCglkdThlJAKsoPUV15e8bkGLhialOSj1unqnvr/WpMuWrHlTPxH+Af7V/7Qf7JuqWy+FtSul0S9SO+k8PaxG76feQyciWNCQY9w6SxEZ77gMV+r37Mn/BRj4GftCpa6BqV+ngrxjKFQ6Pq1woiuZPS1uDhJfZTtk/2T1r5h/Zx+Hfga88ZeLP+CdP7V/h2DVrnw/c3F74D1iQGG6W3fMrpaTj5ow6EXKoCVJ89WBwBXkP7U3/AAS8+K/wY8/xV8JzeeP/AAnvGYre3zqtkp6ebAnEy8geZEPcoo5r6rHwyrNq7o4j91VesZraSez7P0et9EzCLnTV1qj9ppI4542ilQMjgqysMgg9QR9K8D/ZH/ZH8P8A7KWj+J7LR/E1/q03ijVGvpkkwltaxI0ggiij5IZY3Cu5OXIHAAArR/Y6+D3jv4J/A3RPCXxK8c6x4k8QyILu7F/dm4j00uq4soGbJ8uMDHJOW3EYUgDlf2m/2nPEnhnxLY/s8fs8aVD4k+MXiSMNHGwDWnh60YfNfXp5VcKdyo3szAgqsnxNKnWdSpgsNPmg3q9k1Hq77JbnS2rKUjZ/aO/a00P4NahZ/DbwR4fufHfxV19dui+E9NO6QFh8s90w/wBRCPvZOCwBIwoLrxfws/Y413xl4qtvjf8Atk+ILfx944XEunaCBnQfDqk5EUEB+WV14yzArkZ+cjefQv2aP2WfDPwB06917U9Sm8V/ETxIxuPEvi3UMvd30zHcyIWyY4QeiA84BbJAA9xp1MXDCRdHBfOfV+n8sfxfXsCi5ayGoiRqERQqqMAAYAHpUg6U2nDpXllgTivnX4oftU6m2va18Nv2bvBi/EfxhoVnLc6vcRTEaVopUDbHPKgJnuGOQttEd5IwxQAkZ3x0+KXij4ieOof2fPhSutLpq6hZ6f8AEDxJosHmz6XBddLG3YMPLmePc01wP+PWJlbBd0WrFvpfws/Yl+FWgTXml6Pf+JVgj8KaMbK1TT5NRaS5llhti8jsIkDSlpriRjnDSuSSFr1cPhYUlGVVc05fDH9ZeXlddHsQ5X22OA8TfB3QtCbT/jV+2d8Sx4500aek0Ph/WrZ4oYNVnkRks7HSoX8pyp2IBJ58jnGSoXcdO3/4XF4zsNI1D4MfCbT9OTT7bXbCz1jxtGqahbyxtJC0MtjAIreJXlCxKCHPkqzgYChuy+Ff7O3iLxTr6fGz9pTUZNa8YalbWjweHGaOTS/DLQ3LTpFabQNxGINzHJZkbJYEY+jeFHoBWuIxyptRTU2v/AF5RStffV7PsJRPk6P9mz9qXVrySTU/2jNK8O2MehQ6bb6foPhXT/IFy6I1yf3lvkWokaULASxkCIzOu4qt1/g1+2J4MnurrwX8cfC/iwNeWBtofFfhu2VtiIRPcSy2kcTbl+7FEp4XGZByK+n57y1tUeW5uIokjXc7O4UKPUk9BS29zb3cKXFrOksUgykiMGVh6gjg1zPMqz3jG3+GP+V/xHyI+A/i5qXwnu0k+F/7Wnwx07wve2qmaPxbo1pNqGjWE99cBxPcXJ2XFpcbywRRNIiiYnOAAvcabqnx0/ZxGlRfDjUtS+MXwzktJNRhsNRdbjU7XTEmjjQ6fqseILxjG6yR2s22RlOEd8HH1xrnh/RvEdkbDWtOt7uIHegljVzE+CA6ZB2uMnDDkV8a2mna3+x/4m1Lwd4k0x9d+AmqSLJBY3ssM76TKWjeSeE3Fw090qkS3FxEsSRxKjzR/dZT6GHxUcXD2SWq15W7qXflvqpeV9dk11lx5Xc+o/g/8ZPAvxx8Hx+M/AeoyTW3nS2t1a3Mfk3lhcxsVeC5hJ3QyqR91uxBGQQa7ivjf4rfCv4ofDjx8P2g/g7rVhe+Jrmczai8v2TTtN8W6dNdqtro86iTD36RyKltdhf3uArkNt3fS/wj+KvhX40eAdL+Ing6Wc6fqaNmG5QR3FrMjFJYJkydkqOrKy54I9CK8zFYWMIqtQd4P70+z/R6X7J3RcZX0e517da87+NfwB+FX7QXhZvCfxQ8LW+pwLlrS6X93d2MhH+st5h80bdOnynGGBHFeiN1pK5KdSdGanTdmuqG1fRnxDZ/EL45/sH6jbeH/jbfan8S/gjI622neNI4jLqvh1ScJFqCDJliHAD8/wCyc4ir6p13RPhl+0N8LZ9H1BrHxT4L8XWKkvbXJMN1ASGV0kjIIIZQQQQQy+oxXWalpunazp9zpWr2Fve2V5E0FxbXESyRTRsMMjowIZSDggjBr4j8T+E/HH/BPTxNdfEf4WWOo+I/gDq10bjxP4TjYzXHhd3PzX1juOTDz8yE4AGGONsietCUcxknD3K62topP/22Xbo/J7w/c9DS/ZW/4J72n7Mn7R/if4jadrg1fwvLo32Tw59qYG9tZJ5QZ0mwArFUjCrIMbhIcgEHP2k7qil3YBQMkk4ArF8FeNfC3xF8KaZ438Fa3bavomsW63VleW7ZSWM/XkEEEFTgqQQQCCK8O/4KF+Ntc8A/sg/ELWvDs8sF7c2lvpYmiJDRRXVzHBKwI5B8uRxntmsalTE5vjIQrv321HX7tf1GlGnG62Pkn9sP/gq1qmna1ffDn9mKW0CWUj2154tmhWcSyDhhZRsChUHjznDBv4Vxhj8z/Cr43f8ABRr4lazJr3wr8afFTxPJC+ZXtxJd2KN/dZXU26/7pA+ldl/wTk/Yd079ozWbv4n/ABPtpm8B+H7oWsVirNH/AGxegBmiLDBEMaspcggsWVQR82P2Y0Hw9oXhbR7Xw94b0ey0vS7GMQ21nZwLDBCg6KiKAFH0FfWY/HZbkC+o4Wiqk18Tlrr59/TRIwhGdX3pOx8d/ssftu+PdY8a2f7P/wC1r4EuvA3xEvEzo97c2TWdtrXomxvlSY4O0oTG5yo2thW+tvHngfwx8S/Bur+A/GWlx6jouu2j2d5bP0eNh1B/hYHDKw5VgCORXzV/wU58HeGNa/ZV17xlqbLaa54LubPVfD+oowSe2uzcxRlY3HzDerkYB6qrdVBHpH7GvxpvPj7+zn4P+IururaxPbPY6sQMbr22cwyyY6DeUEmB03181i6UKtCOZYaPIublaWykldOPk+3Rm0XZ8ktTzP8AZC8aeJvhF441v9ib4sapLd6n4Tg/tDwNq9x8p1rw6Sdi57ywfdKjoqsBxFk/XVfNX7bPwg8SeLfBmlfGT4Vp5XxM+FF0fEGgSRrl7uFBm6sWA5dJY1Pydyu3o5r1n4GfF7w58dvhT4c+KfhdwLPXbNZngLBmtZx8s0D/AO1HIrKfXAPQiufGpYmCxsOukl2l39Jb+t10HHR8p3lFFFeaWFef/Hz4vaL8CPhD4n+KuuhXh0GxaaGAtj7TcsQkEA93lZF9gSe1egV8d/tGbv2hP2r/AIb/ALMkGZ/DHg5R8QfGsY5STym22NrJ/vOcsp6rKD2rswFCNesvafBG7l6LV/fsvNkydlod3+xD8H9b+GnwjbxZ4+LT+P8A4kXj+LPFNzKP3n2m4y8cB9BFGwG3oGaTFe2+MvCOg+PvCureCvFNkbzSNbs5bC+gEjRmWGRSrruQhlyD1BBrZHSis6+JnXrOu9G3f07W9Og0klY/B/8AbM/YZ8W/st+LYtRtLi41P4davdCLTteeIs1oWP8Ax73aoPlkUZIYDEgGVAbKjP8A+GAf2nJfDen/ABD+HGg6Z450G+jFxZat4T1mG58xfVUYxzBgcgrs3KwIIBBFfux4u8IeGfHvhrUfB3jHRLXV9F1eBra9srpN0c0Z7EdiDggjBBAIIIBr8zfFOk/GT/glj8TG8T+DEv8Axj8BfE96PtGnTyEtYSt0RnxiK4AGElxsmUbXG4fL93lnE2LxtJUIuPtlspLSfle6tL8Gcs6MYu/T8j4V8Q3P7RXwr8c6F4x8d23jbRfEfhieF9Ku/EEF0slsYZC6IjTjlAxb5Qdp3MO5r97v2d/i7D8d/gv4U+K8Wk3GmNr9iJp7WaNk8qdWMcoTdy0e9G2P0ZSp71L8K/ix8Kf2jvh/B4v8C6rZeINDvl8u4t541Z7eXaC0FxC2fLkXPKkYIIIJUgm78TPiF4I+A/wv1bx34kaHTPD3hew8zybdFQbVAWK3hQYG5m2RoowMsOgrws5zV5vyUJUOSrF208+lrdzWnD2d3fQ8z/a0/aP1H4N6LpPgX4aaWviD4rePJjp3hTRlAfbIeGvJh0EMXXnAYjBIVXK3/wBln9mjTvgD4ZvNS13VG8SfETxXL/aHi3xLcEvNf3bHcURm5EKEkKOM8sQCcDz79jj4U+KvFut6r+2P8cbEDx38QIh/YmnSAlfDugnmC2iB+67phmPXaRnDPJn6yrzcXUjhIfUqL/xvu+y/ux/F69i4rmfMwoooryywry79pT4tX/wg+F11rHhu0S+8V6zcQ6F4XsWGRdatckrApH91MPK+eNkT16jXzP8AFKWy+IX7W/gnwJd+JL3TYvBGivr9p9ispJy+r3ryRRb32tFEUtLW8wZB/wAtyV5xXXgqcalW81eMU2/l+jdkyZOyOw/Zc+Eel/DnwBY30g0fWNUv45LhfE1ukjXms29yy3DXVzJIofzZpXaRl6KPLXJ2A1yPgUR/G79p7xX411eK4uNE+G7y+HfDbW97BJaNKUMWpLdQAtIsrTYKhgqtHBEwB4Nbmn/EvRYfjh8WrbSNT8T3Fx4W8OW1zc2lxqEc2kC4hh8xlgtwpkt5FSSDc24LL5rYUmIkP/Y3+G0HgP4XDUndJ77xLJDqV1cvow0+4kcwR7/NI/4+P3xnZJjy0ciDLBQa7ZylCNWvUfvSSt/29q/w09G9CVrZI954A9q+Ff2uf2zdetPFGvfBf4Q3senXOk6Zqclzr3237O9zq1pCjjS7RiMGUNPCWwxdyDEFG7cfrj4z+I9U8IfCTxl4n0KYRappmhXtzYOU3AXSwt5OR0Pz7etfmr8Ev2bf2hfiXF4m8SeG7PU/Dvhrw7qepPpmi694hkv4fEOsLd3KSvHcTRnyo45FO+TyVMz7gSC2+PbJcNh2pYrEtWjorvS/9fLq7WFUb+GJx8+napd28B+I2gaTeLqur6bqOuarqF3qMlwolmiuja6lezpsuPK8j7JJEF+zRzahGXZNgI7FtfufgVqsPhX4ZeLvE9r4ye6s76xvNCkebwrPIlraTagjW4f7E0MpuT5nlnckrQqjKuN3eab+xH+0lL4h8Tasng/4cWmleI9Kh0+80PXfFmq6pHMBMuYkuERZYYY1ijeJDv2MiAE4IHPeI/2JP2uvhRY+H/GWjeMLT4gS6FDqFtfaT4bUaXfTwXTCaRDJJhbiNpY0DgBZQn3OVUp9H9bwlV8jqxt2vo3b5rfTezT33MeWS6H3r8A/jPb/ABp8Hz6ndaFdaD4i0O6Gk+I9GuCGbTtSWGOSSJZFJWRNsqMrg8qwyAwIHR/E7wTD8Q/A2seEZZ5If7StZIFdLmaDllI2u8LLJ5bZ2uqspZSy5Ga+B/8Agl7431PxH8UvH26XVY7vWtN/t3xZYSWP2ex0/VmvnS2igBG7cbXJd2JLkjqULH9IK+SzPDf2djHCGlrNeXX/AIbysdEJc8bnzP8AsZXWoyfDbV/gT8Q5lvtY+HOoJZJb3On3ERh0x/32mlUu18xljCNHG7bv+PdSGbG48h4KOrfswftK2Ph/VtYvdT8LfGG5Om6tqE+nfYbePxlFAkq3UaL+7AvoZEVvL4a4jfoQVXgfij8ZvA37JP7Rfxg8TWWreHrHUPEXg5p7bTLG6eee814Th7Zrq1mkHlEC7kcmN1jkjDsArgg7/wAWvE1/+0X+y1P8aLSzk0PWNOtry50tJNWM6/2toVy11FLBbQbomllazvI94lBSJzgvkY9T6tN1PayX7qtZdPiavf5PXTtZmd1a3VH3KaSuZ+GPjW0+JPw48L/EGwQpb+JdHs9WjQjBQTwrJtP03Y/Cumr5mcXCTjLdG+4VHc21veW8tpdQRzQzI0ckcihldSMFSDwQQSCD1qSipA+GNWs9S/4J2fFNfEmjLcz/ALOnj3UlTVbFQ0g8GapKcC4jHJFq54IHQDb95Y9/1H8bvhtovx/+CXif4cm/gaz8V6Q8VpeIwkiSQgSW84IyGVZFjfI6ge9dX4z8H+G/iB4V1XwV4v0mDU9G1q1ks720mGVlicYI9j3BHIIBHIFfKX7KvirxH+zx8VNR/Yh+KGqzXtpawyar8NNauT82paRklrJm6GWDDYHosgGFCZ9lVJY2H1mD/fU7N/3kvtf4o9e616Mzty6dGZ3/AATE8a6XoHwu1T9mnxRDHovxC+HWs6hDqmkTkJPNFJO0guEH/LRAWKFlzgKh6OpP1v43+IHgn4a+H7jxV4+8U6Z4f0m2UtJd6hcLCnA6DdyzHsqgkngA188ftffsK+Gv2jrm3+IPg3X5PBXxL0yMR2uu229Uu0UYWO58sh+BwsqHcoOCGUBR+d3jL/gmz+3frXiBbfXNHTxRsJRNUl8VQzxbfUG4kEqj2KA+1elSweX5zWeKq4hUnLWUX362bdmn06rsQ5TprlSuL/wUE/btH7Tep23w++HS3Vn8PtFuftIlnUxzavdAFVndDykSAt5aHn5izYOFX9Gf+Cb/AMNNd+GP7JnhOw8S2slrqGtPc669tICGhjuZN0IIPQmIRsR23YPNeCfsm/8ABJ7S/Aet2Pj/APaI1XTvEOoWTrcWfh2xzJYRyg5VrmRwDPg4PlhQmRyXHFfowAFGAMAVWfZjglhoZZl2sIu7fd/r5v7tApQlzc89xSM18dfB0f8ADLv7X3iX4Ay/6P4F+LqzeMPBik4itNUQf6fZJ2GQN4UcBVjA5avsWvmr9vb4c634n+DUfxN8DIU8a/CfUIvGWhTICXP2YhrmLjkq0QJK/wARjUV4WXTi5vDVH7tTT0f2X8n+FzSa6rofTFFcl8JviLovxc+Gvhr4l+HmBsPEmmwahEucmIuoLxn/AGkfch91NdbXDOEqcnCSs1oWncralqFnpOn3OqajcJb2lpC888rnCxxopZmJ9AAT+FfJ/wCwDp1547sfiJ+1V4gtnXUfi54lnn07zV+eHRbNmgtIhnkAYce4RTXUf8FB/Huo+Cv2X/EumaAz/wBueNZbfwjpaI2GkmvpPLdR7+T51exfCfwDp/ws+Gfhf4c6Wqi28N6Ta6apX+MxRhWc+7MGY+5r0IfuMDKXWo7f9uxs397a+4jeXoWvFvxF8BeAZdMh8b+MtG0BtZna1sP7SvY7ZbmZV3FEZyAWxzjNb0NxBcwpcW8qSRSKGR0YMrA9CCOCPpX57/8ABUj4BftKfHvV/CcPwu+Hza94W8L2VxczNbX1utxJezuA4EDurMEjijwRnJduOK/PLw78U/2sf2TdaXSdP17xv4Dnjf8A5Beowyx20mDzm2uFMTj3C/jXs5fw1DM8LGrRrx9o73i/XTbVaeRnOtySs1of0M1k+K/Cnhvxz4c1Hwj4v0W11bRtWt2tb2yuo98U0TdVI/UEcggEEEA1+TPw4/4LI/GPQxDa/E34c+HPFECkBrixkk025Ydyf9ZET9EUV9w/sq/t7/DL9q3Xrvwh4W8KeJ9H1zT7BtRuor63jktliV0Q7Z43IJ3SAAMqk846GuDGcP5jlqdWpD3V1T2/UqNWE9Eeu/BL4H/Dz9nzwHbfDz4baSbPS7eSSeSSUh7i5ldiWkmkABkfGFBPRVUDgV82fFtD+15+1jpnwAiJuPhr8IHg8ReNtpzFqOrMD9k09scFVGSw/wCuwOCor6L/AGiPi/pnwH+DHiv4q6l5bf2Fp7yWsLnAuLt8Jbxf8ClZAfbJ7VwP7Dnwd1L4U/A6y1PxeXm8a+O7iTxZ4ouph++kvbv5wjnrlEKqR0DFz3rLD1Z0qdTH1HebfLFvfme8vkvxaG0m1BH0GiqihFAAAwABgUtFFeQaBRRRQAhOATXyPoPiDxNr3xq/aMv/AAn8QE0HWvDs1hYx211pzGxWzhsrR/tUk5jO51/05FQE7TLuKkba+uG+6fpXxPong/4h/EJP2g/hF4T8WtY6tN8SbrUrz+0dMF1Yx2EltDNBHFI8TRSSy4t0aKRmWOMFtoIAf1MtjFqo5NLRb7Jcyu3oyJ9D2L4U6b4Y+IHgnxb8R9J8OzWnjHx9olvBruqtoV9psWpOlm62zwRXYDmJUlGCM5zySam/Y91VNX+FEOoR6PPp0d59ju40ktrqMFZLC2Jw0ztHIysHRmg2x7kb5Fctny//AIJ7+Efiz4U0vxHp/wAR/i3B41htbXTrS1MOt3N/FbshnOIFmhjEcIUqgeMyJKY2ZWwoA2vBOr6f8AfjB4h8GahDaaN4dimEsRWKBFOlXkzzWt9NcyzKUht7uS8smUK23fa5+8uenE0lz1sPCXNazXolt+SSsSns2erftU2Gt6n+zd8S7Dw7qEVlfTeF9QVZpIjIAnkt5gABHzNHvVT2YgngV8seMvG1/wDBX9kKxsfAPjTx/wCItI+Hmp3XgzXX0TTYtFv7i6SUgvNdyiWW0gQyKvmQxvI7FCHUMTX3pPBaalZyW06R3FtcxlHU/MsiMMEe4IP6187fs4eGdT+GGr+P/wBnzxx4lmvdUvr658UaJqMVy8dxeaJchLdCrcMs9s8IjcqTjdC+f3grHA4iNOi1NXUZKVu62etr6frfoOSuzyn9nf4//EW8+G/ieeCXxtJa2HhTUNWsIPElr/bWrWt5ZeQ0i2z4t5NQgmivIHh84JIGDKSVIAP2VPix8aviF8Tl0bW/FutkzWX9vTtqmp2OpWOo6c7RRqI4be2h+xzjeGUQySoGSVJQGwa9Q8Z+L5Pgt8QNO8K+GPAOgy6jdadcaX4Nkv8AxlBZ/bpZwtzefaknYzs5mgRjKqyM2Sc7mpf2kBoPwZ+D3ij41eHvB+maZ478QWmnaLqF3oMA+13r3d3FE6QsNokm3TSGKRwSGwxyAQe2VSnVbhGkk6tuV6O2tv8Ah/Pz1Js1rfY8S/4Jb6L4h8C+JPi54G8R6faNc3D6N4k+2293HdOI7yOcwxTyLjDGNVlWPGVEpzgnFfoFXjP7Kfwe1T4R/C63j8XxWp8Z+IGTUvEUtuBsW4ESRQ2yED/V29vFDAuOCY2bksSe4+KfjnT/AIf+C73XLvWtM0y6m22Omy6jJst2vpvkt1c/3N5BY/worscBSR5+Z1vr2OlOnrey06tJK68nbTyLguWOp8K/tIeI9bH7Wl6ul/AmT4uWQ0n+ym03WHjuNN04XybHureSOOSSNH+wyRyq42wtFMV5lr3/AOE+qa38VPhDNrl/8LNW8CG+8S2WntoejXw0+VLNJYvOeWGQiKNWlnumkSMbpYtv3nYAfPng3TPGvhPxdpXxK8Mw+IdP8Q/FZtV8Y3/gzSNcgsIJoLcBtPllaWPzJ2u5zMxt43DlbvAwIW3e2/DP41/E/wCKPhrxTZ/E34fWH/CT+E/FPhpb/wAKf2bPbDRoGuoJvtr3TyskxESfbVVceSAiPv6n18ZBqjCEErQ5Ve7vvZ6Xtv12211RnHfU6j9gS4u5P2TvA1hfNMZtIGpaO3myb2AtNRuIFXd3AWMAdsAY4r6Er53/AGAXuLn9lrwzqlxbywjVdR1zUoUk/wCeM+rXUsbKcDKsrBge4ORwa+iK8HMlbG1f8UvzZrD4UFFFFcRQV88ftr/A7WPit8NLfxf8PGe1+JHw5uh4k8JXkI/em4hw8lsPVZVQDaeC6x54zX0PQRkVthq88LVjWhuv6t6PZia5lZnmf7OHxs0X9oT4OeHfilo6pC+p2+zULQHJs76M7LiA9xtcHGeSpU969Mr41+Fif8MzftteKfgwf9H8FfGqCTxh4Zj6RW2sR5+3WyDgDeoZ8DoFhAr6V+M3xU0j4J/DLX/inr2j6rqmneHrX7Xc22lxJJcMm5VLKrsq4G4FiTwoJ7V1YzCqOIUaCvGdnH0fT1T09UTGWmvQ7Wq9/qFhpdnNqOpXsFpaW6l5p55FjjjUdSzMQAPcmvyX+K3/AAWS+JmtGew+EHw30jw1bnKpfatKdQusf3hGuyJD7HzBXy/f+Jv2vv2zNd+wTXnjb4hzCQH7JbRubC2brkxxhbeEe5A+te9huD8XKPtMXJUo9bu7/wAvxM5YiO0dT9gbz/goB+zUfi34c+DPhvxmPEuteIdTTS/tWkoJbC0lfITzLkkI+5wqgR7+WGcV9FXEEN3byW9zCssUqFJI3UEOpGCpB6ggkV+H3ir/AIJ1ftGfA74R6l+0J4m1HR9Kv/CUlpqUWk2dwbm9iCzoDMzoPKQxkq5Cs3Ct0xX7GfAv4oad8aPhB4S+KOmMnl+ItLhu5UTpFcY2zxfVJVkX/gNcWdZbhMJThVwFTnjdxk/7y1/FP8Cqc5SbUlY8A/YUnuPhf4n+LP7JmpyOB8OfET6l4fEmctoeoZmhC+oRiST6y4r68r5C+NCn4Rft2/B/4swfudM+JOnXnw+1plOAZwRNZFuxZpCi59I6+vAcjNcGZfvJxxK/5eJN+u0vxTfzKhp7vY+Rv2nV/wCFj/tffs7/AAbKCSy0e8v/AB9qkbHIAtE22jFf+uqyDn+99a+tWdYozJK4VUBZmPAAHU18l/DYDxz/AMFG/i14mcefD8PfBmj+F7djkiOS7YXUmPQ5DivfPjpB48u/g94xsPhfpUeo+K7zR7m00m3e4SBTcSoY1be5CjbuL8kZ2471WMhrQw97Wit+8nzXfya+4I9WdD4V8ZeEPHekx674L8T6Tr+my/cu9NvI7mE+26MkZ9q+Bv2zbeH9on9uz4K/s05+1aN4fQ6/r0PVCjnzpI3B9be1Rf8Atv71+furfBf9r/8AZl1I+IH8GfEDwTND97VNL85Yfl9bi2YxkfVqsfB39sf4q/Cv46Xv7QOprY+NfE+p2B02+n13ezSQlYlyrRMuxwkKKGwRjPBzX2OC4ZlhZzxWDqqp7suW38zVlrqtLs55VuZcslY/WT4of8E0f2S/iYs1zD4BfwjqMwY/a/DdybQKx7+Qd0HX/YFTfsZ/sQ6Z+yHq/je9s/GJ8SJ4mNlHZzTWQt57a3h8wtG+GZWJeQHK4B2jgV4p8Of+Cynwh1iOK3+Jnw28SeG7pgA82myRajbA+vJjkA9trV+gWlalBrGlWmrWiTJDe28dxEs0ZjkCuoZQytyrYIyDyDxXzOPnnGBovCYxyUJdG73s09Hr+DNoqnJ80T5I/a7B+NH7RHwW/ZZiPm6VJfv478VxZ+VrCy3CCNx/dkkEq4Pcoa+wQMCvkL9mAD4ofte/tBfHGZlmtdDvbX4e6M4GQkdooa6Cn0MiRtx/eNfX1cWY/ulTwy+xFX9Ze8/zS+RUNbsKKKK80sKKKKAA8jFfKdjcRfDL9tnxhpVxqpstO+I+jaZq0aXOtvDbi4fOnyvBZhCs1yZ4NPTczIVSZsZ6H6sr5j/bf0LXtA0fwn+0B4R8Qnw9f/D7UHh1jVYrOO6mt9BvlEF3IkMilZmhcwThWwB5TEc8H0MtalVdF/bTj891+KSIntfsY/7FGp/E/RPEvjX4SfET4s6T4mtfA6QWemWtnYj5bNALaKc3CyuqAizfNvgMru7MeQB618e/g9D8VNDsvFHhWPTZPFvh5JZ9Gku0SS0v43AMljc5VgbeVkjO8AtFJHFKnzR4Pg9jNoHhz7b4s+E/w08Z/D641PTn1fVr9dPTULPXLMXcqqk1ofNWZmAuZ4o7Zw6QzF8hG2nrvAHxG8T/AAX0PU/BOlfBTXtS03QIJvENzeJc29sl2t9I80NvplukSxu5ZhH9nBjWMkKGkIbHfiadSVf6zRspaaaLpZ3s7avpdt3JTVuVj/hR+0XbeEdO1XS/HV34kubHQpreyuxq0D3GvaRqE2ALO+jVjJcvNK5FvNbQC3aNQd5OcX/2yru/8H+B9I/al+HNpYar4i+FM8t+iNMvk32kXAEGoWzup6bNsikElXhUgHBU8p8SNb8QfFbxdcXGjfA+fRfFHhQ2tlB4si8UwWs0SXIDS2rhbeZLuGAMGu7WdWjjDA4O4NXzBa/tAeLtZ0jV/Afj+40L/hVuhWV7eeKrnRQ8Wk6sllLbxW+n6Vb3KxfZw1yYY5BCXhkWWQrwCB04fAutVjXppK1uaN07prVad1ddG77aNkuVlZnb/tA/Ef8AYZ+Omp6J8SfjRrniP4e+KbPTYLbU/DmqeFWe+1KxMkdxFGS0L5TO9Unt5EYpIw3AYAvfBj4t+DP26Pj9pvwu0nwtdaP8GPhPpsXiDQNLtmMBu7+2mjhtXvNmfLjRWlMcAbsGZmyVHTeNNX/YR+MHg34aeFPjT8btP8Q3Hw30y18waZczmy1OWKGOKbc6QlpkZoj8iOrYYZ+9Xx14v8U+Hvgb+0Nrnjz4UeJZ3/4SdI9S0E2fh+80yXTZmlmCwWaThPtEcKCFTC6+XdJKY/3ZAdfVwuHjiKLowjOM4p8vNfljd/Z0XTq9lsRJ2d3ax+xHxJ+LPgT4TaONW8aa5FaGYSCzs0+e6vpVUsYreIfNJIQOAPxIHNfNllpWv/tp+MotQ1yG5tvhXok95bzy2l6JLDxDGJ1MdrB8uJlIjH2m6UlMbraEsGmkPyz4p+N3xR8feLLbxH8VrvwBB4XstYt/D+uW+pabf2d7bRvGLuKXU7LcL2WEAvILSKRrVWSTzSUUO31TL8Qf2qtHuLC1n+KHwjtNOt47271KZfCeoiGz0O02hNSjYTbXWZSSqnZGxVlikk2kjyP7Oll8E4te0d9dbL0st7d9tLbmnPzPyPY7X4PavqX7QQ+K3imw8LHRPDmgjRfClrBC813BI8geW5cuoSBgoMSLFn5GbLc7R4/+1VbyfCDTPHvxO0y+tr/WPEECSwWVpcLZ3EWotaSaXpC/Zkbde75LyUyPIcYto8L+6GNzRPEn7Wmv3jR6t8WfhHootJbizlh0rwxf6m9y8XkFZYA9zG0gxOfOCjEBQKd2WK+e6T4d1j9oL9pnwppXiVp51+HsVj4t8cGeIQI+qwefDo1pFDHJILcYeW+aF3c4nXccnaMcPCVOp7SrNOMY6pX2Wttlu+3Vq+jG9VZI+qPgZ4Cb4W/BrwR8OpSTN4c0Gx06diQd00cKiQ8Ej7+7oSK7mlPFJXhVJupNzlu9TVK2gUUUVABRRRQB8qf8FEvCuqxfCPR/jr4Siz4m+DmvWniqzZeGe1WRUuoj/sFSjsO4jNfQFrN4V+M3wwjn2reeHPG2hhtpwRLZ3dv0P/AJMVp+MvC+m+NvCWteDdYjD2Gu6fcabcqRnMU0bRt+jGvnH/gm/wCJ9R1D9nGLwBr0wfWPhprupeD70E/MDbTFowR2AjkVR/uV6abq4FSW9OX4S/ya/EjaXqcp8Ef+CVH7OXwyji1Dx5b3XxE1lDu8zVR5Vih7BbVDhh6+Yz59B0r7B0Lw9oPhfS4dE8NaJYaTp1uNsNpY2yQQRj0VEAUflWhRXPi8ficdLmxE3L12+S2Q4xjHZGB8QPBunfEPwL4h8B6vj7F4i0u60u4JXdtSaJoyceo3Z/CvP/2Wf2drH9mD4VwfC/TfGWq+I7eK7lvftF9HHGIpJQvmJCiD5IyylwrMxBduea9forJYirGk6Cfut3a80Oyvc+W/+CkPhy9vv2aLzx1o0YOsfDnWtM8Xae38SPb3Cq5BHIxHK5/4DX0l4U8QWXi3wxpHirTW3Wms2NvqFuc5zHNGsinP0YVz/wAZvCEXxA+EnjPwPNCJRr2gX+nhSP4pIHVT9QxB/CvK/wDgn/4tl8bfsgfDXUZp2afT9LbR5gxOVazmktwDn/ZiWut/vcvT/knb5SV/ziydpnJ/sPyf8JF8Rf2kviFtP/E0+J11pKOTndFYxBEGfQeZX1lXyV/wTQAufgP4h18NvOu+Pdf1BpM5L5mVM5/4BX1rRm2mMnFdLL7kl+gU/hQm1cYxweo9a8i+Jn7I/wCzd8XvNl8efB7w5e3cwIa+t7X7Hdknv58GxyfqTXr1GRnGea46VapQlz0pOL7p2KaT3Pz08Q/8Eevhrb+PNE8U/D74hanZaPZ6taXeoaJrEC3izWySq0sUU67GXKqQN6v15NffPiTWbbw14d1PxDd4+z6XZz3smeAEijZz+i1oGWNXVGcKz5CgnBbHJx615J+13rsnhz9l74qatC+2SPwlqUaN6NJA0Y/V67quNxWa1KVPEz5rOyv5tEqMYJtHmf8AwTR0S6s/2VtJ8WaiP+Jh431jVfEl2x6u8106Bj9UhU/jX1TXkX7Imgjw3+y98KtJ2hSnhLTJXA/vywLI36ua9drDMantcXVn3k/zHBWikFFFFcZQUUUUAFV9U0vTtb0y60fV7KC8sb6B7a5t50DxzROpV0dTwVKkgg9jVinDpQnbVAfE/hnwvp3wM+IMH7P3i/SxdpqUjS/D7xTqV75qrpSW8sMllFHcRywpfWsEphIChri0YclkCG/F4908w6npejaXoHiQ6XoMMF3qP9raUfD2koZDeW9tcXS2SOHstypawRqxeP8AeMkTHePpj4s/CXwZ8afBl14I8b2MktpMyz21zbyGK6sLpDmK6tpR80U0bcqw+hyCQfin4o6J4g+GevaTpX7Veh3nibwb4eF8+g+NtItora11G7uwIsa1sUfYrho2MTXOfLkyGJRhvH0WFrU8c7z+Pqu9uq11v1V1Z6q60WMk4nkuq6H8TPi78RLPw98SviHosnhvxLrN94nn8IfD22N9eT3C2yz3FrFMjeXPJLErRys8skMQaIMA8qIPQvhP8JvEnxP+LGseCfjLpGl+I9Q8OWmlJGIpdGuWsdKd78RgebFPDJGrHynjt0t/3iBmTkMd34LeA/E1l40sry81T4Xy6bZaTaN4UWO6ka8vrKdwy3IjsSfJSK6is4hbRObeJGuf9YW818y8+H/ivwR8Zr/W/hYi+FW1ax1TwtdRXNldJPNYyXk1vbPbyedHKbh5dPTyJGf5muwxIU7q9epiFLmowaVo6O2id79LPVb767shLqznbH9i3wf8TL3SvEX/AArfWbWyvbmSz+1Qf8Iw1np9xaGW1eynSyliFwzyREZRAVlZWYjayjgviZ+zJb+CfBVpoulJofw68YWSWepvb3Wr6YmqQIZDYSSSpbvI04uIp/NVEdQkgcAkMAv0x8E9UsvAXh618W6V8StQ8I+E2K+CrZNU8JSWcGoatPdTQ24tbR71/Ke1mcJM5jzMUlZ5GwWXy740/B7x54N07xVNeeO5PEHh7SvDFr4u1HxCnh/SYFvidTkkWOB4IWnlkZQ7bjOhj3/uywO0Ojjq7r+zlUXKmrJqXfbW60urr8ndA4q17FLwn8KdI8OufCfg7Vtd+KXifw34/wBR1DUzfXKiPWr2wtBaXUFxNJKrWlvbRXkcWJZW+0F3JQRLiq3gu+1zwJ4m8NaH8KtDu5NG8M+M/wCytY8M+Itbma2mnZ3u9LmtXimmkhSzjkS3lkVTbktHIY3Ulg7XdR8J6DrPiHT9Dk1jwt4cW5efUPD17aah4hktLsyhkSPTHkkjvL+f7VG88lwywW7zKu15PmbEtfD2n+NvEt34Q8EeBvFPj3xXeWKQtpP/AAkdvbW+lLcjEzat/ZtvHZafEEChrRGkl8xTtMRDF9dZpyqO6a66fN6qOl+j03Ttyi9D2r4k+NvHGl+GLHwRrHwx0xPGniu/13wxpHgdvPa71CGVIhFdPfKytImAJru9DqkqDycFy7x/UP7OnwO074D/AA+Tw59v/tXX9UuX1fxHrDIFbUtTmAM0oUAbIxgJGnRUVR1yTz37OX7Mem/BqE+LPFmrL4n+IOoWFvp17rToRFaWcKhYdPsUbJhtY1AAH35CN7kk4HudfK47GRnH2FH4b3b7vy62XS+r3fS28Y9WNbrSUrdaSvKLCiiigAooooADnHFfIv7MoPgj9sv9pT4ZbQttqd5pPjGyUHjN1CftDAe7yKPwr66r5FIfw1/wVC+QhYvFvwly4/vS299gfksVelgPfp16b6wb/wDAWn+jIlumewftCftQfCr9mTStJ1j4pXmp28GtzS29n9i097kvJGqsynbwvDDGSM8+hr5m8Q/8FjP2cNOUpoHgzx5q8nYmztraM/i8xP8A47Xsf7cv7KmrftZ/Dvw/4M0PxLp+hXWka6mpveXkDyjyPIljdFVMEsS6HBIHynnpXzt4Q/4IvfDGySNvHfxi8TatIMF10uyt7BD6jMnnN/KvUy2nkawyqY+UvaXeiv8ALZfqRN1ea0djjfFf/BanUXLReCPgNbRDB2TatrjSc+8cUS/lvrS/ZD/4KOfG/wCP/wC1D4Z+H3jpfDej+HNZiv4/sWmaeyF5ktZJIgZZXd/vJ2Iz3r3/AMN/8Er/ANjrQWR77wVrOvMnfU9duCG+qwmNf0r1jwR+x9+zN8ONcsfE3gr4MeHNM1bTJRNZ3yQM88EgGNyu7MQcE8104jH5BChOlhqD5mmk30fR6tiUard2z2E8gY9RXxr+wJ4u0zwL8PPiH8PNSLRnwr8TvEWlQoWACxLJG4AHpmQ19lNwpx2HFfkX47+KFh8KPjx8Z/DcrOhufH1/qQCuAMTQwN6j3rzMowzx1Orh115X9z/4JVSXK0z69/4JaO0v7IGgTvgvLrGsO5xjcxu3ya6z9s/9r+P9kTwxoHiF/h7ceKT4gu57KNU1FbSO3kjjVxvYo5O4FsYH8J9q5b/gmAgtf2WLXSMANpfiTW7NgM8FbonHP+9XtPx3/Z0+FH7SHhq18L/FbQJtRtbCdrqykgvJbaW2mK7S6tGRk4OMMCPajFTw0c4qSxUW6fO7pb2181+YRv7Ncu5+Yni//gsj8etVVovB/wAP/BmgRt0edbi+mX8WdE/8crxfxN/wUA/bQ+JNwdOj+LmtW/n/ACpa+HrSKzbnspt0Eh/76r64+If/AASK1nwfrCeM/wBnL4i6fe3Fk5mh0Xxnp0F1E/8AsmUxtFIOoxJDj/a71peGf2zfjL+yX5Ph39p39j628P6aji3HiHwbp8NrbSnPGAmbaRiOcLKh/wBmvr6VfKuRSyvDwqS7NpS+6SbfyZg1O/vux5B/wTu8MftHXH7WPhvx78TvCHxIvdKksdStpdb120vXhhMlq5VmmnGAGZQvXqwr9AP+CgE7W/7HPxSkXqdFCdccNcRKf51ofBj9tn9mr47T2ul+CPiXZR61dkJHo2qg2V8zn+BI5MCVv+ubNTP26bB9S/ZE+KtvGMlfDk8/TPEbLIf0SvmMbi62LzWlUr0vZtOKtr0l5m0YqMGk7noXwSjWL4NeA4YxhY/DGlKo9haRV2teffs86lHrHwD+G+qRPuW68JaRLn3NnFn9a9BrwcQmq00+7/M1WwUUUViMKKKKACnAjHWm0UAOyPWoru2tL22ltL2CKe3mRo5YpVDI6EYKsDwQR1B4ql4g8QaH4U0S98SeJdWtdM0vTYHubu8upRHDBEoyzux4AAr8av27P+CiWvfHq8uvhn8JL280f4eW8u2e4UtDc66ynh5OjRwAjKxcFuGfnCr6+UZPiM3rclHSK3l0X/B8jOpUVNan6I+IP2I/DOiXs3iP9nLx3rXwg1p3E/kaSqXejTTKSQ8unz5j3c4zGUIFcBH8F/2zPAuqaXr8up+HvidqOmGMSaiPEEmlXeoQi8NwLa4gvLe5gZI2Y+U8bROgLYNeXf8ABOb/AIKEf8JYmm/AH46a4Trq7bXw7r93J/yEFAwlpcOf+W46JIf9Zwp+fBf9JOtdOOnjsqrPDYpKXm1e6/xaSt5X0FFRqK8T4S8eXf7YfifxCbnWPgX8RLa4mlSXRrPSPE3h2fR9McTFl89WhzcAkqJPMZcoMAjJanaP8Nf22vFXwt0f4ReJPh34d0+302YmfVtW8YR24vbdZWkitpLXSoCBBHuRUjR1AWLHANfcWo3MllYXN7DYzXklvC8qW8G3zJiqkhE3EDcSMDJAyRkivzN8e/8ABYTxp4Q8W6j4en/Zmm0o2cpjW11zVZba+QDjMsYhwpyDwMj3PWt8BLF5knTwdCHu2fVW7WvL/PvuKXLDWTZ7n4Q/4J9SX82pX3xZ+I0EMPiAo+taF4A0pPD1jqDKXYLdXCFrq6XdI5+Z1BJyRnmvqX4ffDbwF8KfDUHg/wCHPhXTfD+j2zM6WljCI03MclmPVmJ6sxJ96/OPQ/8AgtbbvKE8R/s9yRxk8vY+JA7Af7sluAfzr6G+EP8AwVC/ZY+KV3BpOqeIb/wRqU5CpF4jgWGBnJxgXMbPEPq5SpzHLM7cb4mm3FdrNfdH8whOn0Z9d5HrRketQWt3bXttFeWdxFPBOiyxSxuGR0YZDKw4IIPBHFS180bCnrSUUUAFFFFABRRRQAV8j/Ed/J/4KV/CVlHzXHw/1mFzn+FXmYfqK+uK+R/GTDU/+Cm/gKziO46P8L9RvJB/d826kjH06ivRy34qj/uT/IifT1Ppb4g/ELwf8LPCV7468e63FpGhac0K3V7KrMkPmypEhbaCcb5FBOOM5PANauja3o/iPSrXXPD+q2mpadfRia2u7SdZoZ4z0ZHUlWHuDXM/GD4R+Cvjn8PdU+GXxBs7i50TVxH5y29y0EqvG4kjdXXoVdVYZyDjkEcV+ZnxR8BfHn/gmH4r8Oaj8EPixN4q8J+NNUeztvCuqWrP50yhTseJTsLNvUCWExuSQCMVrl+X0cxh7KFTlrXdk17rVu/R776CnNw1tofrNRXyb8Bv+Ci3wi+JuqjwD8T7S6+Fvj+3k+zXWi+IcwwtOOCsU7hQDnokoRucDd1r6xVlYBlIIIyCO4rixWEr4OfJXi0/z9Hs16FxkpaoG+6fpX4L/t4391ZfthfFOK1l8tG1iJiAo6m0gya/ehvun6V+IX7WfgiXxx+1V8WtXgtlkWHxKbMnc45jtbcEcV9NwdONPF1JT25f1RhiFeKsfoR/wTqP9k+FPi74GkDLJ4Y+K2v2YVhgiNjGyn8cGvqLxN4p8N+DNEufEni7X9P0XSrJd9xe39ykEEQ9WdyAK+X/ANmB/wDhFf2vf2nPh3MGUXWraP4qtQSPmW7tiZWH/AmQV6D+2r8D/E37Q/7POv8Awv8ABkumRa1f3FjcWkmoytFAphuUkbLKjkHYGAwvU4ryMZCnWzBe1fLGfK2+ykk2/wATSLahofN37Qv/AAV0+F/gyO60H4EaK/jXV1DIuq3avbaXC/qoOJbjHPACKeMMa+A9R8U/te/t5eOBo4uPEPjS5WQSLp9qPI0vTVJwGKArBAB03udxx1Jr0u5/4JPftc6XcJPDovg/VhG4cxx66AkmDnad6ocHoeQfpX0P4VP/AAVO+C3h+Hwx4D/Zw+GdnottgpaaPa2KxkgYLER3as7HqWOWJ719rQ/svK6f/CZKnKp/NOaVv67Kxzvnm/fvY6T9kn/glXYfCrxFoPxT+MXjOTUfE+h3kGp2GlaM5SytbiNg6GWZl3zkMOihF46sK+0/jj4a/wCEx+DHjvwmI/MbWPDWpWSLjq8ltIq/qRXwzp37Uv8AwVAsNf0rT/F37MNhDp017bw313aeG7ucxQNKokfMVy6jCknOCOM1+jbAMpDgFTwQRwR/+qvkM4qY36xDEYupGb6crTSs/LY3pqNrRR8/fsAeJY/FX7Hvwwv0lDta6P8A2Y4zyrWs0kGD+EYr6Dr5E/4J4O/hDSPiz8BrsbZ/hx8QNRtrZM9LC5bzLdsejFZCPrX13XBmkFDGVLbNtr0eq/Blw1igooorgKCiiigArB8deO/CPw08K6j438da/aaNomlQme7vLl8JGvYAdWYnAVQCzEgAEmt48DNfiR/wVH+OPxB8a/tG+IPhPqOuSL4T8FTW8enaZDlIjM9rFJJPKM/vJcyMoY8KowoGWJ9jI8plnGK9gnZJXb8tNvPUzqVPZxuYX7b/AO3j4t/ai1qTwp4a+1aH8ONPn3Wmmlts2oup+W4u8HBPdYslU/2m+avk6ij61+zYPBUcBRVChG0V/V35nnyk5O7NTwt4d8ReLPEWneG/CWk3up6zqNwlvZWlnGzzzSk/KqKvOe/tjPGM1/Rh+z9oHxC8L/BXwZ4f+K+sSap4usdIgi1e5lkWRzcYyUZ14kKAhC/O4ruJJOT8h/8ABKP4a/s423w2b4h+CNUj134jvGLfxDLfRKl1pBbpbwx5OyFsZEoJMuDkjHlr9+1+Y8XZv9er/VYwsqb3a1b/AEX57nZQp8q5u4Vw/wAVPgj8KPjZop0H4peBNJ8RWu0rG13APPgz3imXEkR90YV3FFfJU6k6UlODs11R0NXPyH/ay/4JReKfAFre+O/2eLq+8UaJCGmuPD9xh9TtU5JMDDAuVA/hwJMYwHr89JY5YJHhlRo5EJVlYYII4IIPQ+1f1Bn3r8YP+Ct9l8INM+P2n2PgTQILLxXLp323xZcWrbYZ5pSDb7owMCfywXdxywkjzk81+j8LcRYnG1VgsSuZ20l107/5nHWpKK5kfPfwo/a7/aF+C9lpOi+BfiVqltomj6omqw6RNJ5tozhWVomU8+S6uwaIEKSQ2A4DD9tP2T/2rPAn7VXw9TxR4bZbDW7AJDrmiSShprCcjqD1eF8EpJjkAg4ZWA/npr6s/wCCZXxB8NeAf2sPDi+J5bqCLxDDNodpPFeSQRx3cwHkiZVIWZHZfL2OCoZ0bGVBr0uJcjw+Lws8RTjapFN3S37p9/zIo1HGVnsfuzRQORmivyM7wooooAKKKKACvkX4dbPFf/BSn4qa6mJY/BXgLSfD+4chJbmRLgj64319ctjHPTvXyL+wIW8ba18c/j26gxeOviBdW2nydTJp9ivlwkH0/eMP+A16WC9yhXq/3VH5ykv0TIlq0j2/43/tI/Bn9nTTbDUvi74yj0RdVMq2EQtZria6Me3eESJGPG9ck4HzDmvzC/bN/bp+E3xk+M/we8VeCbHXNW8N/DfVW1fUILm2Wza9k8+CQLFuLEfLBjcwGN3Q19S/8FCf2QfjR+1j458B2PgOXQ9P0Hw9YXhu9R1S9KKs88seVWKNWkchIVOcAfNjNcD8O/8AgjD4EsVhuPin8Xta1eQfNJa6HZx2UWf7vmS+a7D3Cqa+gyb+xsBRhi8TUbqtP3Vra910Wjt3ZlU9pJ8qWh8pftb/ALeWm/tSaf8A2bN+z34S0mWH5LbW7qeW71a3XOcJOnlKFP8AcdXX27103/BO/wDaa/aW0v4t+EfhJoOvX+v+CtU1OCzv7HUbeS9g062J+eSGUfNb7VyQN3l5xlTX6Q/D3/gn7+yP8OPKm0v4N6Tql3Ed32rXWfUnZvXbOWjH4IK960jQ9F8P2SaboOk2Wm2kfCW9nbpDGv0VAAPyqsVxDl0cI8FhcPePTmez7rf80EaU+bmky7wRz3r84/gz8ILf44+K/jX47l87ZJ8VtetIWVMho4hAqkGv0R1jU7XRdKvNYvW229jbyXUreiRqWJ/JTXzH/wAEz7C6X9ljTvFl+pW58Za9rHiCTceSZbt0B/ERA14OBrSwuFq1ob3il87v9DSS5pJMpeJP+Ldf8FJvCmrbvKsvir8P7zRm3DAkvtPl88HPr5SoPXmvrWvkv/goRDP4N0f4X/tE2SHzPhX44sb2+cLkjTLphBcrkc4J8ofjX1hbzQ3EEc9vIskUih0dTkMpGQQfQjFZYz95Qo1l2cX6xf8A8i0OOjaJKMA9RWLrfjbwf4b1PTNE8QeKNK07UNanW1020uruOOa8lOcJEhO5zwegPStrryK89xaSbW5YgUDoAPpS9az9e8Q6D4W0q413xLrVjpOm2i757y+uEggiX1Z3IUfia8M8Gft2/s4/Eb4x6b8EvAPjF9f1nU47hory1t2FgHhjMhiEz7fMZlViuwMp2nnpW1LC1q8ZTpwbUdW0tF6icktGcEzf8KX/AOCj2+ULDonx48JhFb7qtrOm9vTJgX8TLX2B1r5d/wCCg3gbXdS+D+n/ABi8EQlvFfwf1i38Y6cUzueCFh9qj4/hMYDkdxFivfvhv480L4oeAvD/AMQ/DMwl0zxFp0Go2xyCVWRA2xsdGU5UjsVNdmM/f4eliV25H6x2++NvuZMdG0dJRRRXmFhRRRQAjfdP0r8AP+Cgdx9p/bI+KMu8tjV448kf3LaFcfhjFfv+/wB1voa/DL44/BD4iftI/t8/ErwB8ONL+2X03iO4Nzcy5S2sLdAiNPO4HyIuMdyxwqgkgV9lwXUhQxVWrUdoqGrfqjnxCukkfP8A8Gvgz4/+PPj3T/h18ONFe/1S+bLucrBaQgjfPO+CI41zye5wACxAP6V/FT/gkl4Ts/2dbXS/hlfS33xR0JXv5tQncxx667KPMtdhO2FRtHknsRhyd5YfXX7LX7K/w8/ZY8Bp4W8IwC81a9CSa1rc0YFxqM4HU9dkS5OyMHCgknLFmPtPWnm3F2Ir4mLwT5YQen9718vL9dinQSXvbn83Pwu+KnxQ/Zx+JUXi7wVqF1oXiHRp3tbu2uI2CyBWxLa3MJxuQlcMhwQRkEMAR+4/7In7YfgD9q7wZ/aGkNHpXivTYl/tvQJJd0tsx482InmWBj0cDIJ2sAcZ+b/+Clv7CQ+IenXv7QXwh0bd4qsIfN8Q6Xax/Nq1ug5uY1HW4RR8w6yIOPmUBvyv+HHxI8a/CTxlp3j34fa/c6Prelyebb3UB7fxIynh0YcMjAqwOCK9+thcJxfg1iKPu1o6ej7Pun0f/BRkpSoSs9j+l+ivl39jH9ufwN+1H4ZOnapJaaD490q383VdIaTbHMigbrq1LHLQ/wB5Sd0ZOGyMMfmj9ub/AIKepYNf/CT9mfWkkuPnttV8XW7ZWLs0Vge7dQZ+g/5Z5OHHwuHyLHYjFvBqFpLe+yXe/bt36HS6sVHmPZ/23f8Agop4S/Z5t734dfDV7PxD8RmQxyqT5lpopI+9cYPzzd1hB46vgYVvyBtbP4q/tE/FAxW0Wq+MfG3iy8Z26PPdTEZLE8Kiqo5JwiKvZRVDwP4G8c/F7xtZeDvBmj3uveItcuCsMEeXklc/M8jseijlmdjgDJJr9xv2Kv2KfCH7KnhD7Xd/ZtX8e6vAo1nWAmVjXg/ZbbIysKnGTwZCNzYAVV+4qSwXB2F5afvVpL5vzfaPl1/E5lzYiWux+eEv/BI/9pq2+HmoeLrq88M/25aRefB4bt7xprq4AGWQShfJEn91QxDHjcOK+LoZNV8P6uksZuLDUtOuAykgxy288bccHlWVl+oIr+nkjPBr8af+Cs37PNv8NfjDZfF/w3YCDRfiCsj3qxrhItWiA808cDzUKSe7CU1nw5xNWzHEvC4y3vfDZW+X3Dq0VBc0T9VP2fPibH8Zfgn4L+Jy7RL4g0e3urlVHCXO3bOo+kqyD8K9Cr4//wCCU+r3GpfseaFaTuzLper6rZxZOcJ9oMuPzlNfYFfAZjQWFxlWjHaMml6X0OqD5ophRRRXEUFFFFAHj37XfxVT4Mfs4+O/HqTCO9ttJltNO5wTe3H7iDHrh5A30U0v7Ivwsb4M/s3+Avh/c24hvrLSY7jUFxgi8uCZ5wfUh5Sv/Aa8a/aik/4X3+098J/2WrHNxo2hXA+IPjRVOUFrbkraQPj/AJ6OSCp7Soa9g/a++MqfAb9nbxl8Q4rhYtTgsWstJ55bULj91AQO+1n8w+0Zr1/Yz+r0cJD46kub/wBtj/7c/Rmd9XJ9Cf4HftP/AA2+PviPx34V8Fzzi/8AAOsPpV6sxTbcoGZFuoSpO6JmjkUE4IK8jkZ9er8Av2NvjF4v/Zt+Kej/ABzuNP1GTwPc6j/wjPiO6VC0Usc6iV0z3lQKJ1HU+WR3Nfvpp2o2Orafbappl3Fd2l5ClxbzwsHSWJ1DI6kdVIIIPoa6OIMoWU4hRpu8GtH5rdfr8xUqntFqWaK8w+KX7TfwC+C6OPiV8VfD+j3CZzZG5E94fpbxbpf/AB3Fd74a8R6L4v8AD2m+K/Dd+l9pWsWkV9Y3KKyrNBIoZHAYAgFSDyAea8WVGrCCqSi1F7O2j+ZpdPQ8i/ba8dD4dfsp/EzxIs4imbQZ9Ot2zyJrvFsmPfM2fwrpv2bvAn/CufgD8PfA8kZjm0jw5YQ3KkY/0gwq0v8A5EZ68O/b0Y/EDX/gr+zdakSN4+8bQX2pxDknStPHm3GR6fODz/cr67UAKABgdhXbW/dYGnDrJuXyXur8eYlayZwfx6+Gdr8ZPg14y+GN0Fz4i0e4s4GY8R3BXdA//AZVjb8K87/YT+Jt58Tv2ZvCd1rRdde8ORP4Y1qKT/WRXlifJIf/AGjGInP+9X0CRkYr49+FLf8ACgP25fH/AMIbgfZ/DfxktB458Og8IuqR5W/hXtubDyEdlRPWjDfv8LUodY++vlpL8Nf+3Qekkzjv+CpHw81PRNK8BftX+DbfGv8Awu1u1N26jBeyedXiLEfwpcBVx6XDV418X/8Agstr9/BLpnwO+GEOll1IGqeIZRcSrnultEQgI7FnYeq1+lfxW+H2lfFb4beJvhvraqbPxJpdxpsjMM+WZEIWQe6ttYe6ivy7/wCCbn7LX7PvxI17x1oPxr8LXGr+P/AWrm2m0e+u2WxEAJj8zyE2mRlmjkVw7MmGj+XmvoMor4CpgHUzCm5uhsl2k+uquk++1zKopKdovc+WdT1n9rT9tDxNvuD4z+It3G/ywW0DvZWZPoiBbe3HPX5fc19W/svf8Etv2ivD3jrw38UfGfjPR/AVxoGoW+pW9vCf7Svt8bBtjKhEKhgNpzI3BIIr9V9B8O6B4W0qDQvDOiWGk6bartgs7G2SCCMeiogCj8q0azxfF1epTdDCU404bbX0/L8BxoJO8ndkF9Y2mo2U+nX9tHcW1zG8M0MihkkjYEMjA9QQSD9a+Pv2OtRu/gD8WfHH7FHii5kFnpU0vij4fzzn/j70S4ctJApPVonJyOpPnHotfZFfM/7bPwd8V+JvD2hfHX4QRFfib8Jrpta0cRrltRtAM3VgwHLiRASF7kMo/wBYa8LL5xnzYWq7Rn17SXwv9H5Nmk19pdD6Yorz/wCA3xo8KfH/AOFmh/FHwhKPsmrQfv7ZmBksrleJreT0ZHyPcbWHDCvQK4alOVGbpzVmtGUnfVBRRRUDDrwa5LwN8K/BHw6vvEereF9Fjt9R8W6tNrOs3r/PPeXMjE/M552IDtRB8qjoMlietoqlOUU4p6PcAoooqQAjNfkt/wAFN/2GIvBNzfftG/CTSUi0C7l83xPpcChVsJ5Gx9riUdIpGYB1H3HbI+ViF/T/AOJ3xP8AA3wd8F6j8QPiJ4gt9H0TTE3TXEx5Zj92ONR80kjHhUUEk9K/Ef8AbR/br8c/tUa2+hab9p0D4e2E++w0YSYkumU/LcXZU4eTuE5SPOBk5c/W8I4bHTxirYbSC0k3s128327fnhXceWz3PmG2u7qxl8+zuZYJdjx74nKNtdSrLkc4KkgjuCQeDW78Pfh/4v8Aip4z0rwB4E0WfVtd1qcW9paw4yzYJLEnhUVQWZjwqqSeBWJbWN7eiZrO0mnFtEZ5jHGW8uMEAu2B8qgkZJ45FWvDniPXvCGvWHifwxq13peraXOlzZ3lrKY5YJVOVZWHIINfq9TmcZeztzW0v36XOFeZ+8X7F/7F/g39lLwdvf7Pq/jnV4VGta2E4A4P2a2zykCn6GQjc38Kr9JV8dfsH/t8aF+0tpEXgLx5La6V8SdOgzJEuEh1qJB81xbjosgAzJEOnLLlchPsWvwzNYYuGLmsdf2nX/geXY9KDi4+7sFfO37ffwVf44/sxeK/D+nWDXWt6LENf0dETdI1zagsY0A5LSRGWMAdS4r6Jorlw2Inha0a8N4tP7ipLmVmfJP/AAS58L6t4X/ZH0SPWdNu7G4v9W1O8EN1C0UgQz7FO1gCARHkevWvrajpRVYzEvGYieIatzNu3qEVypIKKKK5hhXP/EHxz4d+GfgnW/H/AItvRaaPoFjLf3kp6iONc4Ud2Y4VR3ZgO9dB05NfFn7QmoXX7XXx/wBM/ZH8LXEr+BPBs8Gv/E+/gb5JSjbrbSg4/iZuWHY89YWFdmCwyxNW03aC1k+yX6vZebRMnZaHS/sG+CvEet6T4r/ap+I9kYPFvxkvxqcEMgy1jokeVsbdc8gFMN7qIs8ivk3/AILGfHEav4t8MfAPR7zdbaDF/b2tKjZH2uZStvGw7FId749J1r9WrO0tbC0hsbK3jgt7eNYooo1CpGijCqoHAAAAA9BXknxj/ZG/Z6+PFw2pfEb4aaXd6szRsdWtk+y3zbMYDzR4aRcALtfcMcY6V6eXZrRo5l9dxEW0tkumll8kiJwbhyo+fvg3+xbpHiL/AIJ22nwZ1izit9f8X6efFP2mRQGttXmUS2rnuNiCGJv9neO9fnD4e8S/tw+O9Mg+BXhDUvibqNh4XZ9GOiaQLhYrPynZWgmaEAYQ5X94xAAA4AAr9/ooo4I0hhjVI41CqqjAUDgADsMVm61qOmeFNA1PXri2dbTT7e41C5S2gLu6opkkKogy7nB4AJJPc1vguI6uHlUdSmqjnLmV/st9vwXQUqKdrOx+C3w2/ZC+JGsftS+FP2eviRpX9marqcsGo65bpdx3EtnpxUzymVo2YJIYVOATnMiZ61++1jZWmm2UFhYWyW9taxLDDDGuFjjUAKoHYAAAfSvz6/4Jn6HrfxZ+Kfxi/a88b6fJDqfiHVpNE05JkIa2TKyzxDPI2ILSIeyMK+0fjr8VNK+Cfwh8V/FPVyhh8O6bLdRRscCa4xtgi+rytGv/AAKtOJcZWx+Mp4V2copKy25pWvb8F8hUYqMXI+fvhsT8av8AgoB4/wDiGczaF8G9Ch8G6W/Gw6pckyXbr/tIPNjb2K19f188fsIfCzVPhl+zzo954qVz4q8bTzeL/EEsgxI95ekSAP3DLF5SkdmDV9D14mZTjKv7ODvGCUV8t383d/M0gtLsK+YP2+fAHiC++GukfHL4fwZ8afBrVE8V6cVB3T2cePttucc7GiXeR3EWO9fT9RzwQ3MMlvcRJLFKpR0dQyspGCCDwQRwRWGFxDwtaNVa26d11XzWhUlzKxzPwz+IHh74rfD7QPiN4VuPN0rxFp8V/bHILIrrkxtjoyNuRh2ZSK5Lwh+zL8HvBHxf8SfHbQPDcsXjLxSz/br5ryUoFcJ5iJECI1DtGrsSpJbnNeHfszXE/wCzP8fvFn7H2uM8XhfXJJ/F3w1nlbKm0kJa709T/eicMwXrhZGP3hX2LW+KjLBVJQoyfJNaecXqr/k/NMmPvLUKKKK4CwoIyMUUUAfEHjm2v/2Cvjpc/F/RLSVvgZ8TtQRPF1jbxlk8M6u5wmoRoPuwyE/MB6leoiWvtfT9QsdWsbfVNMvIbuzu4knt54JA8csbqGV0YcMpBBBHBBqn4p8L+H/Gvh3UfCfivSLbVNI1a2e0vbO4TdHPC4wysP6jkHBGCAa+LvBfizxN/wAE+vHlr8H/AIoane6p8CPEd2Y/Bviq5JdvDc7kn+zr1+0XUq/QDLDjesfr2/tSnp/Giv8AwNL/ANuS+9ea1z+B+R9y0VHb3EF1BHc20ySxSqHR0YMrKRkEEcEEc5FSV5BoFFFFABXmnx//AGhPhr+zd4DuPHnxI1cW8I3RWNjDhrvUbjGRDAhPzN6k4VRyxArlP2r/ANrz4b/sp+Dxq3iaYal4i1CNv7F0C3lAuL1xxvY8+VCD96Qj2UM3Ffht8ePj78Sf2i/Hdz4++JWtG7unBitLSLKWthBnIggjydiDueWY8sSTmvp8g4bq5tJVqvu0l16vyX+ZjVrKGi3Op/ao/a1+JX7VXjL+3PFlwbDQrF2GjaBbyk21gh43Hp5kzD70pGT0AVQFHnvwr+Ffjn40eOdN+Hfw70OXVNa1STbFEnCRoPvyyv0jjQcsx4A9yAT4V/Crxz8aPHOmfDv4d6HLqmtapJtjjXhIkH35ZX6JGg5ZjwB6kgH92P2QP2QPA37KPgYaZpgi1TxXqkaNruutHh7hxz5MWeY4EP3V6k/M3J4+5zbNsLw5hlh8PFc9vdj283/V2zmp05VXdlP9lf8AYn+GX7OPwyu/CVzp1j4i1zxJZm38T6pdWwZb9HXDWyo33bYZICfxfebnGPy3/b3/AGJ9V/Ze8af8JH4VguLz4deIbhv7LuWy7adMcsbKZvUAExufvoO7K1fupXNfEj4c+D/iz4J1b4e+PNHi1PRNatzb3VvJwcdVdW6o6sAysOVYAivgMr4hxOBxjxNWTkp/Eu/p5rp9x1TpKUbI/mu0HXta8La1ZeIvDuqXWm6pps6XVpd2spjlglQ5V0Ycgg96/ab9gj9vrR/2jNIg+HXxIvLXTviTYQ/7MUWuRKOZoV6LMAMyRD3dBtyE/Lz9rn9lbxf+yp8S5fCmsGW/0DUd9z4f1jZhL62B5VscLMmQrp64YfKymvGNI1fVNA1S01vRNRubDULCZLm1uraUxywSoQyujDlWBAIIr9HzHLcJxHhI1IPVq8ZLp/wO6/U5ITlRlY/p660V8SfsDf8ABQPSP2gtPtPhd8Uby30/4kWkJEMxAjh16NBzJGOi3AAJeIcHBdONyr9t9a/Isdga+X1nQrq0l+PmvI7oyU1dBRRRXIUFFFeL/tN/tN+F/wBnXwvbO9lN4g8ZeIJPsXhjwxZZe71W7Y7VAVcssQYjc+O4AyxArWjRqYioqVJXbE2krswP2uv2jNW+E2j6X8NfhXZLrfxb8fyHT/C2lRgOYC2Ve+mB4WKLkgtwWU5+VXI6b9lv9nrSv2c/hlD4X+3f2t4k1SdtV8Ta3JlpdU1OXmWQs3zFASVQHsMn5mYni/2Vv2cPE/hLVdU/aA+Pt/Frnxi8Zxg30ow0GhWZwU061GSFVRgOV4O0KCQCz/StduKq06FP6pQd1vKX8z8v7q6d3r2Jim3zMKKKK80sKKKKAI4ba3tvM+zwRx+a5kfYgXc56scdScdTzXx/+1E5/aJ/aL+Hf7I+msZ9B0iRPHXj/YcoLKA4tLR/+ursMqe0kbdq+lvi38TvDPwa+G/iD4m+L7jytK8P2T3cwBAaVhwkSZ/jkcqij1YV4j+wr8NPEtj4Q139oL4oW23x/wDGO+HiDUFcHdY6eQfsNmueVVIjux1AdVP3K9PA/wCz05Y2W60j/ifX/t1a+tiJavlPp1FCKFUAADAA6CnUUV5hYUUUUAfPv7ZXwL134seALHxf8N5TZ/Ez4dXg8ReEbtB873EeGktD6pMqhdp4LKmeM1137Nnx20H9on4TaT8RtHiFpdyhrTV9NYnzNO1GLAnt3B5GG5XPJRkPevUyM8V8U/Fqzvv2Jvj5J+0Z4etJm+EfxIu4rP4hWFuhZdH1J2xDqyIOiszESYHJZxyXQD1MN/ttH6o/jV3Dz7x+e689OpEvdfMfalFV9P1Cx1Wxt9T0y7hurS7iSe3nhcPHLG6hldWHDKQQQR1BqxXltW0ZYUZ+v5Vm+Jtes/C3hzVPE2oBza6TZT304QZby4o2dse+FNfz2/Hn9qr4yftA+N73xb4t8X6nb2skzPp+kWl5JHZ6dDn5I441IGQMZcjcxGSa93JMhq51KShJRjHd77+RlUqqmf0SZzWD458C+EviV4U1LwR450G01nRNWhMF3Z3KbkkXsfVWBwVYEMpAIIIr8y/+CVP7XHxJ1z4gv+z38QPEF94g0q+0+4vdEub6Zp7ixmgUO8IkYljC0e8hSTtZBtwGIr9Uq5czy+tk+K9hN6qzTX4PyKhNVI3R8NafrnxR/wCCdupL4f8AF39r+PP2d55gmm60iG41TwcGb5YbhRzLbAnAYcD+Haf3bfZvhLxf4X8eeHbDxb4N16y1nRtThE9pe2cwkilQ9wR3HQg8ggggEYrRvbGz1Kzn0/UbSG6tbqNoZ4Jow8csbDDIynIZSCQQeCK+PvE/7K/xX/Zz8RX3xN/Yi1iCGwvJPtOtfDPVpidK1A5+ZrN2P+jSkdBkDsGCgIbc6OZfxWoVe/2Zev8AK/PZ9bbhZw22PsikPSvnv4G/tq/DL4taw3w+8U2t78O/iPaN5N74S8Sr9mufN6Yt3cBZweoxhyOduOa+hc5rz6+Hq4WfJWjZ/wBbd15opNS1R/PZ+2j4W+M/hb9ofxVD8cbi7vNdvLp7q2vpZDJDdWLO3kNbsQB5ITChQBsKlSAQRXnnwm+E3jv42+O9N+HXw60STU9Z1N8Ig+WOGMffmlfpHEgOWY/QZJAP72/tSfsp/Dn9qvwTF4X8ZiWw1HT5fP0rWrSNTdWLnG8Ddw8bgYZDwcA8MoIqfsp/sh/Df9lDwlPo3hUtquuak27VtfuoVS4vMElIwoJEcS9kBIzliSTmv0CjxnRo5coxh+9Sslb3fX08t/zOV4dufkVv2RP2QfAX7KXgcaXo6R6n4p1ONDruvPHiS6cc+VGDzHAp+6nf7zZbp77RRX5/iMRVxVV1q0rye7OpJRVkFFFFYjPM/wBof9n/AMC/tJfDTUPhv46tcRT/AL6xv40Bn067UER3ERPcZwV6MpZTwa/Af47fA/xz+z18SdT+Gfj6x8q+sW329xGD5F9bMT5dxCx+8jAfUEMpwVIr+kSvAf2w/wBkfwh+1f8AD3+w7+SHS/FGlB5tB1ox7jbSnG6KQDloZMAMvUEKw5XB+o4bz+WVVfZVnelLfyfdfqY1qXOrrc/APSL/AFTStUtNT0O8ubTULSeOe0ntXZJoplYFHRl5DBgCCOc4r+hz9lLVvjlrnwO8O6n+0NpdpYeMJocypENs0kGB5UlzHjbFcMOXReAccKSUX5f/AGKP+CZNv8EfFs/xK+OF1o3iLxDpd0R4ftLFnmsrULjF43mIpebOdilcR43csQV+/uldfFmd4bMZRoYdJqP2v0Xl3JoU3DVhR05Nc/45+IHgn4aeHbnxZ4/8U6boGkWozLeX9wsUecH5RnlmOOFUFj2Br5M1D9oT4/8A7XVzL4X/AGR9CufBngVnaC/+J2v2jRmROjDTbZvmduuHPI7+UcGvmMNgquJTmtILeT0S/wA35K78jZyS0PTf2i/2udH+E2q23wr+G2gS+P8A4t62uzSvC2nnf5BYcT3rqf3EQHzEEhiBn5Vy4ofs4fsrar4S8TXPx9/aA16Lxn8YtcT97fEZs9CgIOLOwQjCKoJUuAMgkLgFi/afs9fst/DL9nPSrn/hF7e51TxJq3z634m1WTz9T1SUncxklPKoW52Lx3O5ssfYa2q4qnQg6GE2fxSe8vLyj5bvr2Eotu8g6UmfY/lXmX7S/wAXm+A3wK8Y/FiGyS8udB08yWkEmdkl1I6xQh8c7PMkQtjnaDX4CeOPjv8AGL4i+LJvGvjH4keINQ1iWUyrOb+WMQHPAhRCFiUdlQACvQyTh2tnUZVIyUYrS+92TUqqnof0k0V8E/8ABK39qrx38a/C/iP4ZfE3V7jWdX8IR21zYarctvuLmylLIY5m6u0bqMOfmKuAclcn72rycwwNTLsTLDVd4/0i4SU1dBQTjmivnT9sD4+eIfh5pGk/CL4PwDUvi38R5DpvhuzQ5NjGciXUZf7kcS7iGPG5STlUessNh54qqqUN39y7t+S3Y2+VXZ5z8TpG/bN/abs/gXphNx8KvhDeRav44nQ5h1XWRn7PpmejKhDeYPaUHBVDX2kiLGoRQAAMAAYAry79mz4C+Hv2dPhVpnw90aY3t4C17rOqSA+bqeoy4M9y5PPJACgkkIqjJwSfU63x1eFSSpUf4cNF595Pzb+5WXQUU1q9wooorhKCiiigArK8U+F9A8a+HNS8JeKtKt9T0jV7aSzvbS4XdHNC4wyke4PUcg4I5FatFNNxd1uB8UfBfxZr37F/xStf2WPixqlxdfDnxHcO3wx8U3j5EGWydIupOiupYBCcDkYwrgJ9qA55FcN8bvgt4G+P3w61P4a+P9PNxp2oKGimjwJ7O4XPl3ELEHZIhPB6EEqQVYg+Afs+/Gzxx8HPHNt+yX+1Fqnma+q7PBHjGUFbbxTZLgJE7sflvE4UqxyxwCS21pPVqxWZQden/EXxLv8A3l/7cvnte2a9x2ex9W6vpVjrmlXmi6nAJ7O/t5LW4iPR4pFKup+qkivw9+PP/BNP9o74Y+N73T/AfgfUvHHhiWdjpep6UqzSmEn5UuIgQ8cijAY42E8g9h+5vWkIB6gGqyjO8Rk05So2alumFSmqm5+dn/BNb9g7x78GPE1z8b/jNYJpOtNZSWGjaL5qyTW6S4824nKEqrFRsVASQGctg4FfopR06UVy5jmFbM67xFfd9tkuyKhBQVkFFFFcJR5j8bf2bfg3+0LpCaX8UPBttqM1uuLPUYiYL6zOcgw3CYdeedpJU9wa8ET4Yftu/szj/izvjq0+Nngq1B8vw14tmFvrNvEOiQXuQsmAMDeQOgCV9k0V20MfVow9lK0ofyy1Xy6r5NEuCep8q+Ff+CiXwhTVk8JfHHw74n+DvibO1rLxXp8iWzN6x3SLsZP9pggr6T8M+MPCfjXTU1jwf4m0rXLCQArc6beR3MRz/tRkik8U+DvCfjfSpNC8ZeGdL13TpQQ9pqNnHcxHIx91wRXzh4m/4Jvfs5X+oya98Po/FHwz1h+Re+D9cmsirdQRGxdAPZQta/7BX/mpv/wJfo1+IveXmfU+R0zRXyKP2Zv2zfBDD/hWX7b19qlqowtl4x8PQ3xx2DXGWc/UAUob/gqF4acp5fwH8WxL0cm+tJH/AA+RQaPqFOX8OvB+rcfzS/MOZ9UfXNFfJB+I/wDwUpgAWT9nX4V3LbiN0Pid0XHrhpM0P4y/4Kbaluis/hD8FdHySBJea1dXG0euI5P6Uv7Nl1qQ/wDA0HP5M+t6TcMZzxXyN/wrz/gpV4rj2658ffhb4KSUYb/hH/D0l9Kg9jcJjP8AwKkP7Amt+NmD/Hr9q74q+OoiP3mn218ulWEhPUGGPfx9CKf1KhD+LXj/ANuqUn+SX4hzN7I9b+Kv7XX7OXwZjkXx58WNCtr2MH/iXWk/2y9J9PIg3OD/ALwA968ak/ai/ad+Pf8AoH7LP7Pd3oejXGVHjT4g/wChWqoSB5kNouXl7kEFx6rXsnws/ZE/Zv8Agw0Vz4A+Emg2d9EBt1C5hN5eAjuJ5y7qf90ivYO/Q5+lHt8Fh/4NNzfee3/gK/WT9AtJ7s+U/Bf7B2k654it/iP+1T8QNU+Mni2E+ZDBqX7nRbA9dsFkp2kA/wB75T12A19UWlpa2FtFZWVtFb28CLFFFEgRI0UYCqo4AAHAHFSg5orlxGLrYpp1ZXtstkvRLRfIpRUdgooornGcP8bvhTo3xv8AhP4n+FOvXElvZ+JLB7Q3Ea7mt5chopQO5SRUbHfbjvX4jeOf+Cdn7W/gzxZP4Zt/hLqfiGETFLbU9G2T2dymcBw+4GMH0kCkd/Wv3xpCqnqBXuZRn+JyZShRScZdH37mVSkqm58ef8E5v2N9f/Zf8Gaz4g+Ij2//AAmXi4wC5tLeUSx6daw7jHBvHyvIWdmcrleFAJwSfsSiuH+Mvxl8A/AfwDqHxF+IusLY6XYjaiLhp7ucg7LeBOrysRwOwySQoJHn4nEV80xLqz1nN9PuSRaShG3Qyv2hvj74M/Zz+HN5498XO9xKWFrpWl25zc6pfOP3VtCvJJY9Tg7VBbsAfMv2TPgN4y0/V9Y/aX/aBjS4+LHjqMbrYjMfhzTODFp0AP3CBt8zHcBckh2fnfgJ8HvH/wAdfiVa/tcftLaQ+n3NspPw/wDBU+Wj8PWjHK3U6n71242tkjKnDEAhFj+v66K844Km8NSd5P45L/0leXd9X5LVL3nzMKKKK8ssKKKKACiiigAooooAK86+O3wH+H37Q3gS48CfEDTWkhLefY30B2XenXQHyXFvJ1R1/JhkMCDivRaKunUnRmqlN2a2Ymr6M+Ofhh8fPiJ+zb4x079nv9r/AFJZ7W9f7N4N+JDArZazGvC2965/1NyBtBZjz/ETxI/2EGDDKnINc18S/hj4G+L/AIN1DwF8RPDtrrWiakm2a3nX7rfwyIw+aORequpDA9DXyRb658bf+Cf8/wDZni8az8UPgCjqlprUaedrXhKInAjuVH+vtl6BugHTZxGfTdOnmfvUrRq9Y7KXnHs/7vXp2Ju4b7H27RXP+A/iB4L+J/hiz8Z+APEtjruiagu63vLOXejeqnurDoUYBgeCBXQV5coyg3GSs0WFFFFSAUdKK+Uv25/2pNY+E+i6d8Gfg9FLqfxd+IBWx0O0tQHlsIpG2G7YdmzlY88bgzn5YznowmFqYysqNLd/cl1b8l1FKSirs8G/bh/4KZeKvhT8WLf4a/AG50i6bwxI6+JLq+tBcwXF3jH2NMEECL+NlYHf8uRsbP3z8I/GVz8RfhV4N8f3sMENz4k0Cw1WeOAERpLPbpI6pkk7QzEDJJwK/Dz9tn9mGD9mDW/APhqXVpdV1fW/DP8AaWvXzSM6TambqUTeXn+BVMagnltpY8tX7A/sR6n/AGv+yX8Kbvdu2+GLO3J94lMZ/wDQK+ozzAYLD5Zh62EV7tpy6y8/vWnkYUpSc2pHt9cL4h+O3wV8I+JZfB3iz4teENE1yFI3k0/UdZt7a4VXXchKSMDgjke1d1X4e/8ABVsAftha2Qoz/YulHp/0wryciyuGb4p4ecnHRu68rGlWfs43R+xsfxt+DU2fJ+LXguTHXZr9ocf+RKlb4yfCNIxM/wAUfCCxnOHOu2oBx158ztXx58Df+CaP7KHjX4K+BPF/ifwXqlxrGueG9O1G+mj126RXuJrdHdlVWCqNzHAAwK+I/wDgo7+zl8LP2avip4a8JfCvTr60stU0Aalcpd3jXJMpuZYxtZuQNsfSu7BZPgMfivqlKrLm13iraf8AbxEqk4x5mj9wND8QaD4n02LWfDetWGrafOWEV3Y3KTwuVJDbXQlTggg4PBFWby8tdPtJr6+uYre2t42lmmlcIkaKMszMeAAASSeABXzJ/wAEztNbTv2LPh9uXaboalc49n1C4wfyFQ/8FNfEWv8Ahz9jnxpNoFw9ub+Sw068lQ4YWk9yiSrn0YEIf9lyO9eR9QUsw+oxl9vlv87XNOf3OY8R8R/tlfGr9r740T/AD9jTU7bwx4fs4pZtV8bXdv5k5tY2CvPChB8qMsyrGMeY5ZTmMZxZ+Jf/AASy8X+JfD11rFj+1V4513xssZkjn1+Z2s7mUc7DtkMkKk8Bgz7fQ14X/wAEkPHXhz4fal8ZvFGvw3Mw0fwrb6xIlpB51wbO2llafy0GCxG6M4+le66x/wAFSPGfxMuJ9B/ZR/Zm8VeLr3dsS+1GB3hi9GeG23cd/mmSvqsVhsbgMW8NlcVGFO15Pl1bV7ylL8vuRhFxlG8+p8dfBX9s79pX9kD4nzeC/iFqmt61pGjXzWGu+F9aumnaIK2HNtI5JicD5lKny2yMggg1+2/g3xdoPj7wnpHjbwvfLeaRrtlDqFlOvHmQyoGU47HB5HUHI7V+N/8AwUy8F+K/tXwo+NXj3wmvhzxh448M/ZfFFggQBdUsiitJhWYDdHKgA3HCooPINfdP/BKnxLqPiD9kHRbPUJHddC1fUtMt2fr5IlEqjPoDMwH0x2qOIsNQxWApZnSioyb5ZW2b1X5rR9UOi3GTgz7Aooor4c6Qoor50+PX7X+k/D/xHH8Hvg/4cm+JHxa1EFLXw5prborD/ptfzD5YI1yCVJDYxnYDurfD4epip8lJXf4Jd29kvNibUdWd78fv2hvh1+zp4MPizx3qDtNcubfStJtAJL7Vbr+GG3i6sckZb7q5GT0B8U+D/wAAviR8cPH1h+0r+1xYRwXdifO8F+ANxez8OxkhlnuFPEt4eD8w+UgE4IVI+h+Av7Jmq6X4vX4/ftJ+JIvHfxZul3QSlc6b4djPIt7CIjClckebgHrtwSzN9N12zr08FF0sM7yejn+kfLu935LeUnLWQgGOBS0UV5ZYUUUUAFFFFABRRRQAUUUUAFFFFABUc8ENzC9vcRJJFKpR0dQVZSMEEHggjtUlFAHyP45/Y88Y/C3xTe/Fz9inxVbeC9bu3Nxq3g29Bbw7rZAzjyultIegZcAZ4MfJrd+En7bvhTX/ABInwp+O3hy7+EfxKiCo+j684S0vm6b7O7OI5VY/dBIJzhS/WvpuuH+LXwT+F3xy8NP4T+KfgzT9f085MX2hMTW7EY3wyrh4m90I9816UcbDEJQxq5u0l8S/+SXk9ezRHLbWJ2oIPQ0V8cD4H/tcfsvsZ/2cPH8fxQ8DW/K+B/Gdzi9tY+f3dlfcdBwFcqo/usa6v4f/ALfnwi1jW08DfGDTtY+D/jMEJJpHi+A20LtnGYbsgROvTDNsz2BpTy6clz4ZqpHy3XrHdfivMOdbS0O4/aq/aY8H/su/C288c+IXiutUnDW2h6R5oWXUbzHCjuI14aR/4V9WKg/CPwa/Ya+O37TOkyftaePPjdrfgT4jeKL1tV0Oe1tW3RWZTbE52yJJCjLxGiHAhC5B34H6T+LPAPwx+LejW8PjPwl4c8WaY6+ZbG/s4byLBIO6NmBAztByp5wK6mKKOGNYYY1REUKqqMBQOAAB0Fb4TNHl2HcMNG1ST96Ts9P5Un0fUUoc7u9j8Kf2/PAf7Tnw/wDFHhHSv2kfiLpvjR1sLmPQdTtSPMa2WVTIs2Y0fduZT8248/eOK/Tf/gmhrQ1n9i/4f/Nl7EahZN7eXfT4H5EV5t/wUu/ZA+MP7TFx4K134T2ekXr+Gra/gurS6v1tp5TM0LJ5ZcbCB5bZ3OvJFJ+yJqvxD/ZA/Yn8U3/xZ+FHij+1PBmvXci6LbwK9xcwTm3KyRMCUaIPI5aRSQAjnnGK9/H4unmeSUacHH2ql8Kst+Zbed15GUYuFRvofddfh7/wVb/5PB1r/sCaV/6INftH4B8XJ498D6D42j0bUdJTXdOt9RWx1GHyrq2EsYfy5U/hcZwRX4jf8FP9YTVf2zvGsKOCunW2mWQyw4K2MTEfm5rDg2Eo5lJPpF3+9DxHwH7Mfs9AD4B/DUAY/wCKQ0b/ANIoq/Lr/gstOr/tC+DoApzH4PiJPY5vbmv1I+AJhb4FfDlrcgxHwlo5jIPBX7FFjFflF/wWFvEn/ai0S3WTP2bwdZBgWGFLXV034cY/Slwur503/iCt/DP0c/YIt1tv2PvhZEuMHQlk4GOXlkY/zrsv2lfhKvx0+BXjP4VrLHFca9pjx2Ukn3I7tCJbdm9FEsaZ9s14J+zn+0d8K/gT+xr8C9Q+JOtT2EPiW2i0SxaG0kuMziWRWZtgO1FxyevPANfY/WvDxvtsNjZYhJr35NPzUv0ZrGzjY/nt/Zu+K+s/smftEW+seM/D1yttZS3Ph7xZo08Q8x7OQ+XcwsjcMyEBwp4YoB0NfvR8MtZ+HPiDwPpWs/Ci40afwtdwLJp7aNGkdr5ZHRUjACEdCpAKkEEAivHf2kv2DfgL+01fnxH4r0u90XxP5YjOuaNKsNxMqjCidWVo5sAAAsu4AABscV4n4P8A+CRnw88NTywXXx2+IsmlTvumsNPnisEnGMYkKht3HGcCvdzTMMuzyEa9Sbp1UrNWun9z+5syhCdPRao8T/4Kh+No/wBon43+AP2f/gvAfFuu+H1u1uotLImAvbpoh5BcfKDGkO6Rs7U3/MQVbH1l8NfAvxt/ZO8B/BP4J/Cr4Z6b4y028vZB491t7wwjTnmkSSaaMEglRvl2sQ2RCi7QXFexfBT9mn4Jfs9adJYfCrwJY6RNcII7m/bM97cjriSeQlyM87QQuegq/wDFn4//AAa+B+mnVPip8QtG0BdpeO3uJ911Nx/yyt0zLJ/wFTXDWzP29Kll+FpuVOF9HvJu+rSelrtpXfmWoWbnJ6s9Brjvij8YPhp8F/DMvi74n+MdN8P6ZGDte6lw87D+CKMZeV/9lATXzbL+0t+01+0QRp/7KPwZl8N+Hrjj/hPfHsRtrcxn/lpaWYy8vcqx3jplRXVfC/8AYX8F6P4kh+J/x38Uan8YfiEMP/aviL5rOzbg7bWyyY41BHGd2MZUL0rg+o08NrjJ2f8AKtZfPpH56+RXM38Jw8nxF/af/bOJ0/4L6dqPwc+FFz8s3jLVoNuuavBnB+wW+f3KsOkmfcOCClfQnwI/Zv8AhV+zr4dfQ/h3oXl3V4fM1PV7x/P1HU5c5MlxORluSTtGFBJwBk16eqhQAoAA4payr46VSHsaS5KfZdfOT3b9dOyQ1G2r3CiiiuEoKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArl/iB8MPh58VdEfw58R/Bmj+I9ObOINRtEmCH+8hIyjf7SkH3rqKKqM5QalF2aDc+RLv9gvUvhvcy6x+yd8fPGHwvlLmUaJcTHVtEds52m3mOVB5GSXI7Cmr8WP2+fhCfI+JfwA8PfFXSoTtbV/AupfZrxl/vNZzDLt7Iqj3r69pCAeorv/tKpU0xMVU9Vr/4ErP72yORLbQ+VdD/AOCkH7PBu4tJ+JUXi/4Zaq/Bs/F3h64tSGHUeYgdce5xXtvg/wCO3wV+IEUcngj4r+Eta8z7qWWs28kgPoUDbgfqK6/WNA0PxDZnT9f0ex1O1bO6C8t0njORg/K4I6V4f4y/YR/ZG8ezzS638C/DttPJkmbSkk01wSOv+jMgz+FPmy+rvGUPRqS+58r/ABD30e9hgwBXkEZBHIP41gal4A8B6td3F/q/gzQby5u8Gea502CSSXAAG5mUlsAAc+lfMGu/8E6/hB4W06a+8AfEn4ueDzGR5cei+MZo0T2AkVz+tfNfxCHxf+GGqTaX4c/ai+MU0NupKfb/ABDHcHgHruhr0sPkTrrnw9X71b8myHVtuj9TLO2stPtIbGwt4La2t41ihhhQIkaKMKqqOAAOABwK53xD8L/hf4t1E6x4q+HfhbWb9kWM3WoaRbXMxRfurvkQtgZOBnivx21f9qH9qLTdSnsIP2ivGzRw7QpeW2LH5QeT5PPWt7wt8cP2jvF0MR1P9pP4iReYGB+y31vD0fHaGulcK4un76qJel/8he3i9LH66xeAPAdvo+m+HoPBOhR6Vo063OnWKaZCLezmViyyQx7dsbBmYhlAIJJ71f1jxDoPh62N5r2tWGmwAZMt5cpAg/FyBXwl8Lf2Y7z4xW9re+PP2mfjvfLOB5lunjHy4WyOm1Yf616zpX/BNL9kyzuBqHiHwhrXiy7UHM+v+ILy5ZjnOSFkVT+VcGJyulhNcTVb9I3/ADkilNy2R1njn9un9kz4e+bHrnxw8OXNxFwbfSZm1KUt/d22wfn6kV5+37c3jn4hE2v7OP7KHxG8ZeZhYtV1qBdE0sk/xCaXO4e3ymvevAfwC+CPw3VG8BfCbwnoUqHInstJhSbPvLt3n869AwPr9a4vbYGl8FJyf96Wn3Rs/wDyYq0nuz5BPwo/b3+NRz8T/jf4e+EmhznMmkeBbVrnUSmPuNeyn923P3kYj2rvvhT+wv8As7fCvUh4mXwnL4s8UM3mS+IPFdwdUvnk/vgyfu0b3VAfevoGipqZlXlFwg1CPaKt99tX82xqC3YgUKMAYxxS0UVwFBRRRQAUUUUAFFFFABRRRQAUUUUAf//Z" alt="School of Geology, AUTh"><img src="data:image/png;base64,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" alt="Laboratory of Engineering Geology and Hydrogeology"></div>
+</header>
+
+<div class="layout">
+<!-- ================= INPUT ================= -->
+<div>
+  <div class="card">
+    <h2>CPTu data</h2>
+    <p class="hint">Paste columns <b>z, q<sub>c</sub>, f<sub>s</sub>, u<sub>2</sub></b> in this order (u<sub>2</sub> is optional; extra columns are ignored). Depth in m or cm (detected automatically). Separator: tab, space, “;” or “,”. Decimal: point or comma. Header lines are ignored. Excel files (.xls, .xlsx) are read from the sheet with the most numeric data.</p>
+    <textarea id="txt" spellcheck="false"></textarea>
+    <div class="units" style="grid-template-columns:repeat(4,1fr)">
+      <label>z<select id="uz"><option value="auto">Automatic</option><option value="m">m</option><option value="cm">cm</option></select></label>
+      <label>q<sub>c</sub><select id="uqc"><option value="MPa">MPa</option><option value="kPa">kPa</option></select></label>
+      <label>f<sub>s</sub><select id="ufs"><option value="kPa">kPa</option><option value="MPa">MPa</option></select></label>
+      <label>u<sub>2</sub><select id="uu2"><option value="kPa">kPa</option><option value="MPa">MPa</option></select></label>
+    </div>
+    <div class="btns">
+      <button class="btn dark" id="bCalc">Calculate</button>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:6px">CSV/TXT/Excel file<input type="file" id="file" accept=".csv,.txt,.tsv,.dat,.asc,.xls,.xlsx,.ods" style="display:none"></label>
+      <button class="btn" id="bEx1">Example A</button>
+      <button class="btn" id="bEx2">Example B</button>
+    </div>
+    <div class="stat" id="stat"></div>
+    <p class="note">Example A: profile with a thick, clean sand layer. Example B: strongly stratified soil profile with silty interlayers. The examples are not field data and serve only to demonstrate how the application works.</p>
+  </div>
+
+  <div class="card">
+    <h2>Earthquake loading and groundwater</h2>
+    <div class="sl">
+      <label for="amax">a<sub>max</sub> (g)</label>
+      <input type="range" id="amax_r" min="0.05" max="0.80" step="0.01" value="0.30" aria-label="a max">
+      <input type="number" id="amax" step="0.01" min="0.01" value="0.30">
+      <label for="Mw">Magnitude M<sub>w</sub></label>
+      <input type="range" id="Mw_r" min="5.0" max="8.5" step="0.1" value="6.3" aria-label="Mw">
+      <input type="number" id="Mw" step="0.1" min="4" max="9.5" value="6.3">
+      <label for="gwt">Groundwater depth during the earthquake (m)</label>
+      <input type="range" id="gwt_r" min="0" max="10" step="0.1" value="3.7" aria-label="GWL earthquake">
+      <input type="number" id="gwt" step="0.1" min="0" value="3.7">
+      <label for="gwt0">Groundwater depth during the test (m)</label>
+      <input type="range" id="gwt0_r" min="0" max="10" step="0.1" value="3.7" aria-label="GWL CPT">
+      <input type="number" id="gwt0" step="0.1" min="0" value="3.7">
+    </div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="gwLink" checked>Same groundwater depth during the test and the earthquake</label>
+    <p class="note">The indices, the LPI and LSN profiles and the L<sub>D</sub>–C<sub>R</sub> chart update immediately as you move the sliders.</p>
+  </div>
+
+  <div class="card">
+    <h2>Settlement and lateral spreading</h2>
+    <div class="params">
+      <label>Ground geometry<select id="latMode"><option value="none">Level ground (not calculated)</option><option value="slope">Gently sloping ground without free face</option><option value="face">Level ground with free face</option></select></label>
+      <label>Integration depth for S, LDI (m)<input type="number" id="zDef" step="0.5" min="1" value="20"></label>
+      <label class="lat-s">Ground slope S (%)<input type="number" id="Sl" step="0.1" value="1.0"></label>
+      <label class="lat-f">Distance from the toe L (m)<input type="number" id="Lf" step="1" value="40"></label>
+      <label class="lat-f">Free-face height H (m)<input type="number" id="Hf" step="0.5" value="4"></label>
+      <label class="chk lat-f"><input type="checkbox" id="ign2H">Ignore strains deeper than 2H</label>
+    </div>
+    <p class="note">Settlement: S = Σ ε<sub>v</sub>Δz (Zhang et al. 2002). Lateral displacement: LDI = ∫γ<sub>max</sub>dz and D<sub>H</sub> = (S + 0.2)·LDI for 0.2 % &lt; S &lt; 3.5 %, or D<sub>H</sub> = 6(L/H)<sup>−0.8</sup>·LDI for 4 &lt; L/H &lt; 40 (Zhang et al. 2004).</p>
+  </div>
+
+  <div class="card">
+    <h2>Calculation parameters</h2>
+    <div class="params">
+      <div class="sub">CPTu interpretation</div>
+      <label>Cone net area ratio a<input type="number" id="a" step="0.01" min="0" max="1" value="0.80"></label>
+      <label>Non-liquefiable I<sub>c</sub> cut-off<input type="number" id="IcCut" step="0.05" value="2.60"></label>
+      <label>Unit weight γ<select id="gmode"><option value="auto">Robertson &amp; Cabal (2015)</option><option value="const">Constant</option></select></label>
+      <label>Constant γ, or when f<sub>s</sub> is missing (kN/m³)<input type="number" id="gconst" step="0.1" value="19.0"></label>
+      <label>Minimum γ (kN/m³)<input type="number" id="gmin" step="0.01" min="0" value="13.73"></label>
+      <label>Limit of C<sub>N</sub> in Q<sub>tn</sub><input type="number" id="cnCap" step="0.1" min="0" value="1.7"></label>
+      <div class="sub">Transition layers (Robertson 2009b; Robertson &amp; Cabal 2015)</div>
+      <label class="chk"><input type="checkbox" id="trOn" checked>Automatic detection and exclusion of transition layers</label>
+      <label>I<sub>c</sub> minimum<input type="number" id="trLo" step="0.05" value="1.70"></label>
+      <label>I<sub>c</sub> maximum<input type="number" id="trHi" step="0.05" value="3.00"></label>
+      <label>ΔI<sub>c</sub> per point<input type="number" id="trD" step="0.005" min="0" value="0.010"></label>
+      <label>Minimum number of points<input type="number" id="trN" step="1" min="2" value="6"></label>
+      <div class="sub">Boulanger &amp; Idriss (2014)</div>
+      <label>P<sub>L</sub> for LPI, LSN, S, LDI<select id="PLi"><option value="det" selected>Deterministic (≈ 16 %)</option><option value="15">15 %</option><option value="50">50 %</option></select></label>
+      <label>C<sub>FC</sub><input type="number" id="CFC" step="0.01" value="0"></label>
+      <div class="sub">Youd et al. (2001), Robertson &amp; Wride (1998)</div>
+      <label class="chk"><input type="checkbox" id="Ksig" checked>Factor K<sub>σ</sub> (Hynes &amp; Olsen 1999)</label>
+      <label class="chk"><input type="checkbox" id="loose" checked>K<sub>c</sub> = 1 for 1.64 &lt; I<sub>c</sub> &lt; 2.36 and F &lt; 0.5 % (loose clean sand)</label>
+      <div class="sub">LSN and settlement</div>
+      <label>LSN integration depth (m)<input type="number" id="lsnZ" step="1" min="1" max="20" value="10"></label>
+      <label>Weight of ε<sub>v</sub>: zero at depth (m)<input type="number" id="evW" step="1" min="0" value="18"></label>
+      <div class="sub">L<sub>D</sub> and C<sub>R</sub>, Hutabarat &amp; Bray (2022)</div>
+      <label>P<sub>L</sub> for FS<sub>L</sub> → r<sub>u</sub> (%)<input type="number" id="PLld" step="1" min="1" max="99" value="50"></label>
+      <label>K<sub>o</sub><input type="number" id="Ko" step="0.05" value="0.5"></label>
+      <label>φ'<sub>cs</sub> (°)<input type="number" id="phics" step="1" value="33"></label>
+      <label>N<sub>kt</sub><input type="number" id="Nkt" step="1" value="15"></label>
+    </div>
+    <div class="btns"><button type="button" class="btn" id="bDef">Restore defaults</button></div>
+    <p class="note">All values are prefilled with the application defaults and can be changed. Minimum γ = 1.4γ<sub>w</sub>; ε<sub>v</sub> weight = 1 − z/18 (Cetin et al. 2009; 0 = no weighting); P<sub>L</sub> = 50 % for the r<sub>u</sub> of L<sub>D</sub> (Hutabarat &amp; Bray 2022)· K<sub>o</sub> = 0.5, φ'<sub>cs</sub> = 33°, N<sub>kt</sub> = 15. LPI is integrated to 20 m.</p>
+  </div>
+</div>
+
+<!-- ================= RESULTS ================= -->
+<div>
+  <div class="card">
+    <h2>Results</h2>
+    <div class="idx">
+      <div>
+        <div class="m">LPI · Iwasaki et al. (1978, 1982)</div>
+        <div class="pair">
+          <div><div class="k y">Youd et al. (2001)</div><div class="v" id="lpiY">–</div><div class="c" id="lpiYc"></div></div>
+          <div><div class="k b">Boulanger &amp; Idriss (2014)</div><div class="v" id="lpiB">–</div><div class="c" id="lpiBc"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="m">LSN · van Ballegooy et al. (2014)</div>
+        <div class="pair">
+          <div><div class="k y">Youd et al. (2001)</div><div class="v" id="lsnY">–</div><div class="c" id="lsnYc"></div></div>
+          <div><div class="k b">Boulanger &amp; Idriss (2014)</div><div class="v" id="lsnB">–</div><div class="c" id="lsnBc"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="m">L<sub>D</sub> · ejecta demand</div>
+        <div class="v" id="ld">–</div><div class="s" id="lds">kN/m</div>
+      </div>
+      <div>
+        <div class="m">C<sub>R</sub> · crust resistance</div>
+        <div class="v" id="cr">–</div><div class="s" id="crs">kN/m</div>
+      </div>
+    </div>
+    <div class="idx" style="margin-top:14px">
+      <div>
+        <div class="m">Reconsolidation settlement · Zhang et al. (2002)</div>
+        <div class="pair">
+          <div><div class="k y">Youd et al. (2001)</div><div class="v" id="sY">–</div><div class="s">cm</div></div>
+          <div><div class="k b">Boulanger &amp; Idriss (2014)</div><div class="v" id="sB">–</div><div class="s">cm</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="m">Lateral displacement D<sub>H</sub> · Zhang et al. (2004)</div>
+        <div class="pair">
+          <div><div class="k y">Youd et al. (2001)</div><div class="v" id="dhY">–</div><div class="s" id="ldiY"></div></div>
+          <div><div class="k b">Boulanger &amp; Idriss (2014)</div><div class="v" id="dhB">–</div><div class="s" id="ldiB"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sev" id="sev"><div class="sw" id="sevsw"></div><div><b id="sevt">–</b><br><span id="sevs"></span></div></div>
+    <div class="alert" id="warn"></div>
+  </div>
+
+  <div class="card">
+    <h2>LPI and LSN profiles and L<sub>D</sub>–C<sub>R</sub></h2>
+    <div class="live">
+      <div>
+        <div class="legend"><span><i style="background:var(--youd)"></i>Youd et al. (2001)</span><span><i style="background:var(--bi)"></i>Boulanger &amp; Idriss (2014)</span><span><i style="background:#2563eb;height:0;border-top:2px dashed #2563eb"></i>Groundwater</span><span><i style="background:#ececec;height:10px"></i>Transition layers</span></div>
+        <div class="prof live-prof" id="liveProf"></div>
+        <p class="note">Cumulative LPI(z) and LSN(z) from the surface downwards; the value at the bottom is the index.</p>
+      </div>
+      <div>
+        <div class="ldcr" id="ldcr"></div>
+        <p class="note">Ejecta severity zones after Hutabarat &amp; Bray (2022, Fig. 14). Beyond 250 kN/m the boundary lines are extended linearly (the authors note that extrapolation requires judgement).</p>
+        <table class="eqt t1" style="margin-top:8px">
+          <thead><tr><th>Ejecta severity</th><th>Ejecta-induced settlement (Table 1)</th></tr></thead>
+          <tbody>
+            <tr><td>None</td><td>0 mm</td></tr>
+            <tr><td>Minor</td><td>&lt; 50 mm</td></tr>
+            <tr><td>Moderate</td><td>50–100 mm</td></tr>
+            <tr><td>Severe</td><td>100–300 mm</td></tr>
+            <tr><td>Extreme</td><td>&gt; 300 mm</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ================= DETAILS (full width) ================= -->
+<div class="card">
+  <h2>Calculation details</h2>
+  <nav class="tabs" id="tabs">
+    <button data-t="tProf" class="on">Profiles</button>
+    <button data-t="tStep">Step-by-step solution</button>
+    <button data-t="tTable">Detailed results</button>
+    <button data-t="tSens">Sensitivity</button>
+    <button data-t="tEx">Exercise</button>
+    <button data-t="tEq">Equations and assumptions</button>
+    <button data-t="tRef">References</button>
+  </nav>
+
+  <div class="tp on" id="tProf">
+    <div class="legend"><span><i style="background:var(--youd)"></i>Youd et al. (2001)</span><span><i style="background:var(--bi)"></i>Boulanger &amp; Idriss (2014)</span><span><i style="background:#2563eb;height:0;border-top:2px dashed #2563eb"></i>Groundwater (earthquake)</span><span><i style="background:#dbeafe;height:10px"></i>Zone z<sub>A</sub>–z<sub>B</sub></span><span><i style="background:#ececec;height:10px"></i>Transition layers</span></div>
+    <div class="prof" id="prof"></div>
+    <p class="note">Click on any plot to select a depth; the step-by-step solution updates for the nearest measurement point. In the CSR–CRR plot the solid lines are CRR<sub>M,σ'</sub> = CRR<sub>7.5</sub>·MSF·K<sub>σ</sub> and the dashed lines are CSR.</p>
+  </div>
+
+  <div class="tp" id="tStep">
+    <div class="row">
+      <label>Depth z (m) <input type="number" id="zsel" step="0.01"></label>
+      <button class="btn" id="zprev">◀</button><button class="btn" id="znext">▶</button>
+      <span class="mini" id="zinfo"></span>
+    </div>
+    <div id="steps"></div>
+  </div>
+
+  <div class="tp" id="tTable">
+    <div class="row"><button class="btn" id="bCsv">Export CSV</button><span class="mini">Click on a row for the step-by-step solution.</span></div>
+    <div class="tblwrap"><table class="res" id="tbl"></table></div>
+  </div>
+
+  <div class="tp" id="tSens">
+    <p class="hint">Variation of the indices with a<sub>max</sub> (0.05–0.60 g), with all other parameters fixed. The vertical line shows the current value.</p>
+    <div class="two"><div id="sens1"></div><div id="sens2"></div></div><div class="two" style="margin-top:10px"><div id="sens3"></div><div id="sens4"></div></div>
+    <div style="margin-top:12px;overflow-x:auto"><table id="senst"></table></div>
+  </div>
+
+  <div class="tp" id="tEx">
+    <p class="hint">Random exercise at one depth: compute the cyclic stress ratio CSR and the factor of safety FS<sub>L</sub> with the given method. Accepted deviation ±2 %.</p>
+    <div class="btns"><button class="btn dark" id="ex_new">New exercise</button></div>
+    <div id="ex_box"></div>
+  </div>
+
+  <div class="tp" id="tEq">
+    <table class="eqt" id="eqt"></table>
+  </div>
+
+  <div class="tp refs" id="tRef">
+    <ol id="refs"></ol>
+  </div>
+</div>
+
+<div class="disc" style="margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fafafa;color:var(--muted);font-size:12.5px;line-height:1.55">
+  <p style="margin:0"><b>Disclaimer.</b> This application was developed by the Laboratory of Engineering Geology and Hydrogeology, School of Geology, Aristotle University of Thessaloniki, for educational purposes only. The calculations are based on simplified methods from the literature and on the assumptions stated in the application. They do not replace a professional design study or the judgement of an experienced engineer or geologist. The application is provided “as is”, without warranty of any kind, and is used at the user’s own risk. The authors and the Aristotle University of Thessaloniki accept no liability for any use of the results.</p>
+</div>
+
+<footer>
+  <span>Author: Dr. George Papathanassiou</span>
+  <span>Laboratory of Engineering Geology and Hydrogeology · School of Geology, AUTh</span>
+</footer>
+</div>
+
+<script>
+/* ===================================================================
+   CPTu liquefaction engine
+   Youd et al. (2001) [Robertson & Wride 1998] and Boulanger & Idriss (2014)
+   LPI  : Iwasaki et al. (1978, 1982)
+   LSN  : van Ballegooy et al. (2014), eps_v from Zhang et al. (2002)
+   LD,CR: Hutabarat & Bray (2022)
+   Units: depth m, stresses kPa, qc input MPa, fs and u2 input kPa
+   =================================================================== */
+const LQ = (function () {
+  const LOG10 = Math.log10, ln = Math.log, exp = Math.exp, sqrt = Math.sqrt, pow = Math.pow;
+
+  /* inverse standard normal CDF (Acklam), |error| < 1.2e-9 */
+  function invPhi(p) {
+    const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    const pl = 0.02425, ph = 1 - pl;
+    let q, r;
+    if (p < pl) { q = sqrt(-2 * ln(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    if (p > ph) { q = sqrt(-2 * ln(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    q = p - 0.5; r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  }
+
+  /* ---------- soil behaviour type ---------- */
+  function icOf(Q, F) { return sqrt(pow(3.47 - LOG10(Q), 2) + pow(LOG10(F) + 1.22, 2)); }
+
+  /* optional cap on the stress-normalisation factor (CLiq option 'Cn limit') */
+  function cn(v, cap) { return cap > 0 ? Math.min(cap, v) : v; }
+  /* Robertson (2009): n = 0.381 Ic + 0.05 s'v/Pa - 0.15 <= 1, iterated */
+  function rob09(qt, fs, sv, sve, Pa, cap) {
+    const net = qt - sv;
+    if (!(net > 0) || !(fs > 0) || !(sve > 0)) return null;
+    const F = fs / net * 100;
+    let n = 1, Ic = 0, Q = 0;
+    for (let k = 0; k < 1000; k++) {
+      Q = (net / Pa) * cn(pow(Pa / sve, n), cap);
+      Ic = icOf(Q, F);
+      const nn = Math.min(1, 0.381 * Ic + 0.05 * sve / Pa - 0.15);
+      if (Math.abs(nn - n) < 1e-12) { n = nn; break; }
+      n = nn;
+    }
+    Q = (net / Pa) * cn(pow(Pa / sve, n), cap); Ic = icOf(Q, F);
+    const IB = 100 * (Q + 10) / (Q * F + 70);            // Robertson (2016)
+    return { n, Qtn: Q, F, Ic, IB };
+  }
+
+  /* Robertson & Wride (1998) as in Youd et al. (2001): n = 1 -> 0.5 -> 0.7 */
+  function rw98(qt, fs, sv, sve, Pa, cap) {
+    const net = qt - sv;
+    if (!(net > 0) || !(fs > 0) || !(sve > 0)) return null;
+    const F = fs / net * 100;
+    const Qn = n => (net / Pa) * cn(pow(Pa / sve, n), cap);
+    let n = 1, Ic = icOf(Qn(1), F);
+    if (Ic <= 2.6) {
+      n = 0.5; Ic = icOf(Qn(0.5), F);
+      if (Ic > 2.6) { n = 0.7; Ic = icOf(Qn(0.7), F); }
+    }
+    return { n, Q: Qn(n), F, Ic };
+  }
+
+  /* ---------- Boulanger & Idriss (2014) ---------- */
+  function rdBI(z, M) {
+    const a = -1.012 - 1.126 * Math.sin(z / 11.73 + 5.133);
+    const b = 0.106 + 0.118 * Math.sin(z / 11.28 + 5.142);
+    return exp(a + b * M);
+  }
+  function fcBI(Ic, CFC) { return Math.min(100, Math.max(0, 80 * (Ic + CFC) - 137)); }
+  function dqBI(qc1N, FC) { return (11.9 + qc1N / 14.6) * exp(1.63 - 9.7 / (FC + 2) - pow(15.7 / (FC + 2), 2)); }
+  /* iterate CN - qc1Ncs */
+  function qc1NcsBI(qt, sve0, Pa, FC) {
+    const qtN = qt / Pa;
+    let qcs = qtN, CN = 1, m = 0, q1 = 0, dq = 0;
+    for (let k = 0; k < 200; k++) {
+      const ql = Math.min(254, Math.max(21, qcs));
+      m = 1.338 - 0.249 * pow(ql, 0.264);
+      CN = Math.min(1.7, pow(Pa / sve0, m));
+      q1 = CN * qtN;
+      dq = dqBI(q1, FC);
+      const nq = q1 + dq;
+      if (Math.abs(nq - qcs) < 1e-10) { qcs = nq; break; }
+      qcs = nq;
+    }
+    return { m, CN, qc1N: q1, dq, qc1Ncs: qcs };
+  }
+  function msfBI(M, qcs) {
+    const mx = Math.min(2.2, 1.09 + pow(qcs / 180, 3));
+    return { MSFmax: mx, MSF: 1 + (mx - 1) * (8.64 * exp(-M / 4) - 1.325) };
+  }
+  function ksBI(sve, Pa, qcs) {
+    const C = Math.min(0.3, 1 / (37.3 - 8.27 * pow(Math.min(qcs, 211), 0.264)));
+    return { Csig: C, Ks: Math.min(1.1, 1 - C * ln(sve / Pa)) };
+  }
+  /* CRR(M=7.5, s'v=1 atm) at probability PL; PL = null -> deterministic (Co = 2.80) */
+  function crrBI(q, PL) {
+    const poly = q / 113 + pow(q / 1000, 2) - pow(q / 140, 3) + pow(q / 137, 4);
+    const C = (PL == null) ? -2.80 : (-2.60 + 0.20 * invPhi(PL / 100));
+    return exp(poly + C);
+  }
+
+  /* ---------- Youd et al. (2001) ---------- */
+  function rdLW(z) { return z <= 9.15 ? 1 - 0.00765 * z : z <= 23 ? 1.174 - 0.0267 * z : z <= 30 ? 0.744 - 0.008 * z : 0.5; }
+  function msfY(M) { return pow(10, 2.24) / pow(M, 2.56); }
+  function kcY(Ic) { return Ic <= 1.64 ? 1 : -0.403 * pow(Ic, 4) + 5.581 * pow(Ic, 3) - 21.63 * Ic * Ic + 33.75 * Ic - 17.88; }
+  function crrY(q) { return q < 50 ? 0.833 * (q / 1000) + 0.05 : q < 160 ? 93 * pow(q / 1000, 3) + 0.08 : Infinity; }
+  /* Kσ (Hynes & Olsen, in Youd et al. 2001); Dr from Idriss & Boulanger (2008) */
+  function ksY(sve, Pa, qcs) {
+    const Dr = Math.min(1, Math.max(0, 0.478 * pow(qcs, 0.264) - 1.063)) * 100;
+    const f = Math.min(0.8, Math.max(0.6, 1 - 0.005 * Dr));
+    return { Dr, f, Ks: sve > Pa ? pow(sve / Pa, f - 1) : 1 };
+  }
+
+  /* ---------- post-liquefaction volumetric strain, Zhang et al. (2002) [%] ---------- */
+  function evCurve(fsA, q) {           // q clamped to 33..200
+    switch (fsA) {
+      case 0.5: return 102 * pow(q, -0.82);
+      case 0.6: return q <= 147 ? 102 * pow(q, -0.82) : 2411 * pow(q, -1.45);
+      case 0.7: return q <= 110 ? 102 * pow(q, -0.82) : 1701 * pow(q, -1.42);
+      case 0.8: return q <= 80 ? 102 * pow(q, -0.82) : 1690 * pow(q, -1.46);
+      case 0.9: return q <= 60 ? 102 * pow(q, -0.82) : 1430 * pow(q, -1.48);
+      case 1.0: return 64 * pow(q, -0.93);
+      case 1.1: return 11 * pow(q, -0.65);
+      case 1.2: return 9.7 * pow(q, -0.69);
+      case 1.3: return 7.6 * pow(q, -0.71);
+      case 2.0: return 0;
+    }
+  }
+  const FSA = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 2.0];
+  /* linear interpolation in FS between the published curves */
+  function evZhang(FS, qcs) {
+    if (!(FS < 2)) return 0;
+    const q = Math.min(200, Math.max(33, qcs));
+    if (FS <= 0.5) return evCurve(0.5, q);
+    for (let i = 0; i < FSA.length - 1; i++) {
+      const a = FSA[i], b = FSA[i + 1];
+      if (FS <= b) { const t = (FS - a) / (b - a); return evCurve(a, q) * (1 - t) + evCurve(b, q) * t; }
+    }
+    return 0;
+  }
+
+  /* Transition-zone detection (rate of change of Ic across the Ic cut-off; Robertson 2009, 2011).
+     A step between consecutive points is 'steep' when both Ic lie in [lo, hi] and |dIc| > d.
+     A run of consecutive steep steps spanning >= n points that crosses the Ic cut-off is a transition zone. */
+  function markTransitions(R, P) {
+    const T = P.trans;
+    if (!T || !T.on) return;
+    const n = R.length;
+    const inR = i => Number.isFinite(R[i].Ic9) && R[i].Ic9 >= T.lo && R[i].Ic9 <= T.hi;
+    let s = -1;
+    const close = e => {               // steep steps s..e-1 -> points s..e
+      if (s < 0) return;
+      if (e - s + 1 >= T.n) {
+        let mn = Infinity, mx = -Infinity;
+        for (let k = s; k <= e; k++) { mn = Math.min(mn, R[k].Ic9); mx = Math.max(mx, R[k].Ic9); }
+        if (mn < P.IcCut && mx >= P.IcCut) for (let k = s; k <= e; k++) R[k].trans = true;
+      }
+      s = -1;
+    };
+    for (let i = 0; i < n - 1; i++) {
+      const steep = inR(i) && inR(i + 1) && Math.abs(R[i + 1].Ic9 - R[i].Ic9) > T.d;
+      if (steep) { if (s < 0) s = i; } else close(i);
+    }
+    close(n - 1);
+  }
+
+  /* maximum shear strain, Yoshimine et al. (2006) as given by Idriss & Boulanger (2008), decimal */
+  function gmaxYo(FS, qcs) {
+    if (!Number.isFinite(FS) || FS >= 2 || !Number.isFinite(qcs)) return { gmax: 0, Fa: NaN, glim: NaN };
+    const qa = Math.max(69, qcs);
+    const Fa = -11.74 + 8.34 * pow(qa, 0.264) - 1.371 * pow(qa, 0.528);
+    const glim = Math.max(0, 1.859 * pow(Math.max(0, 2.163 - 0.478 * pow(qcs, 0.264)), 3));
+    const g = FS <= Fa ? glim : Math.min(glim, 0.035 * (2 - FS) * (1 - Fa) / (FS - Fa));
+    return { gmax: Math.max(0, g), Fa, glim };
+  }
+
+  /* Tokimatsu & Yoshimi (1983), alpha = 1, beta = -0.2  ->  1/(alpha beta) = -5 */
+  function ruTY(FS) {
+    if (!(FS > 1)) return 1;
+    if (FS >= 3) return 0;
+    return 0.5 + Math.asin(2 * pow(FS, -5) - 1) / Math.PI;
+  }
+  /* Robertson & Cabal (2015) hydraulic conductivity, normalised by kcs (Ic = 1.8) */
+  function kvOf(Ic) { return pow(10, 0.952 - 3.04 * Ic); }
+  const KCS = pow(10, 0.952 - 3.04 * 1.8);
+
+  /* LD–CR chart boundaries, Hutabarat & Bray (2022) */
+  const LINES = [
+    { name: 'None–Minor', pts: [[0, 2.5], [100, 2.5], [250, 25]] },
+    { name: 'Minor–Moderate', pts: [[0, 6], [90, 6], [250, 70]] },
+    { name: 'Moderate–Severe', pts: [[0, 15], [85, 15], [250, 150]] },
+    { name: 'Severe–Extreme', pts: [[0, 85], [75, 85], [200, 250]] }];
+  function lineAt(pts, x) {   // piecewise linear; extrapolates the last segment beyond the chart
+    if (x <= pts[1][0]) return pts[0][1];
+    const [x1, y1] = pts[1], [x2, y2] = pts[2];
+    return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+  }
+  const CLS = ['None', 'Minor', 'Moderate', 'Severe', 'Extreme'];
+  function ldcrClass(CR, LD) {
+    let k = 0;
+    for (let i = 0; i < 4; i++) if (LD > lineAt(LINES[i].pts, CR)) k = i + 1;
+    return k;
+  }
+
+  /* ---------- main ---------- */
+  function run(data, P) {
+    const Pa = P.Pa, gw = P.gw, a = P.a;
+    const N = data.length;
+    const R = [];
+    /* interval boundaries (sample represents [top, bot]); first interval extended to surface */
+    for (let i = 0; i < N; i++) {
+      const z = data[i].z;
+      const top = i === 0 ? 0 : (data[i - 1].z + z) / 2;
+      const bot = i === N - 1 ? z + (N > 1 ? (z - data[i - 1].z) / 2 : 0.01) : (z + data[i + 1].z) / 2;
+      R.push({ z, top, bot, dz: bot - top, qc: data[i].qc, fs: data[i].fs, u2: data[i].u2 || 0 });
+    }
+    /* stresses */
+    let sv = 0, svS = 0, zPrev = 0;
+    for (const r of R) {
+      r.qt = r.qc * 1000 + r.u2 * (1 - a);              // kPa
+      r.Rf = r.qt > 0 ? r.fs / r.qt * 100 : NaN;
+      let g = P.gConst;
+      if (P.gAuto && P.gMin > 0 && r.fs === 0 && r.qt > 0) g = P.gMin * gw;   // CLiq: Rf = 0 -> formula -> -inf, clipped to the minimum
+      if (P.gAuto && r.fs > 0 && r.qt > 0) g = Math.max(P.gMin > 0 ? P.gMin * gw : 0, gw * (0.27 * LOG10(r.Rf) + 0.36 * LOG10(r.qt / Pa) + 1.236));
+      r.g = g;
+      const svTop = sv; sv += g * r.dz;
+      r.sv = svTop + g * (r.z - r.top);                 // total vertical stress at sample depth
+      if (P.svStep) { svS += g * (r.z - zPrev); zPrev = r.z; r.sv = svS; }   // CLiq convention: sum of gamma_i x (z_i - z_i-1)
+      r.u0 = gw * Math.max(0, r.z - P.gwt0);
+      r.ue = gw * Math.max(0, r.z - P.gwt);
+      r.sve0 = r.sv - r.u0;                              // effective, CPT time
+      r.sve = r.sv - r.ue;                               // effective, earthquake
+    }
+    const zmax = P.zmax;
+    const zDef = P.zDef === undefined ? 20 : P.zDef;
+    const lsnZ = P.lsnZ > 0 ? P.lsnZ : zmax;
+    let zLat = zDef;
+    if (P.latMode === 'face' && P.ign2H) zLat = Math.min(zLat, 2 * P.H);
+    for (const r of R) {
+      /* SBT, Robertson (2009) & Robertson (2016) */
+      r.s9 = rob09(r.qt, r.fs, r.sv, r.sve0, Pa, P.cnCap);
+      r.Ic9 = r.s9 ? r.s9.Ic : NaN; r.IB = r.s9 ? r.s9.IB : NaN;
+      r.trans = false;
+    }
+    markTransitions(R, P);
+    for (const r of R) {
+      const s9 = r.s9;
+      r.belowW = r.z > P.gwt;
+      /* ---- B&I 2014 ---- */
+      const B = { ok: false };
+      if (s9) {
+        B.FC = fcBI(s9.Ic, P.CFC);
+        Object.assign(B, qc1NcsBI(r.qt, r.sve0, Pa, B.FC));
+        B.rd = rdBI(r.z, P.Mw);
+        B.CSR = 0.65 * (r.sv / r.sve) * P.amax * B.rd;
+        Object.assign(B, msfBI(P.Mw, B.qc1Ncs));
+        Object.assign(B, ksBI(r.sve, Pa, B.qc1Ncs));
+        B.CSR75 = B.CSR / (B.MSF * B.Ks);
+        B.liq = r.belowW && s9.Ic < P.IcCut && !r.trans;
+        B.CRR = crrBI(B.qc1Ncs, P.PLi);
+        B.CRRld = crrBI(B.qc1Ncs, P.PLld);
+        B.FS = B.liq ? B.CRR / B.CSR75 : Infinity;
+        B.FSld = B.liq ? B.CRRld / B.CSR75 : Infinity;
+        B.ok = true;
+      }
+      r.B = B;
+      /* ---- Youd et al. 2001 ---- */
+      const Y = { ok: false };
+      const rw = rw98(r.qt, r.fs, r.sv, r.sve0, Pa, P.cnCap);
+      if (rw) {
+        Y.n = rw.n; Y.Q = rw.Q; Y.F = rw.F; Y.Ic = rw.Ic;
+        Y.CQ = Math.min(1.7, pow(Pa / r.sve0, rw.n));
+        Y.qc1N = Math.min(254, Y.CQ * r.qt / Pa);
+        Y.Kc = (P.looseSand && rw.Ic > 1.64 && rw.Ic < 2.36 && rw.F < 0.5) ? 1 : kcY(rw.Ic);
+        Y.qc1Ncs = Y.Kc * Y.qc1N;
+        Y.rd = rdLW(r.z);
+        Y.CSR = 0.65 * (r.sv / r.sve) * P.amax * Y.rd;
+        Y.MSF = msfY(P.Mw);
+        const k = ksY(r.sve, Pa, Y.qc1Ncs); Y.Dr = k.Dr; Y.f = k.f; Y.Ks = P.Ksig ? k.Ks : 1;
+        Y.CSR75 = Y.CSR / (Y.MSF * Y.Ks);
+        Y.CRR = crrY(Y.qc1Ncs);
+        Y.liq = r.belowW && rw.Ic < P.IcCut && Y.qc1Ncs < 160 && !r.trans;
+        Y.FS = (r.belowW && rw.Ic < P.IcCut && !r.trans) ? (Y.CRR / Y.CSR75) : Infinity;
+        Y.ok = true;
+      }
+      r.Y = Y;
+    }
+    /* ---- LPI & LSN for the selected method ---- */
+    function indices(key) {
+      let LPI = 0, LSN = 0, S = 0, LDI = 0;
+      for (const r of R) {
+        const M = r[key]; if (!M.ok) { Object.assign(M, { Fw: 0, ev: 0, wev: 1, dLPI: 0, dLSN: 0, gmax: 0, dS: 0, dLDI: 0 }); continue; }
+        const FS = M.FS;
+        M.Fw = FS < 1 ? 1 - FS : 0;
+        const qcs = M.qc1Ncs;
+        M.ev = (Number.isFinite(FS) && r.belowW) ? evZhang(FS, qcs) : 0;   // %
+        M.wev = P.evW > 0 ? Math.max(0, 1 - r.z / P.evW) : 1;            // Cetin et al. (2009) depth weighting (optional)
+        const evw = M.ev * M.wev;
+        /* clip interval to [0, zmax] */
+        const t = Math.max(0, r.top), b = Math.min(zmax, r.bot);
+        let dl = 0, ds = 0;
+        if (b > t) {
+          dl = M.Fw * (10 * (b - t) - 0.25 * (b * b - t * t));            // ∫ F (10 - 0.5 z) dz
+          const bL = Math.min(b, lsnZ);
+          ds = (evw > 0 && bL > t) ? 1000 * (evw / 100) / r.z * (bL - t) : 0;   // 1000 eps_v / z dz (midpoint)
+        }
+        M.dLPI = dl; M.dLSN = ds; LPI += dl; LSN += ds;
+        /* settlement (Zhang et al. 2002) and LDI (Zhang et al. 2004) within [0, zDef] */
+        const gm = (Number.isFinite(FS) && r.belowW) ? gmaxYo(FS, qcs) : { gmax: 0, Fa: NaN, glim: NaN };
+        M.gmax = gm.gmax; M.Fa = gm.Fa; M.glim = gm.glim;
+        const td = Math.max(0, r.top), bd = Math.min(zDef, r.bot), bl = Math.min(zLat, r.bot);
+        M.dS = bd > td ? (evw / 100) * (bd - td) : 0;
+        M.dLDI = bl > td ? M.gmax * (bl - td) : 0;
+        S += M.dS; LDI += M.dLDI;
+      }
+      let Dh = null;
+      if (P.latMode === 'slope') Dh = (P.S + 0.2) * LDI;
+      else if (P.latMode === 'face') Dh = 6 * pow(P.L / P.H, -0.8) * LDI;
+      return { LPI, LSN, S, LDI, Dh };
+    }
+    const IY = indices('Y'), IBx = indices('B');
+
+    /* ---- LD and CR (Hutabarat & Bray 2022), with B&I 2014 at PL_LD ---- */
+    const minT = P.minThk;
+    // zA: top of shallowest layer below GWL with Ic < 2.6 and thickness >= 0.25 m
+    let zA = null;
+    { let start = null;
+      for (let i = 0; i < R.length; i++) {
+        const r = R[i];
+        const sand = r.belowW && r.Ic9 < 2.6;
+        if (sand) { if (start === null) start = i; const top = Math.max(R[start].top, P.gwt); if (r.bot - top >= minT - 1e-9) { zA = top; break; } }
+        else start = null;
+      } }
+    let zB = null;
+    if (zA !== null) {
+      let start = null;
+      for (let i = 0; i < R.length; i++) {
+        const r = R[i]; if (r.bot <= zA) continue; if (r.top >= P.zBmax) break;
+        const clay = r.Ic9 >= 2.6;
+        if (clay) { if (start === null) start = i; const top = Math.max(R[start].top, zA); if (Math.min(r.bot, P.zBmax) - top >= minT - 1e-9) { zB = top; break; } }
+        else start = null;
+      }
+      if (zB === null) zB = Math.min(P.zBmax, R[R.length - 1].bot);
+    }
+    let LD = 0, CR = 0;
+    for (const r of R) {
+      const B = r.B;
+      r.ru = 0; r.hexc = 0; r.kr = 0; r.dLD = 0; r.su = NaN; r.dCR = 0;
+      if (B.ok && B.liq) r.ru = ruTY(B.FSld);
+      r.hexc = r.ru * r.sve / gw;
+      r.kr = Number.isFinite(r.Ic9) ? kvOf(Math.min(3.27, Math.max(1.0, r.Ic9))) / KCS : 0;
+      if (zA !== null) {
+        const t = Math.max(r.top, zA), b = Math.min(r.bot, zB);
+        if (b > t) {
+          const ex = r.hexc - r.z;                      // h_A = z (1H:1V line)
+          if (ex > 0) r.dLD = gw * r.kr * ex * (b - t);
+        }
+        const tc = Math.max(r.top, 0), bc = Math.min(r.bot, zA);
+        if (bc > tc) {
+          r.su = r.IB > 22 ? P.Ko * r.sve * Math.tan(P.phics * Math.PI / 180) : Math.max(0, r.qt - r.sv) / P.Nkt;
+          r.dCR = r.su * (bc - tc);
+        }
+      }
+      LD += r.dLD; CR += r.dCR;
+    }
+    const cls = zA === null ? 0 : ldcrClass(CR, LD);
+    return { R, Y: IY, B: IBx, zA, zB, LD, CR, cls, outOfChart: CR > 250 || LD > 250 };
+  }
+
+  return { run, invPhi, rob09, rw98, rdBI, fcBI, dqBI, qc1NcsBI, msfBI, ksBI, crrBI, rdLW, msfY, kcY, crrY, ksY, evZhang, evCurve, ruTY, gmaxYo, markTransitions, kvOf, KCS, LINES, lineAt, ldcrClass, CLS };
+})();
+if (typeof module !== 'undefined') module.exports = LQ;
+
+</script>
+<script>
+/* Synthetic CPTu profiles for demonstration (not field data) */
+const LQX = (function () {
+  function prof(layers, zmax, dz, seed) {
+    // layers: [ztop, zbot, qc(MPa), fs(kPa), u2ratio] ; smooth deterministic variation
+    const out = [];
+    let s = seed;
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 - 0.5; };
+    for (let z = dz; z <= zmax + 1e-9; z += dz) {
+      const zz = Math.round(z * 1000) / 1000;
+      const L = layers.find(l => zz > l[0] - 1e-9 && zz <= l[1] + 1e-9) || layers[layers.length - 1];
+      const w = 1 + 0.12 * Math.sin(zz * 2.3 + seed) + 0.06 * Math.sin(zz * 7.1) + 0.05 * rnd();
+      const qc = L[2] * w;
+      const fs = L[3] * (1 + 0.10 * Math.sin(zz * 3.1 + 1) + 0.05 * rnd());
+      const u2 = L[4] * 9.81 * Math.max(0, zz - 1.0);
+      out.push({ z: zz, qc: +qc.toFixed(3), fs: +fs.toFixed(1), u2: +u2.toFixed(1) });
+    }
+    return out;
+  }
+  const thick = () => prof([
+    [0, 0.6, 3.0, 45, 1],
+    [0.6, 3.2, 1.6, 30, 1.6],
+    [3.2, 9.0, 6.5, 35, 1],
+    [9.0, 10.0, 1.2, 28, 2.5],
+    [10.0, 20, 15, 80, 1]], 20, 0.02, 7);
+  const strat = () => prof([
+    [0, 1.0, 1.4, 35, 1],
+    [1.0, 2.0, 1.0, 22, 2.5],
+    [2.0, 2.8, 4.5, 30, 1],
+    [2.8, 3.8, 0.9, 20, 3],
+    [3.8, 4.6, 6.0, 30, 1],
+    [4.6, 6.0, 1.0, 22, 3],
+    [6.0, 7.4, 7.5, 40, 1],
+    [7.4, 9.5, 1.1, 24, 3],
+    [9.5, 11.5, 3.0, 30, 1],
+    [11.5, 12.0, 1.0, 25, 3],
+    [12.0, 13.0, 3.5, 32, 1],
+    [13.0, 15.2, 1.2, 30, 3],
+    [15.2, 20, 18, 90, 1]], 20, 0.02, 11);
+  return { thick, strat };
+})();
+if (typeof module !== 'undefined') module.exports = LQX;
+
+</script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const Pa = 101.325, GW = 9.81;
+const f = (v, d) => v === Infinity ? '∞' : (v === -Infinity ? '−∞' : (Number.isFinite(v) ? v.toFixed(d) : '–'));
+const COL = { y: '#1f6fd1', b: '#c2410c', ink: '#1f2328', mute: '#6b7280', grid: '#eef0f3', w: '#2563eb', band: '#dbeafe' };
+const ZC = ['#b7e4c7', '#93aee0', '#fbf08c', '#f6c443', '#e5483f'];
+const ZN = ['None', 'Minor', 'Moderate', 'Severe', 'Extreme'];
+const ZS = ['0 mm', '< 50 mm', '50–100 mm', '100–300 mm', '> 300 mm'];
+
+let DATA = [], RES = null, P = null, SEL = 0, parseInfo = '';
+
+/* ---------------- classes ---------------- */
+function lpiClass(v) {
+  if (!(v > 0)) return ['Very low', 0];
+  if (v <= 5) return ['Low', 1];
+  if (v <= 15) return ['High', 3];
+  return ['Very high', 4];
+}
+function lsnClass(v) {
+  if (v < 10) return ['None or little', 0];
+  if (v < 20) return ['Minor', 1];
+  if (v < 30) return ['Moderate', 2];
+  if (v < 40) return ['Severe', 3];
+  return ['Extreme', 4];
+}
+
+/* ---------------- parsing ---------------- */
+function parseText(txt) {
+  const lines = txt.split(/\r?\n/);
+  const out = []; let skipped = 0;
+  const num = s => { const t = s.trim(); if (t === '' || !/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) return NaN; return Number(t); };
+  for (const L of lines) {
+    const s = L.trim(); if (!s) continue;
+    let parts = null, dec = true;
+    if (s.indexOf('\t') >= 0) parts = s.split('\t');
+    else if (s.indexOf(';') >= 0) parts = s.split(';');
+    else if (s.indexOf(',') >= 0) {
+      const c = s.split(',');
+      if (c.length >= 3 && c.slice(0, 3).every(x => Number.isFinite(num(x)))) { parts = c; dec = false; }
+    }
+    if (!parts) parts = s.split(/\s+/);
+    const v = parts.map(x => num(dec ? x.replace(',', '.') : x)).filter((x, i) => i < 4);
+    if (v.length < 3 || !v.slice(0, 3).every(Number.isFinite)) { skipped++; continue; }
+    out.push({ z: v[0], qc: v[1], fs: v[2], u2: Number.isFinite(v[3]) ? v[3] : 0, hasU: Number.isFinite(v[3]) });
+  }
+  return { rows: out, skipped };
+}
+function loadFromText() {
+  const pr = parseText($('txt').value);
+  const kq = $('uqc').value === 'kPa' ? 0.001 : 1;
+  const kf = $('ufs').value === 'MPa' ? 1000 : 1;
+  const ku = $('uu2').value === 'MPa' ? 1000 : 1;
+  let uz = $('uz').value, autoCm = false;
+  if (uz === 'auto') {
+    const zs = pr.rows.map(r => r.z).filter(Number.isFinite);
+    autoCm = zs.length > 2 && zs.every(v => Math.abs(v - Math.round(v)) < 1e-9) && Math.max(...zs) > 50;
+    uz = autoCm ? 'cm' : 'm';
+  }
+  const kz = uz === 'cm' ? 0.01 : 1;
+  let rows = pr.rows.map(r => ({ z: +(r.z * kz).toFixed(6), qc: r.qc * kq, fs: r.fs * kf, u2: r.u2 * ku, hasU: r.hasU }));
+  let bad = 0;
+  rows = rows.filter(r => { const ok = r.z > 0 && r.qc > 0 && r.fs >= 0; if (!ok) bad++; return ok; });
+  rows.sort((a, b) => a.z - b.z);
+  const dedup = [];
+  for (const r of rows) { if (dedup.length && Math.abs(r.z - dedup[dedup.length - 1].z) < 1e-9) { bad++; continue; } dedup.push(r); }
+  DATA = dedup;
+  const hasU = DATA.some(r => r.hasU && r.u2 !== 0);
+  parseInfo = DATA.length
+    ? `${DATA.length} points · z = ${DATA[0].z.toFixed(2)}–${DATA[DATA.length - 1].z.toFixed(2)} m` + (pr.skipped ? (pr.skipped === 1 ? ' · 1 text line ignored' : ` · ${pr.skipped} text lines ignored`) : '') + (bad === 1 ? ' · 1 line rejected (z ≤ 0, q<sub>c</sub> ≤ 0, f<sub>s</sub> &lt; 0 or duplicate depth)' : bad ? ` · ${bad} lines rejected (z ≤ 0, q<sub>c</sub> ≤ 0, f<sub>s</sub> &lt; 0 or duplicate depth)` : '') + (hasU ? '' : ' · without u<sub>2</sub>: q<sub>t</sub> = q<sub>c</sub>') + (autoCm ? ' · <b>depth recognised in cm</b> (integer values up to ' + (DATA[DATA.length - 1].z * 100).toFixed(0) + ')' : '')
+    : 'No data recognised.';
+  $('stat').innerHTML = parseInfo;
+}
+function toText(arr) { return 'z(m)\tqc(MPa)\tfs(kPa)\tu2(kPa)\n' + arr.map(r => `${r.z}\t${r.qc}\t${r.fs}\t${r.u2}`).join('\n'); }
+
+/* ---------------- parameters ---------------- */
+function readP() {
+  const v = id => parseFloat($(id).value);
+  const pli = $('PLi').value;
+  return {
+    Pa, gw: GW, a: v('a'), gAuto: $('gmode').value === 'auto', gConst: v('gconst'),
+    gwt0: v('gwt0'), gwt: v('gwt'), amax: v('amax'), Mw: v('Mw'),
+    PLi: pli === 'det' ? null : parseFloat(pli), PLld: v('PLld'), CFC: v('CFC'), IcCut: v('IcCut'),
+    Ksig: $('Ksig').checked, looseSand: $('loose').checked,
+    zmax: 20, minThk: 0.25, zBmax: 15, Ko: v('Ko'), phics: v('phics'), Nkt: v('Nkt'),
+    cnCap: v('cnCap'), gMin: v('gmin') / GW, svStep: true, evW: v('evW'), lsnZ: v('lsnZ'),
+    trans: { on: $('trOn').checked, lo: v('trLo'), hi: v('trHi'), d: v('trD'), n: Math.round(v('trN')) },
+    zDef: v('zDef'), latMode: $('latMode').value, S: v('Sl'), L: v('Lf'), H: v('Hf'), ign2H: $('ign2H').checked
+  };
+}
+function checkP(p) {
+  const e = [];
+  if (!(p.amax > 0)) e.push('a<sub>max</sub> > 0');
+  if (!(p.Mw >= 4 && p.Mw <= 9.5)) e.push('M<sub>w</sub> between 4 and 9.5');
+  if (!(p.gwt0 >= 0) || !(p.gwt >= 0)) e.push('groundwater depths ≥ 0');
+  if (!(p.a >= 0 && p.a <= 1)) e.push('0 ≤ a ≤ 1');
+  if (!p.gAuto && !(p.gConst > GW)) e.push('γ > γ<sub>w</sub>');
+  if (!(p.PLld > 0 && p.PLld < 100)) e.push('0 < P<sub>L</sub> < 100');
+  if (!(p.IcCut > 1)) e.push('cut-off I<sub>c</sub>');
+  if (!(p.Ko > 0) || !(p.phics > 0 && p.phics < 60) || !(p.Nkt > 0)) e.push('K<sub>o</sub>, φ\'<sub>cs</sub>, N<sub>kt</sub>');
+  if (!Number.isFinite(p.CFC)) e.push('C<sub>FC</sub>');
+  if (!(p.zDef > 0)) e.push('integration depth > 0');
+  if (!(p.cnCap >= 0) || !(p.gMin >= 0) || !(p.evW >= 0) || !(p.lsnZ > 0 && p.lsnZ <= 20)) e.push('C<sub>N</sub>limit, minimum γ, ε<sub>v</sub>weighting, LSN depth (0–20 m)');
+  if (p.trans.on && !(p.trans.lo < p.trans.hi && p.trans.d >= 0 && p.trans.n >= 2)) e.push('transition-layer parameters');
+  if (p.latMode === 'slope' && !(p.S >= 0)) e.push('slope S ≥ 0');
+  if (p.latMode === 'face' && !(p.L > 0 && p.H > 0)) e.push('L, H > 0');
+  return e;
+}
+
+/* ---------------- main compute ---------------- */
+function compute() {
+  P = readP();
+  const errs = checkP(P);
+  const warn = [];
+  if (errs.length) { $('warn').innerHTML = 'Check the values: ' + errs.join(', ') + '.'; return; }
+  if (DATA.length < 3) { $('warn').innerHTML = 'At least 3 measurement points are needed.'; RES = null; renderEmpty(); return; }
+  RES = LQ.run(DATA, P);
+  const zEnd = DATA[DATA.length - 1].z;
+  if (zEnd < 20 - 1e-6) warn.push(`The data reach z = ${zEnd.toFixed(2)} m; LPI and LSN are defined to 20 m and are computed here only to the depth of the data.`);
+  const nBad = RES.R.filter(r => !r.B.ok).length;
+  if (nBad) warn.push(`${nBad} points with q<sub>t</sub> ≤ σ<sub>v</sub>, f<sub>s</sub> = 0 or σ'<sub>v</sub> ≤ 0 cannot be classified and are treated as non-liquefiable.`);
+  if (P.gwt > P.gwt0 + 1e-9) warn.push('The groundwater depth during the earthquake is deeper than during the test.');
+  if (RES.zA === null) warn.push('No layer with I<sub>c</sub> &lt; 2.6 and thickness ≥ 0.25 m was found below the water table; according to the L<sub>D</sub>–C<sub>R</sub> method no ejecta are expected.');
+  else if (RES.zB >= zEnd - 1e-6 && zEnd < P.zBmax) warn.push(`The data end at ${zEnd.toFixed(2)} m, above 15 m, without a layer with I<sub>c</sub> ≥ 2.6; z<sub>B</sub> was set at the end of the data.`);
+  if (P.latMode === 'slope' && (P.S <= 0.2 || P.S >= 3.5)) warn.push(`The slope S = ${P.S} % is outside the range 0.2–3.5 % of the Zhang et al. (2004) relation; D<sub>H</sub> is an extrapolation.`);
+  if (P.latMode === 'face' && (P.L / P.H <= 4 || P.L / P.H >= 40)) warn.push(`The ratio L/H = ${(P.L / P.H).toFixed(1)} is outside the range 4–40 of the Zhang et al. (2004) relation; D<sub>H</sub> is an extrapolation.`);
+  if (RES.outOfChart) warn.push('The point lies outside the 0–250 kN/m range of the chart; the classification relies on extrapolated boundaries.');
+  $('warn').innerHTML = warn.join('<br>');
+  if (SEL < 0 || SEL >= RES.R.length) { let k = 0, m = Infinity; RES.R.forEach((r, i) => { if (r.B.ok && r.B.FS < m) { m = r.B.FS; k = i; } }); SEL = k; }
+  TRI = transIntervals(RES.R);
+  renderCards(); renderLive(); renderChart();
+  clearTimeout(slowT); slowT = setTimeout(renderSlow, 250);
+}
+let slowT = null, sensDirty = true, TRI = [];
+function renderSlow() {
+  if (!RES) return;
+  renderProfiles(); renderSteps(); renderTable();
+  sensDirty = true; if ($('tSens').classList.contains('on')) renderSens();
+}
+function transIntervals(R) {
+  const out = []; let cur = null;
+  for (const r of R) {
+    if (r.trans) { if (cur && Math.abs(cur[1] - r.top) < 1e-9) cur[1] = r.bot; else { cur = [r.top, r.bot]; out.push(cur); } }
+  }
+  return out;
+}
+function renderLive() {
+  const R = RES.R, Zp = Math.ceil(R[R.length - 1].bot);
+  const cum = (M, k) => { let a = 0; return R.map(r => { a += r[M][k] || 0; return [a, r.bot]; }); };
+  const lY = cum('Y', 'dLPI'), lB = cum('B', 'dLPI'), sY = cum('Y', 'dLSN'), sB = cum('B', 'dLSN');
+  const top0 = p => [[0, 0]].concat(p);
+  const lmax = niceMax(Math.max(5, RES.Y.LPI, RES.B.LPI)), smax = niceMax(Math.max(5, RES.Y.LSN, RES.B.LSN));
+  $('liveProf').innerHTML =
+    panel({ Z: Zp, title: 'LPI(z)', unit: 'Iwasaki et al. (1978)', x0: 0, x1: lmax, vref: [5, 15], series: [{ pts: top0(lY), c: COL.y, w: 1.8 }, { pts: top0(lB), c: COL.b, w: 1.8 }] }) +
+    panel({ Z: Zp, title: 'LSN(z)', unit: 'to ' + P.lsnZ + ' m', x0: 0, x1: smax, vref: [10, 20, 30, 40].filter(v => v < smax), series: [{ pts: top0(sY), c: COL.y, w: 1.8 }, { pts: top0(sB), c: COL.b, w: 1.8 }] });
+  bindPick($('liveProf'));
+}
+function bindPick(box) {
+  box.querySelectorAll('svg.pp').forEach(sv => sv.addEventListener('click', ev => {
+    const b = sv.getBoundingClientRect(); const yv = (ev.clientY - b.top) / b.height * PH;
+    const Zp = +sv.dataset.z; selectDepth((yv - MT) / (PH - MT - MB) * Zp);
+  }));
+}
+function renderEmpty() { ['lpiY', 'lpiB', 'lsnY', 'lsnB', 'ld', 'cr'].forEach(i => $(i).textContent = '–'); }
+
+function setCls(id, txt, k) { const e = $(id); e.textContent = txt; e.className = 'c cz' + k; }
+function renderCards() {
+  const R = RES;
+  $('lpiY').textContent = f(R.Y.LPI, 1); $('lpiB').textContent = f(R.B.LPI, 1);
+  $('lsnY').textContent = f(R.Y.LSN, 1); $('lsnB').textContent = f(R.B.LSN, 1);
+  let c = lpiClass(R.Y.LPI); setCls('lpiYc', c[0], c[1]); c = lpiClass(R.B.LPI); setCls('lpiBc', c[0], c[1]);
+  c = lsnClass(R.Y.LSN); setCls('lsnYc', c[0], c[1]); c = lsnClass(R.B.LSN); setCls('lsnBc', c[0], c[1]);
+  $('sY').textContent = f(R.Y.S * 100, 1); $('sB').textContent = f(R.B.S * 100, 1);
+  const dh = M => M.Dh === null ? '–' : f(M.Dh * 100, 0);
+  $('dhY').textContent = dh(R.Y); $('dhB').textContent = dh(R.B);
+  const un = R.Y.Dh === null ? 'level ground · ' : 'cm · ';
+  $('ldiY').textContent = un + 'LDI = ' + f(R.Y.LDI * 100, 0) + ' cm'; $('ldiB').textContent = un + 'LDI = ' + f(R.B.LDI * 100, 0) + ' cm';
+  $('ld').textContent = f(R.LD, 1);
+  $('cr').textContent = R.zA === null ? '–' : f(R.CR, 1);
+  $('lds').innerHTML = R.zA === null ? 'kN/m' : `kN/m · z<sub>A</sub> = ${f(R.zA, 2)} m, z<sub>B</sub> = ${f(R.zB, 2)} m`;
+  $('crs').innerHTML = R.zA === null ? 'kN/m · z<sub>A</sub>' : `kN/m · crust 0–${f(R.zA, 2)} m`;
+  $('sevsw').style.background = ZC[R.cls];
+  $('sevt').textContent = 'Ejecta severity: ' + ZN[R.cls];
+  $('sevs').innerHTML = 'Hutabarat &amp; Bray (2022) · indicative ejecta-induced settlement: ' + ZS[R.cls].replace('<', '&lt;').replace('>', '&gt;') + ' · FS<sub>L</sub> after B&amp;I (2014) with P<sub>L</sub> = ' + P.PLld + ' %';
+}
+
+/* ---------------- profile plots ---------------- */
+function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function ticks(a, b, n) { const st = niceMax((b - a) / n); const o = []; for (let t = Math.ceil(a / st) * st; t <= b + 1e-9; t += st) o.push(+t.toFixed(6)); return o; }
+const PW = 178, PH = 600, ML = 34, MR = 8, MT = 40, MB = 10;
+function panel(o) {
+  const Z = o.Z, X0 = o.x0, X1 = o.x1, log = !!o.log;
+  const W = PW - ML - MR, H = PH - MT - MB;
+  const xs = v => { if (log) { const lv = Math.log10(Math.min(Math.max(v, X0), X1)); return ML + (lv - Math.log10(X0)) / (Math.log10(X1) - Math.log10(X0)) * W; } return ML + (Math.min(Math.max(v, X0), X1) - X0) / (X1 - X0) * W; };
+  const ys = z => MT + z / Z * H;
+  let s = `<svg viewBox="0 0 ${PW} ${PH}" data-z="${Z}" class="pp" role="img" aria-label="${o.title}">`;
+  s += `<text x="${ML + W / 2}" y="13" text-anchor="middle" font-size="11.5" font-weight="600" fill="${COL.ink}">${o.title}</text>`;
+  // bands
+  if (o.band) s += `<rect x="${ML}" y="${ys(o.band[0])}" width="${W}" height="${Math.max(0, ys(o.band[1]) - ys(o.band[0]))}" fill="${COL.band}"/>`;
+  for (const t of (o.tr || TRI)) s += `<rect x="${ML}" y="${ys(t[0]).toFixed(1)}" width="${W}" height="${Math.max(0.6, ys(t[1]) - ys(t[0])).toFixed(1)}" fill="#e5e7eb" opacity=".9"/>`;
+  // grid
+  const xt = log ? o.xt : ticks(X0, X1, 3);
+  for (const t of xt) { const x = xs(t); s += `<line x1="${x}" x2="${x}" y1="${MT}" y2="${MT + H}" stroke="${COL.grid}"/><text x="${x}" y="${MT - 5}" text-anchor="middle" font-size="9.5" fill="${COL.mute}">${o.fmt ? o.fmt(t) : t}</text>`; }
+  for (const t of ticks(0, Z, 10)) { const y = ys(t); s += `<line x1="${ML}" x2="${ML + W}" y1="${y}" y2="${y}" stroke="${COL.grid}"/><text x="${ML - 4}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="${COL.mute}">${t}</text>`; }
+  s += `<text x="${ML + W / 2}" y="26" text-anchor="middle" font-size="9.5" fill="${COL.mute}">${o.unit || ''}</text>`;
+  // reference lines
+  for (const v of (o.vref || [])) s += `<line x1="${xs(v)}" x2="${xs(v)}" y1="${MT}" y2="${MT + H}" stroke="#9ca3af" stroke-dasharray="3 3"/>`;
+  // series
+  for (const se of o.series) {
+    let d = '', pen = false;
+    for (const p of se.pts) {
+      if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + xs(p[0]).toFixed(1) + ' ' + ys(p[1]).toFixed(1); pen = true;
+    }
+    if (d) s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 1.3}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''} stroke-linejoin="round"/>`;
+  }
+  // water table
+  if (P.gwt <= Z) s += `<line x1="${ML}" x2="${ML + W}" y1="${ys(P.gwt)}" y2="${ys(P.gwt)}" stroke="${COL.w}" stroke-dasharray="5 3" stroke-width="1.2"/>`;
+  // selection
+  const zs = RES.R[SEL].z; s += `<line x1="${ML}" x2="${ML + W}" y1="${ys(zs)}" y2="${ys(zs)}" stroke="#dc2626" stroke-width="1"/>`;
+  s += `<rect x="${ML}" y="${MT}" width="${W}" height="${H}" fill="none" stroke="#9ca3af"/>`;
+  return s + '</svg>';
+}
+function renderProfiles() {
+  const R = RES.R, Z = Math.max(niceMax(R[R.length - 1].bot), 1);
+  const Zp = Math.ceil(R[R.length - 1].bot);
+  const band = RES.zA !== null ? [RES.zA, RES.zB] : null;
+  const pts = fn => R.map(r => [fn(r), r.z]);
+  const qmax = niceMax(Math.max(...R.map(r => r.qt / 1000)));
+  const fsmax = niceMax(Math.max(...R.map(r => r.fs)));
+  const umin = Math.min(0, ...R.map(r => r.u2)), umax = niceMax(Math.max(1, ...R.map(r => r.u2), ...R.map(r => r.u0)));
+  const crr = (M) => (M.ok && M.liq !== false && Number.isFinite(M.FS)) ? M.CRR * M.MSF * M.Ks : NaN;
+  const csr = (M) => (M.ok && Number.isFinite(M.FS)) ? M.CSR : NaN;
+  const fsv = M => (M.ok && Number.isFinite(M.FS)) ? M.FS : NaN;
+  const evMax = niceMax(Math.max(0.5, ...R.map(r => Math.max(r.Y.ev || 0, r.B.ev || 0))));
+  const hMax = niceMax(Math.max(Zp, ...R.map(r => r.hexc)));
+  const html = [
+    panel({ Z: Zp, title: 'q<tspan font-size="8.5" dy="2">t</tspan>', unit: 'MPa', x0: 0, x1: qmax, series: [{ pts: pts(r => r.qt / 1000), c: COL.ink }], band }),
+    panel({ Z: Zp, title: 'f<tspan font-size="8.5" dy="2">s</tspan>', unit: 'kPa', x0: 0, x1: fsmax, series: [{ pts: pts(r => r.fs), c: COL.ink }], band }),
+    panel({ Z: Zp, title: 'u<tspan font-size="8.5" dy="2">2</tspan><tspan dy="-2">, u</tspan><tspan font-size="8.5" dy="2">0</tspan>', unit: 'kPa', x0: Math.min(0, niceMax(-umin) * -1), x1: umax, series: [{ pts: pts(r => r.u2), c: COL.ink }, { pts: pts(r => r.u0), c: COL.w, dash: '4 3' }], band }),
+    panel({ Z: Zp, title: 'I<tspan font-size="8.5" dy="2">c</tspan>', unit: 'R. 2009', x0: 1, x1: 4, vref: [P.IcCut], series: [{ pts: pts(r => r.Ic9), c: COL.ink }], band }),
+    panel({ Z: Zp, title: 'CSR, CRR', unit: '–', x0: 0, x1: 0.8, series: [{ pts: pts(r => crr(r.Y)), c: COL.y }, { pts: pts(r => crr(r.B)), c: COL.b }, { pts: pts(r => csr(r.Y)), c: COL.y, dash: '4 3' }, { pts: pts(r => csr(r.B)), c: COL.b, dash: '4 3' }], band }),
+    panel({ Z: Zp, title: 'FS<tspan font-size="8.5" dy="2">L</tspan>', unit: '–', x0: 0, x1: 2, vref: [1], series: [{ pts: pts(r => fsv(r.Y)), c: COL.y }, { pts: pts(r => fsv(r.B)), c: COL.b }], band }),
+    panel({ Z: Zp, title: 'ε<tspan font-size="8.5" dy="2">v</tspan>', unit: '% · Zhang et al. (2002)', x0: 0, x1: evMax, series: [{ pts: pts(r => r.belowW ? r.Y.ev : NaN), c: COL.y }, { pts: pts(r => r.belowW ? r.B.ev : NaN), c: COL.b }], band }),
+    panel({ Z: Zp, title: 'γ<tspan font-size="8.5" dy="2">max</tspan>', unit: '% · Yoshimine et al. (2006)', x0: 0, x1: niceMax(Math.max(5, ...R.map(r => 100 * Math.max(r.Y.gmax || 0, r.B.gmax || 0)))), series: [{ pts: pts(r => r.belowW ? 100 * r.Y.gmax : NaN), c: COL.y }, { pts: pts(r => r.belowW ? 100 * r.B.gmax : NaN), c: COL.b }], band }),
+    panel({ Z: Zp, title: 'h<tspan font-size="8.5" dy="2">exc</tspan><tspan dy="-2">, h</tspan><tspan font-size="8.5" dy="2">A</tspan>', unit: 'm', x0: 0, x1: hMax, series: [{ pts: [[0, 0], [Zp, Zp]], c: '#6b7280', dash: '4 3' }, { pts: pts(r => r.hexc), c: COL.b }], band }),
+    panel({ Z: Zp, title: 'k<tspan font-size="8.5" dy="2">v</tspan><tspan dy="-2">/k</tspan><tspan font-size="8.5" dy="2">cs</tspan>', unit: 'log', log: true, x0: 1e-3, x1: 100, xt: [1e-3, 1e-1, 10], fmt: t => t >= 1 ? String(t) : t.toString(), series: [{ pts: pts(r => r.kr > 0 ? r.kr : NaN), c: COL.ink }], band })
+  ];
+  $('prof').innerHTML = html.join('');
+  bindPick($('prof'));
+}
+
+/* ---------------- LD–CR chart ---------------- */
+function renderChart() {
+  const R = RES, W = 600, H = 470, ml = 58, mr = 18, mt = 16, mb = 48;
+  const xm = Math.max(250, R.zA === null ? 0 : Math.ceil(R.CR * 1.12 / 50) * 50);
+  const ym = Math.max(250, Math.ceil(R.LD * 1.12 / 50) * 50);
+  const X = x => ml + x / xm * (W - ml - mr), Y = y => H - mb - Math.min(y, ym) / ym * (H - mt - mb);
+  const L = LQ.LINES.map(l => l.pts);
+  const xsamp = [0]; for (const l of L) for (const p of l) if (p[0] > 0 && p[0] < xm) xsamp.push(p[0]); xsamp.push(xm);
+  const xu = [...new Set(xsamp)].sort((a, b) => a - b);
+  const curve = i => xu.map(x => [x, Math.min(ym, LQ.lineAt(L[i], x))]);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="LD–CR chart">`;
+  const lower = [xu.map(x => [x, 0])].concat(L.map((_, i) => curve(i)));
+  const upper = L.map((_, i) => curve(i)).concat([xu.map(x => [x, ym])]);
+  for (let k = 0; k < 5; k++) {
+    const a = lower[k], b = upper[k];
+    const poly = a.concat(b.slice().reverse()).map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+    s += `<polygon points="${poly}" fill="${ZC[k]}" stroke="none"/>`;
+  }
+  for (let i = 0; i < 4; i++) s += `<polyline points="${curve(i).map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#374151" stroke-width="1"/>`;
+  if (xm > 250 || ym > 250) s += `<rect x="${X(250)}" y="${Y(ym)}" width="${X(xm) - X(250)}" height="${Y(0) - Y(ym)}" fill="#fff" opacity="${xm > 250 ? .35 : 0}"/><rect x="${X(0)}" y="${Y(ym)}" width="${X(250) - X(0)}" height="${Y(250) - Y(ym)}" fill="#fff" opacity="${ym > 250 ? .35 : 0}"/>`;
+  for (const t of ticks(0, xm, 5)) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${Y(0)}" y2="${Y(0) + 5}" stroke="#374151"/><text x="${X(t)}" y="${Y(0) + 18}" text-anchor="middle" font-size="12" fill="${COL.ink}">${t}</text>`;
+  for (const t of ticks(0, ym, 5)) s += `<line x1="${X(0) - 5}" x2="${X(0)}" y1="${Y(t)}" y2="${Y(t)}" stroke="#374151"/><text x="${X(0) - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="${COL.ink}">${t}</text>`;
+  s += `<rect x="${X(0)}" y="${Y(ym)}" width="${X(xm) - X(0)}" height="${Y(0) - Y(ym)}" fill="none" stroke="#374151"/>`;
+  s += `<text x="${(X(0) + X(xm)) / 2}" y="${H - 10}" text-anchor="middle" font-size="13" font-weight="600">C<tspan font-size="10" dy="3">R</tspan><tspan dy="-3"> (kN/m)</tspan></text>`;
+  s += `<text transform="translate(16 ${(Y(0) + Y(ym)) / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="600">L<tspan font-size="10" dy="3">D</tspan><tspan dy="-3"> (kN/m)</tspan></text>`;
+  const lab = [['None', 180, 8], ['Minor', 185, 30], ['Moderate', 150, 70], ['Severe', 120, 125], ['Extreme', 30, 190]];
+  for (const l of lab) if (l[1] < xm) s += `<text x="${X(l[1])}" y="${Y(l[2])}" font-size="12" font-weight="600" fill="#1f2328" opacity=".75">${l[0]}</text>`;
+  if (R.zA !== null) {
+    const px = X(Math.min(R.CR, xm)), py = Y(R.LD);
+    s += `<circle cx="${px}" cy="${py}" r="6.5" fill="#111" stroke="#fff" stroke-width="2"/><text x="${px + 10}" y="${py - 9}" font-size="12" font-weight="600">(${f(R.CR, 1)}, ${f(R.LD, 1)})</text>`;
+  }
+  $('ldcr').innerHTML = s + '</svg>';
+}
+
+/* ---------------- step-by-step ---------------- */
+function selectDepth(z) {
+  const R = RES.R; let k = 0, best = Infinity;
+  for (let i = 0; i < R.length; i++) { const d = Math.abs(R[i].z - z); if (d < best) { best = d; k = i; } }
+  SEL = k; renderLive(); renderProfiles(); renderSteps(); markRow();
+}
+function st(t, fm, v, r) { return `<div class="step"><div class="t">${t}</div><div class="f">${fm}</div>${v ? `<div class="v">${v}</div>` : ''}${r !== undefined ? `<div class="r">${r}</div>` : ''}</div>`; }
+function renderSteps() {
+  const r = RES.R[SEL];
+  $('zsel').value = r.z.toFixed(2);
+  $('zinfo').innerHTML = `point ${SEL + 1} of ${RES.R.length} · interval ${f(r.top, 3)}–${f(r.bot, 3)} m`;
+  $('steps').innerHTML = stepsHTML(r, P, RES, false);
+}
+function stepsHTML(r, P, RES, short) {
+  const Y = r.Y, B = r.B;
+  let h = '<h4>1. Stresses and corrected cone resistance</h4>';
+  h += st('Corrected cone resistance', 'q<sub>t</sub> = q<sub>c</sub> + u<sub>2</sub>(1 − a)', `= ${f(r.qc * 1000, 1)} + ${f(r.u2, 1)}·(1 − ${P.a})`, `q<sub>t</sub> = ${f(r.qt, 1)} kPa, R<sub>f</sub> = f<sub>s</sub>/q<sub>t</sub> = ${f(r.Rf, 2)} %`);
+  h += st('Unit weight', P.gAuto ? 'γ = γ<sub>w</sub>[0.27 log R<sub>f</sub> + 0.36 log(q<sub>t</sub>/p<sub>a</sub>) + 1.236]' : 'γ = constant', '', `γ = ${f(r.g, 2)} kN/m³`);
+  h += st('Stresses', 'σ<sub>v</sub> = Σγ·Δz,  u<sub>0</sub> = γ<sub>w</sub>(z − z<sub>w</sub>)', `u<sub>0</sub>(test) = ${f(r.u0, 1)} kPa, u<sub>0</sub>(earthquake) = ${f(r.ue, 1)} kPa`, `σ<sub>v</sub> = ${f(r.sv, 1)} kPa, σ'<sub>v0</sub> = ${f(r.sve0, 1)} kPa (test), σ'<sub>v</sub> = ${f(r.sve, 1)} kPa (earthquake)`);
+  if (r.s9) h += st('Soil behaviour type index (Robertson 2009) and I<sub>B</sub> (Robertson 2016)', 'Q<sub>tn</sub> = [(q<sub>t</sub> − σ<sub>v</sub>)/p<sub>a</sub>](p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup>, F = f<sub>s</sub>/(q<sub>t</sub> − σ<sub>v</sub>)·100, I<sub>c</sub> = [(3.47 − log Q<sub>tn</sub>)² + (log F + 1.22)²]<sup>0.5</sup>', `n = ${f(r.s9.n, 3)}, Q<sub>tn</sub> = ${f(r.s9.Qtn, 2)}, F = ${f(r.s9.F, 3)} %`, `I<sub>c</sub> = ${f(r.Ic9, 3)} · I<sub>B</sub> = ${f(r.IB, 1)}`);
+  else h += st('Classification', '—', '', 'Not defined (q<sub>t</sub> ≤ σ<sub>v</sub>, f<sub>s</sub> = 0 or σ\'<sub>v0</sub> ≤ 0)');
+  const liqNote = !r.belowW ? 'Above the earthquake water table: non-liquefiable (FS<sub>L</sub> = ∞).' : (r.trans ? 'Transition layer: excluded from the liquefaction calculation (FS<sub>L</sub> = ∞).' : '');
+  h += '<h4 class="y">2. Youd et al. (2001) — Robertson &amp; Wride (1998)</h4>';
+  if (Y.ok) {
+    h += st('Exponent n and I<sub>c</sub>', 'n = 1 → if I<sub>c</sub> ≤ 2.6: n = 0.5 → if then I<sub>c</sub> > 2.6: n = 0.7', `Q = ${f(Y.Q, 2)}, F = ${f(Y.F, 3)} %`, `n = ${Y.n}, I<sub>c</sub> = ${f(Y.Ic, 3)}`);
+    h += st('Normalisation and equivalent clean sand', 'C<sub>Q</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ 1.7,  q<sub>c1N</sub> = C<sub>Q</sub> q<sub>t</sub>/p<sub>a</sub>,  (q<sub>c1N</sub>)<sub>cs</sub> = K<sub>c</sub> q<sub>c1N</sub>', `C<sub>Q</sub> = ${f(Y.CQ, 3)}, q<sub>c1N</sub> = ${f(Y.qc1N, 2)}, K<sub>c</sub> = ${f(Y.Kc, 3)}`, `(q<sub>c1N</sub>)<sub>cs</sub> = ${f(Y.qc1Ncs, 2)}`);
+    h += st('Earthquake loading', 'CSR = 0.65 (σ<sub>v</sub>/σ\'<sub>v</sub>) a<sub>max</sub> r<sub>d</sub>,  MSF = 10<sup>2.24</sup>/M<sub>w</sub><sup>2.56</sup>', `r<sub>d</sub> = ${f(Y.rd, 4)}, MSF = ${f(Y.MSF, 3)}, K<sub>σ</sub> = ${f(Y.Ks, 3)}${P.Ksig ? ` (D<sub>r</sub> = ${f(Y.Dr, 1)} %, f = ${f(Y.f, 3)})` : ''}`, `CSR = ${f(Y.CSR, 4)}, CSR<sub>7.5,σ'=1</sub> = ${f(Y.CSR75, 4)}`);
+    h += st('Resistance and factor of safety', 'CRR<sub>7.5</sub> = 0.833 (q<sub>c1N</sub>)<sub>cs</sub>/1000 + 0.05  [< 50]  or  93 [(q<sub>c1N</sub>)<sub>cs</sub>/1000]³ + 0.08  [50–160]', '', `CRR<sub>7.5</sub> = ${f(Y.CRR, 4)} · FS<sub>L</sub> = ${f(Y.FS, 3)} ${liqNote}`);
+  }
+  h += '<h4 class="b">3. Boulanger &amp; Idriss (2014)</h4>';
+  if (B.ok) {
+    h += st('Fines content', 'FC = 80(I<sub>c</sub> + C<sub>FC</sub>) − 137,  0 ≤ FC ≤ 100', '', `FC = ${f(B.FC, 1)} %`);
+    h += st('Normalisation (iterative)', 'm = 1.338 − 0.249 (q<sub>c1Ncs</sub>)<sup>0.264</sup>,  C<sub>N</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>m</sup> ≤ 1.7,  Δq<sub>c1N</sub> = (11.9 + q<sub>c1N</sub>/14.6) exp[1.63 − 9.7/(FC+2) − (15.7/(FC+2))²]', `m = ${f(B.m, 4)}, C<sub>N</sub> = ${f(B.CN, 3)}, q<sub>c1N</sub> = ${f(B.qc1N, 2)}, Δq<sub>c1N</sub> = ${f(B.dq, 2)}`, `q<sub>c1Ncs</sub> = ${f(B.qc1Ncs, 2)}`);
+    h += st('Earthquake loading', 'r<sub>d</sub> = exp[α(z) + β(z)M],  MSF = 1 + (MSF<sub>max</sub> − 1)(8.64 e<sup>−M/4</sup> − 1.325),  K<sub>σ</sub> = 1 − C<sub>σ</sub> ln(σ\'<sub>v</sub>/p<sub>a</sub>) ≤ 1.1', `r<sub>d</sub> = ${f(B.rd, 4)}, MSF<sub>max</sub> = ${f(B.MSFmax, 3)}, MSF = ${f(B.MSF, 3)}, C<sub>σ</sub> = ${f(B.Csig, 4)}, K<sub>σ</sub> = ${f(B.Ks, 3)}`, `CSR = ${f(B.CSR, 4)}, CSR<sub>7.5,σ'=1</sub> = ${f(B.CSR75, 4)}`);
+    const C0 = P.PLi === null ? '−2.80 (deterministic)' : `−2.60 + 0.20·Φ<sup>−1</sup>(${P.PLi / 100}) = ${f(-2.6 + 0.2 * LQ.invPhi(P.PLi / 100), 3)}`;
+    h += st('Resistance and factor of safety', 'CRR = exp[q/113 + (q/1000)² − (q/140)³ + (q/137)⁴ + C], q = q<sub>c1Ncs</sub>', `C = ${C0}`, `CRR = ${f(B.CRR, 4)} · FS<sub>L</sub> = ${f(B.FS, 3)} ${liqNote}`);
+  }
+  if (short) return h;
+  h += '<h4>4. Contribution to LPI and LSN</h4>';
+  const w = Math.max(0, 10 - 0.5 * r.z);
+  h += st('LPI (Iwasaki et al. 1978)', 'LPI = ∫<sub>0</sub><sup>20</sup> F(z)·w(z) dz,  F = 1 − FS<sub>L</sub> (FS<sub>L</sub> &lt; 1),  w = 10 − 0.5z', `w(z) = ${f(w, 2)}, F<sub>Youd</sub> = ${f(Y.Fw, 3)}, F<sub>B&amp;I</sub> = ${f(B.Fw, 3)}`, `ΔLPI: Youd = ${f(Y.dLPI, 4)}, B&amp;I = ${f(B.dLPI, 4)}`);
+  h += st('LSN (van Ballegooy et al. 2014)', 'LSN = 1000 ∫ ε<sub>v</sub>/z dz,  ε<sub>v</sub> from Zhang et al. (2002)' + (P.evW ? ` × (1 − z/${P.evW})` : ''), `ε<sub>v</sub>: Youd = ${f(Y.ev, 3)} %, B&amp;I = ${f(B.ev, 3)} %` + (P.evW ? ` · weight = ${f(B.wev, 3)}` : ''), `ΔLSN: Youd = ${f(Y.dLSN, 4)}, B&amp;I = ${f(B.dLSN, 4)}`);
+  h += '<h4>5. Settlement and lateral spreading (Zhang et al. 2002, 2004)</h4>';
+  h += st('Settlement', 'ΔS = ε<sub>v</sub>·Δz (for z ≤ ' + P.zDef + ' m)', `Δz = ${f(Math.max(0, Math.min(P.zDef, r.bot) - Math.max(0, r.top)), 3)} m`, `ΔS: Youd = ${f(Y.dS * 1000, 2)} mm, B&amp;I = ${f(B.dS * 1000, 2)} mm`);
+  const gm = M => Number.isFinite(M.Fa) ? `F<sub>α</sub> = ${f(M.Fa, 3)}, γ<sub>lim</sub> = ${f(100 * M.glim, 1)} %, γ<sub>max</sub> = ${f(100 * M.gmax, 2)} %` : `γ<sub>max</sub> = 0 (FS<sub>L</sub> ≥ 2 or non-liquefiable)`;
+  h += st('Maximum shear strain', 'F<sub>α</sub> = −11.74 + 8.34 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.371 q<sub>c1Ncs</sub><sup>0.528</sup> (q<sub>c1Ncs</sub> ≥ 69),  γ<sub>lim</sub> = 1.859(2.163 − 0.478 q<sub>c1Ncs</sub><sup>0.264</sup>)³ ≥ 0,  γ<sub>max</sub> = γ<sub>lim</sub> (FS ≤ F<sub>α</sub>) or min[γ<sub>lim</sub>, 0.035(2 − FS)(1 − F<sub>α</sub>)/(FS − F<sub>α</sub>)] (F<sub>α</sub> &lt; FS &lt; 2)', `Youd: ${gm(Y)}<br>B&amp;I: ${gm(B)}`, `ΔLDI: Youd = ${f(Y.dLDI * 1000, 2)} mm, B&amp;I = ${f(B.dLDI * 1000, 2)} mm`);
+  h += '<h4>6. Contribution to L<sub>D</sub> and C<sub>R</sub> (Hutabarat &amp; Bray 2022)</h4>';
+  h += st('Excess pore pressure', 'r<sub>u</sub> = 0.5 + arcsin(2FS<sub>L</sub><sup>−5</sup> − 1)/π  (1 ≤ FS<sub>L</sub> &lt; 3), r<sub>u</sub> = 1 (FS<sub>L</sub> ≤ 1);  h<sub>exc</sub> = r<sub>u</sub>σ\'<sub>v</sub>/γ<sub>w</sub>', `FS<sub>L</sub> (B&amp;I, P<sub>L</sub> = ${P.PLld} %) = ${f(B.FSld, 3)}`, `r<sub>u</sub> = ${f(r.ru, 3)}, h<sub>exc</sub> = ${f(r.hexc, 3)} m, h<sub>A</sub> = z = ${f(r.z, 2)} m`);
+  const inAB = RES.zA !== null && r.bot > RES.zA && r.top < RES.zB;
+  h += st('Ejecta demand', 'L<sub>D</sub> = γ<sub>w</sub> ∫<sub>z<sub>A</sub></sub><sup>z<sub>B</sub></sup> (k<sub>v</sub>/k<sub>cs</sub>)(h<sub>exc</sub> − h<sub>A</sub>) dz,  for h<sub>exc</sub> ≥ h<sub>A</sub>', `k<sub>v</sub>/k<sub>cs</sub> = ${f(r.kr, 4)} · ${inAB ? 'inside zone z<sub>A</sub>–z<sub>B</sub>' : 'outside zone z<sub>A</sub>–z<sub>B</sub>'}`, `ΔL<sub>D</sub> = ${f(r.dLD, 4)} kN/m`);
+  h += st('Crust resistance', 'C<sub>R</sub> = ∫<sub>0</sub><sup>z<sub>A</sub></sup> s<sub>u</sub> dz,  s<sub>u</sub> = K<sub>o</sub>σ\'<sub>v</sub> tanφ\'<sub>cs</sub> (I<sub>B</sub> > 22) or (q<sub>t</sub> − σ<sub>v</sub>)/N<sub>kt</sub> (I<sub>B</sub> ≤ 22)', Number.isFinite(r.su) ? `I<sub>B</sub> = ${f(r.IB, 1)} → s<sub>u</sub> = ${f(r.su, 2)} kPa` : 'The point is not part of the crust (z > z<sub>A</sub>).', `ΔC<sub>R</sub> = ${f(r.dCR, 3)} kN/m`);
+  return h;
+}
+
+/* ---------------- table & CSV ---------------- */
+const TCOLS = [
+  ['z (m)', r => r.z, 2], ['q<sub>t</sub> (MPa)', r => r.qt / 1000, 3], ['f<sub>s</sub> (kPa)', r => r.fs, 1], ['u<sub>2</sub> (kPa)', r => r.u2, 1],
+  ['γ', r => r.g, 2], ['σ<sub>v</sub>', r => r.sv, 1], ['σ\'<sub>v0</sub>', r => r.sve0, 1], ['σ\'<sub>v</sub>', r => r.sve, 1],
+  ['I<sub>c</sub>', r => r.Ic9, 3], ['Trans.', r => r.trans ? 'yes' : '', -1], ['I<sub>B</sub>', r => r.IB, 1],
+  ['q<sub>c1Ncs</sub> Y', r => r.Y.qc1Ncs, 1], ['CSR Y', r => r.Y.CSR, 3], ['CRR<sub>7.5</sub> Y', r => r.Y.CRR, 3], ['FS Y', r => r.Y.FS, 2], ['ε<sub>v</sub> Y (%)', r => r.Y.ev, 2],
+  ['q<sub>c1Ncs</sub> B&amp;I', r => r.B.qc1Ncs, 1], ['CSR B&amp;I', r => r.B.CSR, 3], ['CRR<sub>7.5</sub> B&amp;I', r => r.B.CRR, 3], ['FS B&amp;I', r => r.B.FS, 2], ['ε<sub>v</sub> B&amp;I (%)', r => r.B.ev, 2],
+  ['γ<sub>max</sub> Y (%)', r => 100 * r.Y.gmax, 2], ['γ<sub>max</sub> B&amp;I (%)', r => 100 * r.B.gmax, 2], ['FS<sub>LD</sub>', r => r.B.FSld, 2], ['r<sub>u</sub>', r => r.ru, 3], ['h<sub>exc</sub> (m)', r => r.hexc, 3], ['k<sub>v</sub>/k<sub>cs</sub>', r => r.kr, 4], ['s<sub>u</sub> (kPa)', r => r.su, 1]
+];
+const CSVH = ['z_m', 'qc_MPa', 'fs_kPa', 'u2_kPa', 'qt_kPa', 'gamma_kNm3', 'sv_kPa', 'sv0eff_CPT_kPa', 'sveff_EQ_kPa', 'Ic_R2009', 'IB_R2016', 'transition',
+  'Y_n', 'Y_Ic', 'Y_qc1N', 'Y_Kc', 'Y_qc1Ncs', 'Y_rd', 'Y_CSR', 'Y_MSF', 'Y_Ksigma', 'Y_CRR75', 'Y_FS', 'Y_ev_pct', 'Y_dLPI', 'Y_dLSN', 'Y_gmax', 'Y_dS_m', 'Y_dLDI_m',
+  'BI_FC', 'BI_CN', 'BI_qc1N', 'BI_dqc1N', 'BI_qc1Ncs', 'BI_rd', 'BI_CSR', 'BI_MSF', 'BI_Ksigma', 'BI_CRR', 'BI_FS', 'BI_ev_pct', 'BI_dLPI', 'BI_dLSN', 'BI_gmax', 'BI_dS_m', 'BI_dLDI_m',
+  'BI_FS_LD', 'ru', 'hexc_m', 'kv_kcs', 'dLD_kNm', 'su_kPa', 'dCR_kNm'];
+function csvRow(r) {
+  const Y = r.Y, B = r.B;
+  return [r.z, r.qc, r.fs, r.u2, r.qt, r.g, r.sv, r.sve0, r.sve, r.Ic9, r.IB, r.trans ? 1 : 0,
+    Y.n, Y.Ic, Y.qc1N, Y.Kc, Y.qc1Ncs, Y.rd, Y.CSR, Y.MSF, Y.Ks, Y.CRR, Y.FS, Y.ev, Y.dLPI, Y.dLSN, Y.gmax, Y.dS, Y.dLDI,
+    B.FC, B.CN, B.qc1N, B.dq, B.qc1Ncs, B.rd, B.CSR, B.MSF, B.Ks, B.CRR, B.FS, B.ev, B.dLPI, B.dLSN, B.gmax, B.dS, B.dLDI,
+    B.FSld, r.ru, r.hexc, r.kr, r.dLD, r.su, r.dCR].map(v => v === Infinity ? 'inf' : (typeof v === 'number' && Number.isFinite(v) ? +v.toPrecision(7) : ''));
+}
+function renderTable() {
+  let h = '<thead><tr>' + TCOLS.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>';
+  RES.R.forEach((r, i) => {
+    h += `<tr data-i="${i}">` + TCOLS.map(c => {
+      const v = c[1](r); let cl = '';
+      if (/^FS/.test(c[0])) cl = !Number.isFinite(v) ? 'na' : (v < 1 ? 'liq' : 'safe');
+      return `<td class="${cl}">${c[2] < 0 ? v : f(v, c[2])}</td>`;
+    }).join('') + '</tr>';
+  });
+  $('tbl').innerHTML = h + '</tbody>';
+  markRow();
+}
+function markRow() { const t = $('tbl'); if (!t) return; t.querySelectorAll('tr.sel').forEach(e => e.classList.remove('sel')); const e = t.querySelector(`tr[data-i="${SEL}"]`); if (e) e.classList.add('sel'); }
+function exportCSV() {
+  const meta = [
+    '# Liquefaction Potential from CPTu Data - Laboratory of Engineering Geology and Hydrogeology, AUTh',
+    `# amax=${P.amax} g; Mw=${P.Mw}; GWL_CPT=${P.gwt0} m; GWL_EQ=${P.gwt} m; a=${P.a}; gamma=${P.gAuto ? 'Robertson&Cabal2015' : P.gConst}; PL_LPI_LSN=${P.PLi === null ? 'deterministic' : P.PLi}; PL_LD=${P.PLld}; CFC=${P.CFC}; Ic_cut=${P.IcCut}; Ksigma_Youd=${P.Ksig}; looseSand=${P.looseSand}; Ko=${P.Ko}; phi_cs=${P.phics}; Nkt=${P.Nkt}; Cn_cap_Qtn=${P.cnCap || 'off'}; gamma_min=${(P.gMin * GW).toFixed(2)}; ev_weight=${P.evW ? '1-z/' + P.evW : 'off'}; LSN_depth=${P.lsnZ} m; transitions=${P.trans.on ? `Ic ${P.trans.lo}-${P.trans.hi}, dIc ${P.trans.d}, n ${P.trans.n}` : 'off'}; z_int=${P.zDef} m; lateral=${P.latMode}${P.latMode === 'slope' ? ' S=' + P.S + '%' : P.latMode === 'face' ? ' L=' + P.L + ' m H=' + P.H + ' m ignore2H=' + P.ign2H : ''}`,
+    `# LPI_Youd=${RES.Y.LPI.toFixed(2)}; LPI_BI=${RES.B.LPI.toFixed(2)}; LSN_Youd=${RES.Y.LSN.toFixed(2)}; LSN_BI=${RES.B.LSN.toFixed(2)}; zA=${RES.zA === null ? 'none' : RES.zA.toFixed(3)}; zB=${RES.zB === null ? 'none' : RES.zB.toFixed(3)}; LD=${RES.LD.toFixed(2)} kN/m; CR=${RES.zA === null ? 'n/a' : RES.CR.toFixed(2)} kN/m; ejecta=${LQ.CLS[RES.cls]}; S_Youd=${(RES.Y.S * 100).toFixed(2)} cm; S_BI=${(RES.B.S * 100).toFixed(2)} cm; LDI_Youd=${RES.Y.LDI.toFixed(3)} m; LDI_BI=${RES.B.LDI.toFixed(3)} m; DH_Youd=${RES.Y.Dh === null ? 'n/a' : RES.Y.Dh.toFixed(3) + ' m'}; DH_BI=${RES.B.Dh === null ? 'n/a' : RES.B.Dh.toFixed(3) + ' m'}`
+  ];
+  const txt = '﻿' + meta.join('\n') + '\n' + CSVH.join(',') + '\n' + RES.R.map(r => csvRow(r).join(',')).join('\n');
+  const name = 'CPTu_liquefaction_results.csv';
+  if (DL) { DL.save({ filename: name, data: txt }).catch(() => {}); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+let DL = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { DL = d; }).catch(() => {}); } catch (e) {}
+
+/* ---------------- sensitivity ---------------- */
+function lineChart(id, title, xs, series, xcur, ylab) {
+  const W = 360, H = 250, ml = 44, mr = 10, mt = 24, mb = 36;
+  const ymax = niceMax(Math.max(1, ...series.flatMap(s => s.v)));
+  const X = x => ml + (x - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - ml - mr), Y = y => H - mb - y / ymax * (H - mt - mb);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title.replace(/<[^>]+>/g, '')}"><text x="${ml}" y="14" font-size="12" font-weight="600">${title}</text>`;
+  for (const t of ticks(0, ymax, 5)) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="${COL.grid}"/><text x="${ml - 5}" y="${Y(t) + 3}" text-anchor="end" font-size="10" fill="${COL.mute}">${t}</text>`;
+  for (const t of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) s += `<text x="${X(t)}" y="${H - mb + 14}" text-anchor="middle" font-size="10" fill="${COL.mute}">${t.toFixed(1)}</text>`;
+  s += `<text x="${(ml + W - mr) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${COL.mute}">a<tspan font-size="8.5" dy="2">max</tspan><tspan dy="-2"> (g)</tspan></text>`;
+  if (xcur >= xs[0] && xcur <= xs[xs.length - 1]) s += `<line x1="${X(xcur)}" x2="${X(xcur)}" y1="${mt}" y2="${H - mb}" stroke="#9ca3af" stroke-dasharray="3 3"/>`;
+  for (const se of series) s += `<polyline points="${se.v.map((v, i) => X(xs[i]).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${se.c}" stroke-width="1.8" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''}/>`;
+  s += `<rect x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" fill="none" stroke="#9ca3af"/>`;
+  $(id).innerHTML = s + '</svg><div class="legend" style="margin-top:4px">' + series.map(se => `<span><i style="background:${se.c}${se.dash ? ';height:0;border-top:2px dashed ' + se.c : ''}"></i>${se.n}</span>`).join('') + '</div>';
+}
+function renderSens() {
+  sensDirty = false;
+  const xs = []; for (let a = 0.05; a <= 0.6001; a += 0.05) xs.push(+a.toFixed(2));
+  const rs = xs.map(a => LQ.run(DATA, Object.assign({}, P, { amax: a })));
+  lineChart('sens1', 'LPI and LSN', xs, [
+    { n: 'LPI Youd', c: COL.y, v: rs.map(r => r.Y.LPI) }, { n: 'LPI B&I', c: COL.b, v: rs.map(r => r.B.LPI) },
+    { n: 'LSN Youd', c: COL.y, dash: '5 3', v: rs.map(r => r.Y.LSN) }, { n: 'LSN B&I', c: COL.b, dash: '5 3', v: rs.map(r => r.B.LSN) }], P.amax);
+  lineChart('sens2', 'L<tspan font-size="9" dy="2">D</tspan><tspan dy="-2"> and C</tspan><tspan font-size="9" dy="2">R</tspan><tspan dy="-2"> (kN/m)</tspan>', xs, [
+    { n: 'L<sub>D</sub>', c: COL.ink, v: rs.map(r => r.LD) }, { n: 'C<sub>R</sub>', c: '#6b7280', dash: '5 3', v: rs.map(r => r.zA === null ? 0 : r.CR) }], P.amax);
+  lineChart('sens3', 'Settlement (cm)', xs, [{ n: 'Youd', c: COL.y, v: rs.map(r => 100 * r.Y.S) }, { n: 'B&I', c: COL.b, v: rs.map(r => 100 * r.B.S) }], P.amax);
+  if (P.latMode !== 'none') lineChart('sens4', 'Lateral displacement D<tspan font-size="9" dy="2">H</tspan><tspan dy="-2"> (cm)</tspan>', xs, [{ n: 'Youd', c: COL.y, v: rs.map(r => 100 * r.Y.Dh) }, { n: 'B&I', c: COL.b, v: rs.map(r => 100 * r.B.Dh) }], P.amax); else $('sens4').innerHTML = '';
+  let h = '<thead><tr><th>a<sub>max</sub> (g)</th><th>LPI Youd</th><th>LPI B&amp;I</th><th>LSN Youd</th><th>LSN B&amp;I</th><th>L<sub>D</sub></th><th>C<sub>R</sub></th><th>Ejecta</th><th>S Youd (cm)</th><th>S B&amp;I (cm)</th><th>D<sub>H</sub> Youd (cm)</th><th>D<sub>H</sub> B&amp;I (cm)</th></tr></thead><tbody>';
+  rs.forEach((r, i) => { h += `<tr><td>${xs[i].toFixed(2)}</td><td>${f(r.Y.LPI, 1)}</td><td>${f(r.B.LPI, 1)}</td><td>${f(r.Y.LSN, 1)}</td><td>${f(r.B.LSN, 1)}</td><td>${f(r.LD, 1)}</td><td>${r.zA === null ? '–' : f(r.CR, 1)}</td><td>${ZN[r.cls]}</td><td>${f(100 * r.Y.S, 1)}</td><td>${f(100 * r.B.S, 1)}</td><td>${r.Y.Dh === null ? '–' : f(100 * r.Y.Dh, 0)}</td><td>${r.B.Dh === null ? '–' : f(100 * r.B.Dh, 0)}</td></tr>`; });
+  $('senst').innerHTML = h + '</tbody>';
+}
+
+/* ---------------- exercise ---------------- */
+function exercise() {
+  const rr = (a, b, st) => Math.round((a + Math.random() * (b - a)) / st) * st;
+  for (let k = 0; k < 200; k++) {
+    const z = rr(3, 12, 0.5), gwt = rr(0.5, 2.5, 0.5), g = rr(17.5, 20, 0.5);
+    const qc = rr(2, 12, 0.1), fs = rr(10, 80, 1);
+    const u2 = +(GW * (z - gwt)).toFixed(1);
+    const Pp = Object.assign({}, P, { gAuto: false, gConst: g, gMin: 0, gwt0: gwt, gwt, Mw: rr(5.5, 7.5, 0.1), amax: rr(0.15, 0.45, 0.01), PLi: null, trans: { on: false }, svStep: true });
+    const data = []; for (let zz = 0.5; zz <= z + 1e-9; zz += 0.5) data.push({ z: +zz.toFixed(2), qc, fs, u2: +(GW * Math.max(0, zz - gwt)).toFixed(1) });
+    const R = LQ.run(data, Pp); const r = R.R.find(x => Math.abs(x.z - z) < 1e-6);
+    const m = Math.random() < 0.5 ? 'Y' : 'B', M = r[m];
+    if (!M.ok || !Number.isFinite(M.FS) || M.FS > 2 || M.FS < 0.3) continue;
+    EX = { r, Pp, R, m, M, z, gwt, g, qc, fs, u2 };
+    break;
+  }
+  if (!EX) return;
+  const { r, Pp, m, M, z, gwt, g, qc, fs, u2 } = EX;
+  $('ex_box').innerHTML = `<div class="exg">
+    <div>Method: <b>${m === 'Y' ? 'Youd et al. (2001)' : 'Boulanger &amp; Idriss (2014), deterministic'}</b></div><div>M<sub>w</sub> = <b>${Pp.Mw.toFixed(1)}</b></div><div>a<sub>max</sub> = <b>${Pp.amax.toFixed(2)} g</b></div>
+    <div>Depth z = <b>${z.toFixed(1)} m</b></div><div>Groundwater depth = <b>${gwt.toFixed(1)} m</b> (test and earthquake)</div><div>γ = <b>${g.toFixed(1)} kN/m³</b> (uniform)</div>
+    <div>q<sub>c</sub> = <b>${qc.toFixed(1)} MPa</b></div><div>f<sub>s</sub> = <b>${fs} kPa</b></div><div>u<sub>2</sub> = <b>${u2.toFixed(1)} kPa</b>, a = ${Pp.a.toFixed(2)}</div>
+    <div>γ<sub>w</sub> = 9.81 kN/m³, p<sub>a</sub> = 101.325 kPa</div><div>${m === 'Y' ? 'K<sub>σ</sub>: ' + (Pp.Ksig ? 'yes' : 'no') : 'C<sub>FC</sub> = ' + Pp.CFC}</div><div>Limit of C<sub>N</sub> in Q<sub>tn</sub> = ${Pp.cnCap}</div></div>
+    <div class="row" style="margin-top:14px"><label>CSR <input type="number" id="ex_csr" step="any"></label><label>FS<sub>L</sub> <input type="number" id="ex_fs" step="any"></label>
+      <button class="btn dark" id="ex_chk">Check</button><button class="btn" id="ex_sol">Show solution</button></div>
+    <div class="fb" id="ex_fb"></div><div id="ex_solbox"></div>`;
+  const num = v => parseFloat(String(v).replace(',', '.'));
+  $('ex_chk').onclick = () => {
+    const c = num($('ex_csr').value), x = num($('ex_fs').value), okc = Math.abs(c - M.CSR) / M.CSR <= 0.02, okf = Math.abs(x - M.FS) / M.FS <= 0.02, fb = $('ex_fb');
+    if (okc && okf) { fb.className = 'fb good'; fb.textContent = 'Correct! CSR and FS within ±2 %.'; }
+    else { fb.className = 'fb no'; fb.textContent = (Number.isFinite(c) ? (okc ? 'CSR is correct. ' : 'CSR is not correct; check the stresses and r_d. ') : 'Enter CSR. ') + (Number.isFinite(x) ? (okf ? 'FS is correct.' : 'FS is not correct; check I_c, the normalisation, MSF and K_σ.') : 'Enter FS.'); }
+  };
+  $('ex_sol').onclick = () => { $('ex_solbox').innerHTML = `<div style="margin-top:12px">${stepsHTML(r, Pp, EX.R, true)}</div>`; };
+}
+let EX = null;
+$('ex_new').addEventListener('click', () => { EX = null; exercise(); });
+
+/* ---------------- equations & references ---------------- */
+const EQ = [
+  ['Corrected cone resistance', 'q<sub>t</sub> = q<sub>c</sub> + u<sub>2</sub>(1 − a);  R<sub>f</sub> = 100 f<sub>s</sub>/q<sub>t</sub>'],
+  ['Unit weight (Robertson &amp; Cabal 2015)', 'γ/γ<sub>w</sub> = 0.27 log R<sub>f</sub> + 0.36 log(q<sub>t</sub>/p<sub>a</sub>) + 1.236 ≥ γ<sub>min</sub>/γ<sub>w</sub> (default γ<sub>min</sub> = 1.4γ<sub>w</sub>; for f<sub>s</sub> = 0, γ = γ<sub>min</sub>),  γ<sub>w</sub> = 9.81 kN/m³, p<sub>a</sub> = 101.325 kPa'],
+  ['Stresses', 'σ\'<sub>v0</sub> with the groundwater depth of the test (normalisation q<sub>c1N</sub>, I<sub>c</sub>)· σ\'<sub>v</sub> with the groundwater depth of the earthquake (CSR, K<sub>σ</sub>, h<sub>exc</sub>, s<sub>u</sub>)'],
+  ['I<sub>c</sub> (Robertson 2009a)', 'Q<sub>tn</sub> = [(q<sub>t</sub> − σ<sub>v</sub>)/p<sub>a</sub>](p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup>,  n = 0.381 I<sub>c</sub> + 0.05 σ\'<sub>v0</sub>/p<sub>a</sub> − 0.15 ≤ 1 (iterative),  I<sub>c</sub> = [(3.47 − log Q<sub>tn</sub>)² + (log F + 1.22)²]<sup>0.5</sup>; used in B&amp;I (2014) and in L<sub>D</sub>, C<sub>R</sub>'],
+  ['I<sub>B</sub> (Robertson 2016)', 'I<sub>B</sub> = 100(Q<sub>tn</sub> + 10)/(Q<sub>tn</sub>F + 70)'],
+  ['Youd et al. (2001): I<sub>c</sub>, K<sub>c</sub>', 'n = 1; if I<sub>c</sub> ≤ 2.6 → n = 0.5; if then I<sub>c</sub> > 2.6 → n = 0.7.  C<sub>Q</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ 1.7, q<sub>c1N</sub> ≤ 254.  K<sub>c</sub> = 1 (I<sub>c</sub> ≤ 1.64), otherwise K<sub>c</sub> = −0.403I<sub>c</sub>⁴ + 5.581I<sub>c</sub>³ − 21.63I<sub>c</sub>² + 33.75I<sub>c</sub> − 17.88'],
+  ['Youd et al. (2001): CRR, r<sub>d</sub>, MSF, K<sub>σ</sub>', 'CRR<sub>7.5</sub> = 0.833 q/1000 + 0.05 (q &lt; 50); 93(q/1000)³ + 0.08 (50 ≤ q &lt; 160); q ≥ 160 non-liquefiable.  r<sub>d</sub> = 1 − 0.00765z (z ≤ 9.15 m), 1.174 − 0.0267z (9.15 &lt; z ≤ 23 m).  MSF = 10<sup>2.24</sup>/M<sub>w</sub><sup>2.56</sup>.  K<sub>σ</sub> = (σ\'<sub>v</sub>/p<sub>a</sub>)<sup>f−1</sup> ≤ 1, f = 1 − 0.005D<sub>r</sub> (0.6–0.8)'],
+  ['Boulanger &amp; Idriss (2014)', 'FC = 80(I<sub>c</sub> + C<sub>FC</sub>) − 137.  q<sub>c1Ncs</sub> = C<sub>N</sub>q<sub>t</sub>/p<sub>a</sub> + Δq<sub>c1N</sub>, C<sub>N</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>m</sup> ≤ 1.7, m = 1.338 − 0.249 q<sub>c1Ncs</sub><sup>0.264</sup> (21 ≤ q<sub>c1Ncs</sub> ≤ 254).  r<sub>d</sub> = exp[α(z) + β(z)M], α = −1.012 − 1.126 sin(z/11.73 + 5.133), β = 0.106 + 0.118 sin(z/11.28 + 5.142).  MSF<sub>max</sub> = 1.09 + (q<sub>c1Ncs</sub>/180)³ ≤ 2.2.  C<sub>σ</sub> = 1/(37.3 − 8.27 q<sub>c1Ncs</sub><sup>0.264</sup>) ≤ 0.3, K<sub>σ</sub> ≤ 1.1.  CRR = exp[q/113 + (q/1000)² − (q/140)³ + (q/137)⁴ − 2.60 + 0.20Φ<sup>−1</sup>(P<sub>L</sub>)]; deterministic: −2.80'],
+  ['Non-liquefiable points', 'Above the earthquake water table or with I<sub>c</sub> ≥ cut-off (2.6): FS<sub>L</sub> = ∞'],
+  ['LPI (Iwasaki et al. 1978, 1982)', 'LPI = ∫<sub>0</sub><sup>20</sup> F(z)(10 − 0.5z) dz, F = 1 − FS<sub>L</sub> for FS<sub>L</sub> &lt; 1.  Classes: 0 very low; 0–5 low; 5–15 high; > 15 very high'],
+  ['LSN (van Ballegooy et al. 2014)', 'LSN = 1000 ∫<sub>0</sub><sup>20</sup> (ε<sub>v</sub>/z) dz, ε<sub>v</sub> (decimal) from the Zhang et al. (2002) curves with q<sub>c1Ncs</sub> and FS<sub>L</sub>.  Classes (Tonkin &amp; Taylor 2013, as in Hutabarat &amp; Bray 2022): 0–10, 10–20, 20–30, 30–40, > 40'],
+  ['Transition layers', 'When the cone passes from a sand-like to a clay-like layer (or vice versa) I<sub>c</sub> changes rapidly around 2.6 and the measurements do not represent the soil (Robertson 2009b; Robertson &amp; Cabal 2015). A step between consecutive points is steep when both points have I<sub>c</sub> in [I<sub>c,min</sub>, I<sub>c,max</sub>] and |ΔI<sub>c</sub>| > ΔI<sub>c</sub> per point. Consecutive steep steps covering at least the minimum number of points and crossing the I<sub>c</sub> cut-off form a transition layer and are excluded from the liquefaction calculation (FS<sub>L</sub> = ∞). z<sub>A</sub>, z<sub>B</sub>, k<sub>v</sub> and C<sub>R</sub> are computed with all points. Defaults: 1.7, 3.0, 0.01, 6'],
+  ['Settlement (Zhang et al. 2002)', 'S = Σ ε<sub>v</sub>Δz to the integration depth (default 20 m), with ε<sub>v</sub> from the Zhang et al. (2002) curves for each method. With the ε<sub>v</sub> weighting 1 − z/z<sub>w</sub> (Cetin et al. 2009, z<sub>w</sub> = 18 m, default) when set. It does not include settlement of dry sands or ejecta-induced settlement (see L<sub>D</sub>–C<sub>R</sub>)'],
+  ['γ<sub>max</sub> (Yoshimine et al. 2006· Idriss &amp; Boulanger 2008)', 'F<sub>α</sub> = −11.74 + 8.34 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.371 q<sub>c1Ncs</sub><sup>0.528</sup> (q<sub>c1Ncs</sub> ≥ 69; for lower values F<sub>α</sub> with q<sub>c1Ncs</sub> = 69).  γ<sub>lim</sub> = 1.859(2.163 − 0.478 q<sub>c1Ncs</sub><sup>0.264</sup>)³ ≥ 0.  γ<sub>max</sub> = 0 (FS ≥ 2); γ<sub>lim</sub> (FS ≤ F<sub>α</sub>); min[γ<sub>lim</sub>, 0.035(2 − FS)(1 − F<sub>α</sub>)/(FS − F<sub>α</sub>)] (F<sub>α</sub> &lt; FS &lt; 2). The expressions approximate the Ishihara &amp; Yoshimine (1992) curves used by Zhang et al. (2004)'],
+  ['Lateral spreading (Zhang et al. 2004)', 'LDI = ∫<sub>0</sub><sup>z<sub>max</sub></sup> γ<sub>max</sub> dz (γ<sub>max</sub> decimal, LDI in m).  Gently sloping ground without free face: D<sub>H</sub> = (S + 0.2)·LDI, 0.2 % &lt; S &lt; 3.5 %.  Level ground with free face: D<sub>H</sub> = 6(L/H)<sup>−0.8</sup>·LDI, 4 &lt; L/H &lt; 40; depths > 2H can optionally be ignored'],
+  ['r<sub>u</sub> (Tokimatsu &amp; Yoshimi 1983)', 'r<sub>u</sub> = 0.5 + arcsin(2FS<sub>L</sub><sup>−5</sup> − 1)/π for 1 ≤ FS<sub>L</sub> &lt; 3· r<sub>u</sub> = 1 for FS<sub>L</sub> ≤ 1. FS<sub>L</sub> after B&amp;I (2014) with P<sub>L</sub> = 50 %'],
+  ['L<sub>D</sub> (Hutabarat &amp; Bray 2022)', 'L<sub>D</sub> = γ<sub>w</sub> ∫<sub>z<sub>A</sub></sub><sup>z<sub>B</sub></sup> (k<sub>v</sub>/k<sub>cs</sub>)(h<sub>exc</sub> − h<sub>A</sub>) dz for h<sub>exc</sub> ≥ h<sub>A</sub>· h<sub>exc</sub> = r<sub>u</sub>σ\'<sub>v</sub>/γ<sub>w</sub>, h<sub>A</sub> = z.  k<sub>v</sub> = 10<sup>0.952 − 3.04 I<sub>c</sub></sup> m/s (Robertson &amp; Cabal 2015), k<sub>cs</sub> = k<sub>v</sub>(I<sub>c</sub> = 1.8) ≈ 3×10<sup>−5</sup> m/s'],
+  ['z<sub>A</sub>, z<sub>B</sub>', 'z<sub>A</sub>: top of the shallowest layer below the water table with I<sub>c</sub> &lt; 2.6 and thickness ≥ 250 mm.  z<sub>B</sub>: top of the shallowest layer between z<sub>A</sub> and 15 m with I<sub>c</sub> ≥ 2.6 and thickness ≥ 250 mm; otherwise 15 m'],
+  ['C<sub>R</sub> (Hutabarat &amp; Bray 2022)', 'C<sub>R</sub> = ∫<sub>0</sub><sup>z<sub>A</sub></sup> s<sub>u</sub> dz· s<sub>u</sub> = K<sub>o</sub>σ\'<sub>v</sub> tanφ\'<sub>cs</sub> for I<sub>B</sub> > 22 (K<sub>o</sub> = 0.5, φ\'<sub>cs</sub> = 33°), s<sub>u</sub> = (q<sub>t</sub> − σ<sub>v</sub>)/N<sub>kt</sub> for I<sub>B</sub> ≤ 22 (N<sub>kt</sub> = 15)'],
+  ['Implementation assumptions', 'a) Each CPT point represents the interval to the midpoints of its neighbours; the first interval extends to the surface. σ<sub>v</sub> is computed as Σ γ<sub>i</sub>(z<sub>i</sub> − z<sub>i−1</sub>). b) LPI: exact integration of the linear weighting function in each interval; LSN and L<sub>D</sub>: midpoint rule. c) ε<sub>v</sub>: linear interpolation in FS<sub>L</sub> between the Zhang et al. (2002) curves (FS = 0.5, 0.6, …, 1.3, 2.0), q<sub>c1Ncs</sub> limited to 33–200. d) r<sub>u</sub> = 0 for FS<sub>L</sub> ≥ 3. e) In the Youd method, D<sub>r</sub> for K<sub>σ</sub>: D<sub>r</sub> = 0.478 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.063 (Idriss &amp; Boulanger 2008). f) I<sub>c</sub> for B&amp;I, L<sub>D</sub> and C<sub>R</sub> is computed after Robertson (2009a), with (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ C<sub>N</sub> limit (default 1.7). g) k<sub>v</sub>/k<sub>cs</sub> with I<sub>c</sub> limited to 1.0–3.27 (range of the correlation)'],
+  ['Note on CLiq', 'The defaults (Youd exponent n, loose-sand exception for K<sub>c</sub>, P<sub>L</sub>, C<sub>FC</sub>, C<sub>N</sub> limit = 1.7, γ<sub>min</sub> = 1.4γ<sub>w</sub>, ε<sub>v</sub>weighting, LSN to 10 m) correspond to the settings of the CLiq software (GeoLogismiki 2018). The CLiq algorithm for transition layers is not published; the rule of this application agrees with 89–97 % of the points excluded by CLiq in the Piniada CPTu profiles. Small differences from CLiq are to be expected'],
+];
+const REFS = [
+  'Boulanger, R.W., Idriss, I.M. (2014). CPT and SPT based liquefaction triggering procedures. Report No. UCD/CGM-14/01, Center for Geotechnical Modeling, University of California, Davis, 134 pp.',
+  'GeoLogismiki (2018). CLiq User\'s Manual. GeoLogismiki, Serres, Greece.',
+  'Cetin, K.O., Bilge, H.T., Wu, J., Kammerer, A.M., Seed, R.B. (2009). Probabilistic model for the assessment of cyclically induced reconsolidation (volumetric) settlements. Journal of Geotechnical and Geoenvironmental Engineering, 135(3), 387–398.',
+  'Hutabarat, D., Bray, J.D. (2021a). Effective stress analysis of liquefiable sites to estimate the severity of sediment ejecta. Journal of Geotechnical and Geoenvironmental Engineering, 147(5), 04021024. https://doi.org/10.1061/(ASCE)GT.1943-5606.0002503',
+  'Hutabarat, D., Bray, J.D. (2021b). Seismic response characteristics of liquefiable sites with and without sediment ejecta manifestation. Journal of Geotechnical and Geoenvironmental Engineering, 147(6), 04021040. https://doi.org/10.1061/(ASCE)GT.1943-5606.0002506',
+  'Hutabarat, D., Bray, J.D. (2022). Estimating the severity of liquefaction ejecta using the cone penetration test. Journal of Geotechnical and Geoenvironmental Engineering, 148(3), 04021195.',
+  'Hynes, M.E., Olsen, R.S. (1999). Influence of confining stress on liquefaction resistance. Proc. International Workshop on Physics and Mechanics of Soil Liquefaction, Balkema, Rotterdam, 145–152.',
+  'Idriss, I.M., Boulanger, R.W. (2008). Soil liquefaction during earthquakes. Monograph MNO-12, Earthquake Engineering Research Institute, Oakland, CA.',
+  'Iwasaki, T., Tatsuoka, F., Tokida, K., Yasuda, S. (1978). A practical method for assessing soil liquefaction potential based on case studies at various sites in Japan. Proc. 2nd International Conference on Microzonation, San Francisco, 885–896.',
+  'Iwasaki, T., Tokida, K., Tatsuoka, F., Watanabe, S., Yasuda, S., Sato, H. (1982). Microzonation for soil liquefaction potential using simplified methods. Proc. 3rd International Conference on Microzonation, Seattle, Vol. 3, 1319–1330.',
+  'Liao, S.S.C., Whitman, R.V. (1986). Overburden correction factors for SPT in sand. Journal of Geotechnical Engineering, 112(3), 373–377.',
+  'Robertson, P.K. (2009b). Performance based earthquake design using the CPT. Proc. International Conference on Performance-Based Design in Earthquake Geotechnical Engineering (IS-Tokyo 2009), Tokyo.',
+  'Robertson, P.K. (2009a). Interpretation of cone penetration tests — a unified approach. Canadian Geotechnical Journal, 46(11), 1337–1355.',
+  'Papathanassiou, G. (2022). <i>Engineering Geology and Geohazards</i> [Undergraduate textbook, in Greek]. Kallipos, Open Academic Editions. <a href="http://dx.doi.org/10.57713/kallipos-96" target="_blank" rel="noopener">http://dx.doi.org/10.57713/kallipos-96</a>',
+  'Robertson, P.K. (2016). Cone penetration test (CPT)-based soil behaviour type (SBT) classification system — an update. Canadian Geotechnical Journal, 53(12), 1910–1927.',
+  'Robertson, P.K., Cabal, K.L. (2015). Guide to cone penetration testing for geotechnical engineering, 6th ed. Gregg Drilling &amp; Testing, Signal Hill, CA.',
+  'Robertson, P.K., Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test. Canadian Geotechnical Journal, 35(3), 442–459.',
+  'Tokimatsu, K., Yoshimi, Y. (1983). Empirical correlation of soil liquefaction based on SPT N-value and fines content. Soils and Foundations, 23(4), 56–74.',
+  'Tonkin &amp; Taylor (2013). Liquefaction vulnerability study. Report to the Earthquake Commission, Tonkin &amp; Taylor, Auckland, New Zealand.',
+  'van Ballegooy, S., Malan, P., Lacrosse, V., Jacka, M.E., Cubrinovski, M., Bray, J.D., O\'Rourke, T.D., Crawford, S.A., Cowan, H. (2014). Assessment of liquefaction-induced land damage for residential Christchurch. Earthquake Spectra, 30(1), 31–55.',
+  'Youd, T.L., Idriss, I.M., Andrus, R.D., Arango, I., Castro, G., Christian, J.T., Dobry, R., Finn, W.D.L., Harder, L.F., Hynes, M.E., Ishihara, K., Koester, J.P., Liao, S.S.C., Marcuson, W.F., Martin, G.R., Mitchell, J.K., Moriwaki, Y., Power, M.S., Robertson, P.K., Seed, R.B., Stokoe, K.H. (2001). Liquefaction resistance of soils: summary report from the 1996 NCEER and 1998 NCEER/NSF workshops on evaluation of liquefaction resistance of soils. Journal of Geotechnical and Geoenvironmental Engineering, 127(10), 817–833.',
+  'Ishihara, K., Yoshimine, M. (1992). Evaluation of settlements in sand deposits following liquefaction during earthquakes. Soils and Foundations, 32(1), 173–188.',
+  'Zhang, G., Robertson, P.K., Brachman, R.W.I. (2002). Estimating liquefaction-induced ground settlements from CPT for level ground. Canadian Geotechnical Journal, 39(5), 1168–1180.',
+  'Zhang, G., Robertson, P.K., Brachman, R.W.I. (2004). Estimating liquefaction-induced lateral displacements using the standard penetration test or cone penetration test. Journal of Geotechnical and Geoenvironmental Engineering, 130(8), 861–871.',
+  'Yoshimine, M., Nishizaki, H., Amano, K., Hosono, Y. (2006). Flow deformation of liquefied sand under constant shear load and its application to analysis of flow slide of infinite slope. Soil Dynamics and Earthquake Engineering, 26(2–4), 253–264.'
+];
+$('eqt').innerHTML = '<tbody>' + EQ.map(e => `<tr><td>${e[0]}</td><td class="eq">${e[1]}</td></tr>`).join('') + '</tbody>';
+$('refs').innerHTML = REFS.slice().sort((a, b) => a.localeCompare(b)).map(r => `<li>${r}</li>`).join('');
+
+/* ---------------- events ---------------- */
+function latVis() { const m = $('latMode').value; document.querySelectorAll('.lat-s').forEach(e => e.style.display = m === 'slope' ? '' : 'none'); document.querySelectorAll('.lat-f').forEach(e => e.style.display = m === 'face' ? '' : 'none'); }
+$('latMode').addEventListener('change', latVis); latVis();
+
+let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(compute, 150); };
+let raf = 0; const now = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; compute(); }); };
+function setVal(id, v) { $(id).value = v; if ($(id + '_r')) $(id + '_r').value = v; }
+['amax', 'Mw', 'gwt', 'gwt0'].forEach(id => {
+  const twin = id === 'gwt' ? 'gwt0' : id === 'gwt0' ? 'gwt' : null;
+  const sync = v => { setVal(id, v); if (twin && $('gwLink').checked) setVal(twin, v); now(); };
+  $(id + '_r').addEventListener('input', e => sync(e.target.value));
+  $(id).addEventListener('input', e => { if (e.target.value !== '' && Number.isFinite(+e.target.value)) sync(e.target.value); });
+});
+$('gwLink').addEventListener('change', () => { if ($('gwLink').checked) { setVal('gwt0', $('gwt').value); now(); } });
+const DEF = [...document.querySelectorAll('.params input, .params select, .sl input, #gwLink')].map(e => [e, e.type === 'checkbox' ? e.checked : e.value]);
+$('bDef').addEventListener('click', () => { DEF.forEach(([e, v]) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; }); latVis(); compute(); });
+document.querySelectorAll('.params input, .params select').forEach(e => e.addEventListener(e.type === 'checkbox' || e.tagName === 'SELECT' ? 'change' : 'input', later));
+$('bCalc').addEventListener('click', () => { loadFromText(); SEL = -1; compute(); });
+['uz', 'uqc', 'ufs', 'uu2'].forEach(i => $(i).addEventListener('change', () => { loadFromText(); compute(); }));
+$('txt').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { loadFromText(); compute(); }, 400); });
+let XL = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (XL) return XL;
+  XL = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('XLSX'));
+    sc.onerror = () => { XL = null; rej(new Error('load')); };
+    document.head.appendChild(sc);
+  });
+  return XL;
+}
+function sheetText(X, buf) {
+  const wb = X.read(new Uint8Array(buf), { type: 'array' });
+  let best = null, bestN = -1;
+  for (const n of wb.SheetNames) {
+    const t = X.utils.sheet_to_csv(wb.Sheets[n], { FS: '\t', rawNumbers: true, blankrows: false });
+    const k = parseText(t).rows.length;
+    if (k > bestN) { bestN = k; best = { name: n, text: t }; }
+  }
+  return best;
+}
+$('file').addEventListener('change', ev => {
+  const fl = ev.target.files[0]; if (!fl) return; ev.target.value = '';
+  if (/\.(xlsx?|ods)$/i.test(fl.name)) {
+    $('stat').textContent = 'Reading Excel file…';
+    const rd = new FileReader();
+    rd.onload = () => loadXLSX().then(X => {
+      const sh = sheetText(X, rd.result);
+      if (!sh) throw new Error('empty');
+      $('txt').value = sh.text; loadFromText(); SEL = -1; compute();
+      $('stat').innerHTML += ' · sheet “' + sh.name.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') + '»';
+    }).catch(() => { $('stat').textContent = 'Could not read the Excel file. Save it as CSV or paste the columns.'; });
+    rd.readAsArrayBuffer(fl);
+    return;
+  }
+  const rd = new FileReader(); rd.onload = () => { $('txt').value = rd.result; loadFromText(); SEL = -1; compute(); }; rd.readAsText(fl);
+});
+function loadEx(arr, gw) { $('uz').value = 'auto'; $('uqc').value = 'MPa'; $('ufs').value = 'kPa'; $('uu2').value = 'kPa'; $('txt').value = toText(arr); setVal('gwt0', gw); setVal('gwt', gw); loadFromText(); SEL = -1; compute(); }
+$('bEx1').addEventListener('click', () => loadEx(LQX.thick(), 2.6));
+$('bEx2').addEventListener('click', () => loadEx(LQX.strat(), 1.0));
+$('tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tp').forEach(p => p.classList.toggle('on', p.id === b.dataset.t));
+  if (b.dataset.t === 'tSens' && sensDirty && RES) renderSens();
+});
+$('zsel').addEventListener('change', () => selectDepth(parseFloat($('zsel').value)));
+$('zprev').addEventListener('click', () => { if (SEL > 0) { SEL--; renderLive(); renderProfiles(); renderSteps(); markRow(); } });
+$('znext').addEventListener('click', () => { if (SEL < RES.R.length - 1) { SEL++; renderLive(); renderProfiles(); renderSteps(); markRow(); } });
+$('tbl').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-i]'); if (!tr) return; SEL = +tr.dataset.i; renderLive(); renderProfiles(); renderSteps(); markRow(); });
+$('bCsv').addEventListener('click', exportCSV);
+
+loadEx(LQX.thick(), 2.6);
+})();
+</script>
+</body>
+</html>

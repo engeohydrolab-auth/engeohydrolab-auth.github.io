@@ -14,6 +14,7 @@ Interactive educational applications in engineering geology, in Greek (`el/`) an
 | `wedge-failure.html` | Σφηνοειδής αστοχία · Wedge Failure |
 | `toppling.html` | Αστοχία τύπου ανατροπής · Toppling |
 | `lpi-spt.html` | Δείκτης Δυναμικού Ρευστοποίησης LPI · Liquefaction Potential Index (LPI) |
+| `liquefaction_CPTu.html` | Εκτίμηση δυναμικού ρευστοποίησης (CPTu data) · Liquefaction Potential from CPTu Data |
 | `geostatic-stresses.html` | Γεωστατικές τάσεις · Geostatic Stresses |
 | `rhrs.html` | Αξιολόγηση επικινδυνότητας βραχοκαταπτώσεων · RHRS Rockfall Hazard Rating |
 

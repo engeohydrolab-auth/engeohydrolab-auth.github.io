@@ -31,6 +31,9 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .app .open{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:14px}
 .app .open:focus-visible,.app .pdf:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .app .pdf{display:inline-block;padding:9px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px;color:var(--ink)}
+.group{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}
+.group .gt{margin:0 0 14px;font-size:20px;font-weight:600;line-height:1.25;color:var(--ink)}
+@media(max-width:760px){.group{padding:12px}}
 .ref{background:var(--soft);border-radius:12px;padding:16px 18px;font-size:15px}
 footer{margin-top:32px;padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 footer p{margin:0 0 8px}
@@ -57,11 +60,13 @@ html[lang=el] [data-l=el],html[lang=en] [data-l=en]{display:revert}
 <p class="intro"><span data-l="el">Διαδραστικές εφαρμογές για τα μαθήματα τεχνικής γεωλογίας και γεωκινδύνων. Ανοίγουν σε οποιονδήποτε browser, σε υπολογιστή ή κινητό, χωρίς εγκατάσταση. Κάθε εφαρμογή περιλαμβάνει λύση βήμα-βήμα, σκαριφήματα των παραμέτρων, ασκήσεις με αυτόματο έλεγχο και βιβλιογραφία, και συνοδεύεται από έκθεση επαλήθευσης.</span><span data-l="en">Interactive applications for the courses in engineering geology and geohazards. They open in any web browser, on a computer or a phone, with no installation. Each application includes a step-by-step solution, sketches of the parameters, exercises with automatic checking and references, and comes with a validation report.</span></p>
 
 <h2><span data-l="el">Εφαρμογές</span><span data-l="en">Applications</span></h2>
-<div class="grid" id="apps"></div>
+<section class="group" aria-labelledby="g-rock"><h3 class="gt" id="g-rock"><span data-l="el">Βραχομηχανική</span><span data-l="en">Rock Mechanics</span></h3><div class="grid" id="apps-rock"></div></section>
+<section class="group" aria-labelledby="g-soil"><h3 class="gt" id="g-soil"><span data-l="el">Εδαφομηχανική</span><span data-l="en">Soil Mechanics</span></h3><div class="grid" id="apps-soil"></div></section>
+<section class="group" aria-labelledby="g-seis"><h3 class="gt" id="g-seis"><span data-l="el">Σεισμική τεχνική γεωλογία</span><span data-l="en">Earthquake Engineering Geology</span></h3><div class="grid" id="apps-seis"></div></section>
 
 <h2><span data-l="el">Βιβλιογραφία</span><span data-l="en">Reference</span></h2>
 <div class="ref">
-  <span data-l="el">Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωκίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις.</span><span data-l="en">Papathanassiou, G. (2022). <i>Engineering Geology and Geohazards</i> [Undergraduate textbook, in Greek]. Kallipos, Open Academic Editions.</span>
+  <span data-l="el">Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωλογικοί Κίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις.</span><span data-l="en">Papathanassiou, G. (2022). <i>Engineering Geology and Geohazards</i> [Undergraduate textbook, in Greek]. Kallipos, Open Academic Editions.</span>
   <a href="http://dx.doi.org/10.57713/kallipos-96">http://dx.doi.org/10.57713/kallipos-96</a>
 </div>
 
@@ -81,10 +86,12 @@ const APPS=[
  ['wedge-failure','Σφηνοειδής αστοχία','Wedge Failure','Συντελεστής ασφαλείας με συνοχή, τριβή, νερό και σεισμό· στερεόγραμμα και πιθανότητα αστοχίας.','Factor of safety with cohesion, friction, water and earthquake; stereonet and probability of failure.'],
  ['toppling','Αστοχία τύπου ανατροπής','Toppling','Ανατροπή τεμαχών σε κλιμακωτή βάση κατά Goodman &amp; Bray, με νερό και σεισμό.','Block toppling on a stepped base after Goodman &amp; Bray, with water and earthquake.'],
  ['lpi-spt','Εκτίμηση Δείκτη Δυναμικού Ρευστοποίησης LPI','Liquefaction Potential Index (LPI)','Ρευστοποίηση από δεδομένα SPT κατά Youd et al. (2001) και Boulanger &amp; Idriss (2014)· LPI κατά Iwasaki et al.','Liquefaction from SPT data after Youd et al. (2001) and Boulanger &amp; Idriss (2014); LPI after Iwasaki et al.'],
+ ['liquefaction_CPTu','Εκτίμηση δυναμικού ρευστοποίησης (CPTu data)','Liquefaction Potential from CPTu Data','LPI, LSN, δυναμικό ανάδυσης υλικού L<sub>D</sub> και αντίσταση επιφανειακού μη ρευστοποιήσιμου στρώματος C<sub>R</sub> (Hutabarat &amp; Bray), καθίζηση και πλευρική εξάπλωση από δεδομένα CPTu· Youd et al. (2001) και Boulanger &amp; Idriss (2014).','LPI, LSN, ejecta demand L<sub>D</sub> and crust resistance C<sub>R</sub> (Hutabarat &amp; Bray), settlement and lateral spreading from CPTu data; Youd et al. (2001) and Boulanger &amp; Idriss (2014).'],
  ['geostatic-stresses','Υπολογισμός γεωστατικών τάσεων','Geostatic Stresses','Ολικές και ενεργές τάσεις, πίεση πόρων και οριζόντιες τάσεις.','Total and effective stresses, pore water pressure and horizontal stresses.'],
  ['rhrs','Αξιολόγηση επικινδυνότητας βραχοκαταπτώσεων (RHRS)','RHRS · Rockfall Hazard Rating','Rockfall Hazard Rating System (Pierson et al. 1990) σε μονάδες SI· σενάρια παρέμβασης και ιεράρχηση πρανών.','Rockfall Hazard Rating System (Pierson et al. 1990) in SI units; remediation scenarios and ranking of slopes.']];
-const card=(L,a)=>{const g=L==='el';return `<div class="app" data-l="${L}"><h3>${g?a[1]:a[2]}</h3><p>${g?a[3]:a[4]}</p><div class="links"><a class="open" href="${L}/${a[0]}.html">${g?'Άνοιγμα εφαρμογής':'Open application'}</a><a class="pdf" href="${L}/validation/${a[0]}.pdf">${g?'Έκθεση επαλήθευσης (PDF)':'Validation report (PDF)'}</a></div></div>`;};
-document.getElementById('apps').innerHTML=APPS.map(a=>card('el',a)+card('en',a)).join('');
+const card=(L,a)=>{const g=L==='el',d=a[5]?'el':L,x=(a[5]&&!g)?' (Greek)':'';return `<div class="app" data-l="${L}"><h3>${g?a[1]:a[2]}</h3><p>${g?a[3]:a[4]}</p><div class="links"><a class="open" href="${d}/${a[0]}.html">${g?'Άνοιγμα εφαρμογής':'Open application'+x}</a><a class="pdf" href="${d}/validation/${a[0]}.pdf">${g?'Έκθεση επαλήθευσης (PDF)':'Validation report (PDF)'+x}</a></div></div>`;};
+const GROUPS={rock:['kinematic-analysis','planar-sliding','wedge-failure','toppling','rhrs'],soil:['geostatic-stresses'],seis:['lpi-spt','liquefaction_CPTu']};
+for(const g in GROUPS)document.getElementById('apps-'+g).innerHTML=GROUPS[g].map(id=>APPS.find(a=>a[0]===id)).map(a=>card('el',a)+card('en',a)).join('');
 const T={el:'Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας · ΑΠΘ',en:'Laboratory of Engineering Geology and Hydrogeology · AUTh'};
 function setLang(L,push){document.documentElement.lang=L;document.title=T[L];
   document.getElementById('b-el').setAttribute('aria-pressed',L==='el');document.getElementById('b-en').setAttribute('aria-pressed',L==='en');
