@@ -338,6 +338,7 @@
 
   <div class="tp on" id="tProf">
     <div class="legend"><span><i style="background:var(--youd)"></i>Youd et al. (2001)</span><span><i style="background:var(--bi)"></i>Boulanger &amp; Idriss (2014)</span><span><i style="background:#2563eb;height:0;border-top:2px dashed #2563eb"></i>Groundwater (earthquake)</span><span><i style="background:#dbeafe;height:10px"></i>Zone z<sub>A</sub>–z<sub>B</sub></span><span><i style="background:#ececec;height:10px"></i>Transition layers</span></div>
+    <div class="legend sbtleg" id="sbtleg"></div>
     <div class="prof" id="prof"></div>
     <p class="note">Click on any plot to select a depth; the step-by-step solution updates for the nearest measurement point. In the CSR–CRR plot the solid lines are CRR<sub>M,σ'</sub> = CRR<sub>7.5</sub>·MSF·K<sub>σ</sub> and the dashed lines are CSR.</p>
   </div>
@@ -388,10 +389,13 @@
     <li>Ishihara, K., Yoshimine, M. (1992). Evaluation of settlements in sand deposits following liquefaction during earthquakes. <i>Soils and Foundations</i>, 32(1), 173–188.</li>
     <li>Iwasaki, T., Tatsuoka, F., Tokida, K., Yasuda, S. (1978). A practical method for assessing soil liquefaction potential based on case studies at various sites in Japan. <i>Proceedings of the 2nd International Conference on Microzonation</i>, San Francisco, 885–896.</li>
     <li>Iwasaki, T., Tokida, K., Tatsuoka, F., Watanabe, S., Yasuda, S., Sato, H. (1982). Microzonation for soil liquefaction potential using simplified methods. <i>Proceedings of the 3rd International Earthquake Microzonation Conference</i>, Seattle, 1319–1330.</li>
+    <li>Mayne, P.W. (2014). Interpretation of geotechnical parameters from seismic piezocone tests. <i>Proceedings of the 3rd International Symposium on Cone Penetration Testing (CPT’14)</i>, Las Vegas, 47–73.</li>
     <li>Robertson, P.K. (2009a). Interpretation of cone penetration tests — a unified approach. <i>Canadian Geotechnical Journal</i>, 46(11), 1337–1355.</li>
     <li>Robertson, P.K. (2009b). Performance based earthquake design using the CPT. <i>Proceedings of the International Conference on Performance-Based Design in Earthquake Geotechnical Engineering (IS-Tokyo 2009)</i>, Tokyo.</li>
+    <li>Robertson, P.K. (2010). Soil behaviour type from the CPT: an update. <i>Proceedings of the 2nd International Symposium on Cone Penetration Testing (CPT’10)</i>, Huntington Beach, California.</li>
     <li>Robertson, P.K. (2016). Cone penetration test (CPT)-based soil behaviour type (SBT) classification system — an update. <i>Canadian Geotechnical Journal</i>, 53(12), 1910–1927.</li>
     <li>Robertson, P.K., Cabal, K.L. (2015). <i>Guide to cone penetration testing for geotechnical engineering</i>, 6th ed. Gregg Drilling &amp; Testing, Signal Hill, CA.</li>
+    <li>Robertson, P.K., Campanella, R.G., Gillespie, D., Greig, J. (1986). Use of piezometer cone data. <i>Proceedings of the ASCE Specialty Conference In Situ ’86: Use of In Situ Tests in Geotechnical Engineering</i>, Geotechnical Special Publication No. 6, Blacksburg, VA, 1263–1280.</li>
     <li>Robertson, P.K., Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test. <i>Canadian Geotechnical Journal</i>, 35(3), 442–459.</li>
     <li>Seed, H.B., Idriss, I.M. (1971). Simplified procedure for evaluating soil liquefaction potential. <i>Journal of the Soil Mechanics and Foundations Division</i>, ASCE, 97(SM9), 1249–1273.</li>
     <li>Tokimatsu, K., Yoshimi, Y. (1983). Empirical correlation of soil liquefaction based on SPT N-value and fines content. <i>Soils and Foundations</i>, 23(4), 56–74.</li>
@@ -403,7 +407,7 @@
     <li>Zhang, G., Robertson, P.K., Brachman, R.W.I. (2004). Estimating liquefaction-induced lateral displacements using the standard penetration test or cone penetration test. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 130(8), 861–871.</li>
     <li>Papathanassiou, G. (2022). <i>Engineering Geology and Geohazards</i> [Undergraduate textbook, in Greek]. Kallipos, Open Academic Editions. <a href="http://dx.doi.org/10.57713/kallipos-96" target="_blank" rel="noopener">http://dx.doi.org/10.57713/kallipos-96</a></li>
   </ol>
-  <p class="note">Youd et al. (2001): [22] — I<sub>c</sub>, C<sub>Q</sub>, K<sub>c</sub> after [16], K<sub>σ</sub> after [7]. Boulanger &amp; Idriss (2014): [1], [8]. CSR: [17]. I<sub>c</sub>, Q<sub>tn</sub> (B&amp;I, L<sub>D</sub>, C<sub>R</sub>): [12]; I<sub>B</sub>: [14]; unit weight and k<sub>v</sub>: [15]; transition layers: [13], [15]. LPI: [10], LPI classification: [11]. LSN and settlement: [23], [9], [20], [19]; ε<sub>v</sub> depth weighting: [2]. Lateral spreading: [24], [21], [8]. L<sub>D</sub>, C<sub>R</sub>: [6], [4], [5]; r<sub>u</sub>: [18]. Default settings: [3].</p>
+  <p class="note">Youd et al. (2001): [25] — I<sub>c</sub>, C<sub>Q</sub>, K<sub>c</sub> after [19], K<sub>σ</sub> after [7]. Boulanger &amp; Idriss (2014): [1], [8]. CSR: [20]. I<sub>c</sub>, Q<sub>tn</sub> (B&amp;I, L<sub>D</sub>, C<sub>R</sub>): [13]; I<sub>B</sub>: [16]; SBT classification: [18], [15], [12]; unit weight and k<sub>v</sub>: [17]; transition layers: [14], [17]. LPI: [10], LPI classification: [11]. LSN and settlement: [26], [9], [23], [22]; ε<sub>v</sub> depth weighting: [2]. Lateral spreading: [27], [24], [8]. L<sub>D</sub>, C<sub>R</sub>: [6], [4], [5]; r<sub>u</sub>: [21]. Default settings: [3].</p>
 </div>
 
 <div class="disc" style="margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fafafa;color:var(--muted);font-size:12.5px;line-height:1.55">
@@ -463,6 +467,25 @@ const LQ = (function () {
     Q = (net / Pa) * cn(pow(Pa / sve, n), cap); Ic = icOf(Q, F);
     const IB = 100 * (Q + 10) / (Q * F + 70);            // Robertson (2016)
     return { n, Qtn: Q, F, Ic, IB };
+  }
+
+  /* Non-normalized SBT chart, Robertson et al. (1986) updated by Robertson (2010): qt/pa - Rf, 9 zones, pa = 100 kPa.
+     Zones 2-7 from ISBT = [(3.47 - log(qt/pa))^2 + (log Rf + 1.22)^2]^0.5 with boundaries 1.31, 2.05, 2.60, 2.95, 3.60.
+     Zones 1, 8, 9 are not defined by ISBT; their chart boundaries are drawn graphically. They are taken from the
+     screening expressions of the same 9-zone chart (Mayne 2014): zone 1: qt/pa < 12 exp(-1.4 Rf);
+     zones 8 (1.5 < Rf < 4.5) and 9 (Rf >= 4.5): qt/pa > 1/[0.005(Rf-1) - 0.0003(Rf-1)^2 - 0.002]. */
+  function sbt10(qt, fs) {
+    if (!(qt > 0) || !(fs > 0)) return null;              // Rf = 0 lies outside the chart
+    const q = qt / 100, Rf = 100 * fs / qt;
+    const I = sqrt(pow(3.47 - LOG10(q), 2) + pow(LOG10(Rf) + 1.22, 2));
+    let zone;
+    if (q < 12 * exp(-1.4 * Rf)) zone = 1;
+    else {
+      const d = 0.005 * (Rf - 1) - 0.0003 * pow(Rf - 1, 2) - 0.002;
+      if (Rf > 1.5 && d > 0 && q > 1 / d) zone = Rf < 4.5 ? 8 : 9;
+      else zone = I < 1.31 ? 7 : I < 2.05 ? 6 : I < 2.60 ? 5 : I < 2.95 ? 4 : I < 3.60 ? 3 : 2;
+    }
+    return { zone, q, Rf, I };
   }
 
   /* Robertson & Wride (1998) as in Youd et al. (2001): n = 1 -> 0.5 -> 0.7 */
@@ -659,6 +682,7 @@ const LQ = (function () {
       /* SBT, Robertson (2009) & Robertson (2016) */
       r.s9 = rob09(r.qt, r.fs, r.sv, r.sve0, Pa, P.cnCap);
       r.Ic9 = r.s9 ? r.s9.Ic : NaN; r.IB = r.s9 ? r.s9.IB : NaN;
+      r.sbt = sbt10(r.qt, r.fs);
       r.trans = false;
     }
     markTransitions(R, P);
@@ -786,7 +810,7 @@ const LQ = (function () {
     return { R, Y: IY, B: IBx, zA, zB, LD, CR, cls, outOfChart: CR > 250 || LD > 250 };
   }
 
-  return { run, invPhi, rob09, rw98, rdBI, fcBI, dqBI, qc1NcsBI, msfBI, ksBI, crrBI, rdLW, msfY, kcY, crrY, ksY, evZhang, evCurve, ruTY, gmaxYo, markTransitions, kvOf, KCS, LINES, lineAt, ldcrClass, CLS };
+  return { run, invPhi, rob09, sbt10, rw98, rdBI, fcBI, dqBI, qc1NcsBI, msfBI, ksBI, crrBI, rdLW, msfY, kcY, crrY, ksY, evZhang, evCurve, ruTY, gmaxYo, markTransitions, kvOf, KCS, LINES, lineAt, ldcrClass, CLS };
 })();
 if (typeof module !== 'undefined') module.exports = LQ;
 
@@ -841,6 +865,8 @@ if (typeof module !== 'undefined') module.exports = LQX;
 const $ = id => document.getElementById(id);
 const Pa = 101.325, GW = 9.81;
 const f = (v, d) => v === Infinity ? '∞' : (v === -Infinity ? '−∞' : (Number.isFinite(v) ? v.toFixed(d) : '–'));
+const SBTC = { 1: '#dd2119', 2: '#b5693f', 3: '#667bb3', 4: '#455382', 5: '#449484', 6: '#fff801', 7: '#f8a04e', 8: '#959595', 9: '#dedede' };
+const SBTN = { 1: 'Sensitive, fine grained', 2: 'Organic soils – clay', 3: 'Clay – silty clay to clay', 4: 'Silt mixtures – clayey silt to silty clay', 5: 'Sand mixtures – silty sand to sandy silt', 6: 'Sands – clean sand to silty sand', 7: 'Gravelly sand to dense sand', 8: 'Very stiff sand to clayey sand*', 9: 'Very stiff, fine grained*' };
 const COL = { y: '#1f6fd1', b: '#c2410c', ink: '#1f2328', mute: '#6b7280', grid: '#eef0f3', w: '#2563eb', band: '#dbeafe' };
 const ZC = ['#b7e4c7', '#93aee0', '#fbf08c', '#f6c443', '#e5483f'];
 const ZN = ['None', 'Minor', 'Moderate', 'Severe', 'Extreme'];
@@ -1059,6 +1085,22 @@ function panel(o) {
   s += `<rect x="${ML}" y="${MT}" width="${W}" height="${H}" fill="none" stroke="#9ca3af"/>`;
   return s + '</svg>';
 }
+function sbtPanel(Z) {
+  const W = PW - ML - MR, H = PH - MT - MB, ys = z => MT + z / Z * H;
+  let s = `<svg viewBox="0 0 ${PW} ${PH}" data-z="${Z}" class="pp" role="img" aria-label="SBT">`;
+  s += `<text x="${ML + W / 2}" y="13" text-anchor="middle" font-size="11.5" font-weight="600" fill="${COL.ink}">SBT</text>`;
+  s += `<text x="${ML + W / 2}" y="26" text-anchor="middle" font-size="9.5" fill="${COL.mute}">R. 1986/2010</text>`;
+  for (const r of RES.R) {
+    if (!r.sbt) continue;
+    const t = Math.max(0, r.top), b = Math.min(Z, r.bot); if (b <= t) continue;
+    s += `<rect x="${ML}" y="${ys(t).toFixed(2)}" width="${W}" height="${(ys(b) - ys(t) + 0.15).toFixed(2)}" fill="${SBTC[r.sbt.zone]}"/>`;
+  }
+  for (const t of ticks(0, Z, 10)) { const y = ys(t); s += `<line x1="${ML - 3}" x2="${ML}" y1="${y}" y2="${y}" stroke="#9ca3af"/><text x="${ML - 4}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="${COL.mute}">${t}</text>`; }
+  if (P.gwt <= Z) s += `<line x1="${ML}" x2="${ML + W}" y1="${ys(P.gwt)}" y2="${ys(P.gwt)}" stroke="${COL.w}" stroke-dasharray="5 3" stroke-width="1.2"/>`;
+  const zs = RES.R[SEL].z; s += `<line x1="${ML}" x2="${ML + W}" y1="${ys(zs)}" y2="${ys(zs)}" stroke="#dc2626" stroke-width="1"/>`;
+  s += `<rect x="${ML}" y="${MT}" width="${W}" height="${H}" fill="none" stroke="#9ca3af"/>`;
+  return s + '</svg>';
+}
 function renderProfiles() {
   const R = RES.R, Z = Math.max(niceMax(R[R.length - 1].bot), 1);
   const Zp = Math.ceil(R[R.length - 1].bot);
@@ -1076,6 +1118,7 @@ function renderProfiles() {
     panel({ Z: Zp, title: 'q<tspan font-size="8.5" dy="2">t</tspan>', unit: 'MPa', x0: 0, x1: qmax, series: [{ pts: pts(r => r.qt / 1000), c: COL.ink }], band }),
     panel({ Z: Zp, title: 'f<tspan font-size="8.5" dy="2">s</tspan>', unit: 'kPa', x0: 0, x1: fsmax, series: [{ pts: pts(r => r.fs), c: COL.ink }], band }),
     panel({ Z: Zp, title: 'u<tspan font-size="8.5" dy="2">2</tspan><tspan dy="-2">, u</tspan><tspan font-size="8.5" dy="2">0</tspan>', unit: 'kPa', x0: Math.min(0, niceMax(-umin) * -1), x1: umax, series: [{ pts: pts(r => r.u2), c: COL.ink }, { pts: pts(r => r.u0), c: COL.w, dash: '4 3' }], band }),
+    sbtPanel(Zp),
     panel({ Z: Zp, title: 'I<tspan font-size="8.5" dy="2">c</tspan>', unit: 'R. 2009', x0: 1, x1: 4, vref: [P.IcCut], series: [{ pts: pts(r => r.Ic9), c: COL.ink }], band }),
     panel({ Z: Zp, title: 'CSR, CRR', unit: '–', x0: 0, x1: 0.8, series: [{ pts: pts(r => crr(r.Y)), c: COL.y }, { pts: pts(r => crr(r.B)), c: COL.b }, { pts: pts(r => csr(r.Y)), c: COL.y, dash: '4 3' }, { pts: pts(r => csr(r.B)), c: COL.b, dash: '4 3' }], band }),
     panel({ Z: Zp, title: 'FS<tspan font-size="8.5" dy="2">L</tspan>', unit: '–', x0: 0, x1: 2, vref: [1], series: [{ pts: pts(r => fsv(r.Y)), c: COL.y }, { pts: pts(r => fsv(r.B)), c: COL.b }], band }),
@@ -1085,6 +1128,7 @@ function renderProfiles() {
     panel({ Z: Zp, title: 'k<tspan font-size="8.5" dy="2">v</tspan><tspan dy="-2">/k</tspan><tspan font-size="8.5" dy="2">cs</tspan>', unit: 'log', log: true, x0: 1e-3, x1: 100, xt: [1e-3, 1e-1, 10], fmt: t => t >= 1 ? String(t) : t.toString(), series: [{ pts: pts(r => r.kr > 0 ? r.kr : NaN), c: COL.ink }], band })
   ];
   $('prof').innerHTML = html.join('');
+  $('sbtleg').innerHTML = '<b>SBT classification (Robertson et al. 1986, Robertson 2010):</b>' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<span><i style="background:${SBTC[k]};height:10px;border:1px solid #d1d5db"></i>${k} · ${SBTN[k]}</span>`).join('') + '<span style="color:var(--muted)">* Heavily overconsolidated or cemented.</span>';
   bindPick($('prof'));
 }
 
@@ -1142,6 +1186,7 @@ function stepsHTML(r, P, RES, short) {
   h += st('Unit weight', P.gAuto ? 'γ = γ<sub>w</sub>[0.27 log R<sub>f</sub> + 0.36 log(q<sub>t</sub>/p<sub>a</sub>) + 1.236]' : 'γ = constant', '', `γ = ${f(r.g, 2)} kN/m³`);
   h += st('Stresses', 'σ<sub>v</sub> = Σγ·Δz,  u<sub>0</sub> = γ<sub>w</sub>(z − z<sub>w</sub>)', `u<sub>0</sub>(test) = ${f(r.u0, 1)} kPa, u<sub>0</sub>(earthquake) = ${f(r.ue, 1)} kPa`, `σ<sub>v</sub> = ${f(r.sv, 1)} kPa, σ'<sub>v0</sub> = ${f(r.sve0, 1)} kPa (test), σ'<sub>v</sub> = ${f(r.sve, 1)} kPa (earthquake)`);
   if (r.s9) h += st('Soil behaviour type index (Robertson 2009) and I<sub>B</sub> (Robertson 2016)', 'Q<sub>tn</sub> = [(q<sub>t</sub> − σ<sub>v</sub>)/p<sub>a</sub>](p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup>, F = f<sub>s</sub>/(q<sub>t</sub> − σ<sub>v</sub>)·100, I<sub>c</sub> = [(3.47 − log Q<sub>tn</sub>)² + (log F + 1.22)²]<sup>0.5</sup>', `n = ${f(r.s9.n, 3)}, Q<sub>tn</sub> = ${f(r.s9.Qtn, 2)}, F = ${f(r.s9.F, 3)} %`, `I<sub>c</sub> = ${f(r.Ic9, 3)} · I<sub>B</sub> = ${f(r.IB, 1)}`);
+  if (r.sbt) h += st('SBT classification (Robertson et al. 1986; Robertson 2010)', 'I<sub>SBT</sub> = [(3.47 − log(q<sub>t</sub>/p<sub>a</sub>))² + (log R<sub>f</sub> + 1.22)²]<sup>0.5</sup>,  p<sub>a</sub> = 100 kPa', `q<sub>t</sub>/p<sub>a</sub> = ${f(r.sbt.q, 2)}, R<sub>f</sub> = ${f(r.sbt.Rf, 2)} %, I<sub>SBT</sub> = ${f(r.sbt.I, 3)}`, `Zone: <b>${r.sbt.zone}</b> (${SBTN[r.sbt.zone]})`);
   else h += st('Classification', '—', '', 'Not defined (q<sub>t</sub> ≤ σ<sub>v</sub>, f<sub>s</sub> = 0 or σ\'<sub>v0</sub> ≤ 0)');
   const liqNote = !r.belowW ? 'Above the earthquake water table: non-liquefiable (FS<sub>L</sub> = ∞).' : (r.trans ? 'Transition layer: excluded from the liquefaction calculation (FS<sub>L</sub> = ∞).' : '');
   h += '<h4 class="y">2. Youd et al. (2001) — Robertson &amp; Wride (1998)</h4>';
@@ -1180,21 +1225,21 @@ function stepsHTML(r, P, RES, short) {
 const TCOLS = [
   ['z (m)', r => r.z, 2], ['q<sub>t</sub> (MPa)', r => r.qt / 1000, 3], ['f<sub>s</sub> (kPa)', r => r.fs, 1], ['u<sub>2</sub> (kPa)', r => r.u2, 1],
   ['γ', r => r.g, 2], ['σ<sub>v</sub>', r => r.sv, 1], ['σ\'<sub>v0</sub>', r => r.sve0, 1], ['σ\'<sub>v</sub>', r => r.sve, 1],
-  ['I<sub>c</sub>', r => r.Ic9, 3], ['Trans.', r => r.trans ? 'yes' : '', -1], ['I<sub>B</sub>', r => r.IB, 1],
+  ['I<sub>c</sub>', r => r.Ic9, 3], ['Trans.', r => r.trans ? 'yes' : '', -1], ['I<sub>B</sub>', r => r.IB, 1], ['SBT', r => r.sbt ? r.sbt.zone : '', -1],
   ['q<sub>c1Ncs</sub> Y', r => r.Y.qc1Ncs, 1], ['CSR Y', r => r.Y.CSR, 3], ['CRR<sub>7.5</sub> Y', r => r.Y.CRR, 3], ['FS Y', r => r.Y.FS, 2], ['ε<sub>v</sub> Y (%)', r => r.Y.ev, 2],
   ['q<sub>c1Ncs</sub> B&amp;I', r => r.B.qc1Ncs, 1], ['CSR B&amp;I', r => r.B.CSR, 3], ['CRR<sub>7.5</sub> B&amp;I', r => r.B.CRR, 3], ['FS B&amp;I', r => r.B.FS, 2], ['ε<sub>v</sub> B&amp;I (%)', r => r.B.ev, 2],
   ['γ<sub>max</sub> Y (%)', r => 100 * r.Y.gmax, 2], ['γ<sub>max</sub> B&amp;I (%)', r => 100 * r.B.gmax, 2], ['FS<sub>LD</sub>', r => r.B.FSld, 2], ['r<sub>u</sub>', r => r.ru, 3], ['h<sub>exc</sub> (m)', r => r.hexc, 3], ['k<sub>v</sub>/k<sub>cs</sub>', r => r.kr, 4], ['s<sub>u</sub> (kPa)', r => r.su, 1]
 ];
-const CSVH = ['z_m', 'qc_MPa', 'fs_kPa', 'u2_kPa', 'qt_kPa', 'gamma_kNm3', 'sv_kPa', 'sv0eff_CPT_kPa', 'sveff_EQ_kPa', 'Ic_R2009', 'IB_R2016', 'transition',
+const CSVH = ['z_m', 'qc_MPa', 'fs_kPa', 'u2_kPa', 'qt_kPa', 'gamma_kNm3', 'sv_kPa', 'sv0eff_CPT_kPa', 'sveff_EQ_kPa', 'Ic_R2009', 'IB_R2016', 'SBT_zone_R2010', 'transition',
   'Y_n', 'Y_Ic', 'Y_qc1N', 'Y_Kc', 'Y_qc1Ncs', 'Y_rd', 'Y_CSR', 'Y_MSF', 'Y_Ksigma', 'Y_CRR75', 'Y_FS', 'Y_ev_pct', 'Y_dLPI', 'Y_dLSN', 'Y_gmax', 'Y_dS_m', 'Y_dLDI_m',
   'BI_FC', 'BI_CN', 'BI_qc1N', 'BI_dqc1N', 'BI_qc1Ncs', 'BI_rd', 'BI_CSR', 'BI_MSF', 'BI_Ksigma', 'BI_CRR', 'BI_FS', 'BI_ev_pct', 'BI_dLPI', 'BI_dLSN', 'BI_gmax', 'BI_dS_m', 'BI_dLDI_m',
   'BI_FS_LD', 'ru', 'hexc_m', 'kv_kcs', 'dLD_kNm', 'su_kPa', 'dCR_kNm'];
 function csvRow(r) {
   const Y = r.Y, B = r.B;
-  return [r.z, r.qc, r.fs, r.u2, r.qt, r.g, r.sv, r.sve0, r.sve, r.Ic9, r.IB, r.trans ? 1 : 0,
+  return [r.z, r.qc, r.fs, r.u2, r.qt, r.g, r.sv, r.sve0, r.sve, r.Ic9, r.IB, r.sbt ? r.sbt.zone : '', r.trans ? 1 : 0,
     Y.n, Y.Ic, Y.qc1N, Y.Kc, Y.qc1Ncs, Y.rd, Y.CSR, Y.MSF, Y.Ks, Y.CRR, Y.FS, Y.ev, Y.dLPI, Y.dLSN, Y.gmax, Y.dS, Y.dLDI,
     B.FC, B.CN, B.qc1N, B.dq, B.qc1Ncs, B.rd, B.CSR, B.MSF, B.Ks, B.CRR, B.FS, B.ev, B.dLPI, B.dLSN, B.gmax, B.dS, B.dLDI,
-    B.FSld, r.ru, r.hexc, r.kr, r.dLD, r.su, r.dCR].map(v => v === Infinity ? 'inf' : (typeof v === 'number' && Number.isFinite(v) ? +v.toPrecision(7) : ''));
+    B.FSld, r.ru, r.hexc, r.kr, r.dLD, r.su, r.dCR].map(v => v === Infinity ? 'inf' : (typeof v === 'string' ? v : (typeof v === 'number' && Number.isFinite(v) ? +v.toPrecision(7) : '')));
 }
 function renderTable() {
   let h = '<thead><tr>' + TCOLS.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>';
@@ -1296,6 +1341,7 @@ const EQ = [
   ['Corrected cone resistance', 'q<sub>t</sub> = q<sub>c</sub> + u<sub>2</sub>(1 − a);  R<sub>f</sub> = 100 f<sub>s</sub>/q<sub>t</sub>'],
   ['Unit weight (Robertson &amp; Cabal 2015)', 'γ/γ<sub>w</sub> = 0.27 log R<sub>f</sub> + 0.36 log(q<sub>t</sub>/p<sub>a</sub>) + 1.236 ≥ γ<sub>min</sub>/γ<sub>w</sub> (default γ<sub>min</sub> = 1.4γ<sub>w</sub>; for f<sub>s</sub> = 0, γ = γ<sub>min</sub>),  γ<sub>w</sub> = 9.81 kN/m³, p<sub>a</sub> = 101.325 kPa'],
   ['Stresses', 'σ\'<sub>v0</sub> with the groundwater depth of the test (normalisation q<sub>c1N</sub>, I<sub>c</sub>)· σ\'<sub>v</sub> with the groundwater depth of the earthquake (CSR, K<sub>σ</sub>, h<sub>exc</sub>, s<sub>u</sub>)'],
+  ['SBT classification (Robertson et al. 1986; Robertson 2010)', 'Non-normalized q<sub>t</sub>/p<sub>a</sub> – R<sub>f</sub> chart with 9 zones (p<sub>a</sub> = 100 kPa, R<sub>f</sub> = 100f<sub>s</sub>/q<sub>t</sub>). Zones 2–7: I<sub>SBT</sub> = [(3.47 − log(q<sub>t</sub>/p<sub>a</sub>))² + (log R<sub>f</sub> + 1.22)²]<sup>0.5</sup>, with boundaries 1.31 (7/6), 2.05 (6/5), 2.60 (5/4), 2.95 (4/3), 3.60 (3/2). Zones 1, 8 and 9 are not defined by I<sub>SBT</sub> and are drawn graphically on the chart; here they are identified with the expressions of Mayne (2014) for the same 9-zone chart: zone 1 when q<sub>t</sub>/p<sub>a</sub> &lt; 12·exp(−1.4R<sub>f</sub>); zones 8 (1.5 &lt; R<sub>f</sub> &lt; 4.5 %) and 9 (R<sub>f</sub> ≥ 4.5 %) when q<sub>t</sub>/p<sub>a</sub> > 1/[0.005(R<sub>f</sub> − 1) − 0.0003(R<sub>f</sub> − 1)² − 0.002]. For f<sub>s</sub> = 0 the point lies outside the chart and is not classified.'],
   ['I<sub>c</sub> (Robertson 2009a)', 'Q<sub>tn</sub> = [(q<sub>t</sub> − σ<sub>v</sub>)/p<sub>a</sub>](p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup>,  n = 0.381 I<sub>c</sub> + 0.05 σ\'<sub>v0</sub>/p<sub>a</sub> − 0.15 ≤ 1 (iterative),  I<sub>c</sub> = [(3.47 − log Q<sub>tn</sub>)² + (log F + 1.22)²]<sup>0.5</sup>; used in B&amp;I (2014) and in L<sub>D</sub>, C<sub>R</sub>'],
   ['I<sub>B</sub> (Robertson 2016)', 'I<sub>B</sub> = 100(Q<sub>tn</sub> + 10)/(Q<sub>tn</sub>F + 70)'],
   ['Youd et al. (2001): I<sub>c</sub>, K<sub>c</sub>', 'n = 1; if I<sub>c</sub> ≤ 2.6 → n = 0.5; if then I<sub>c</sub> > 2.6 → n = 0.7.  C<sub>Q</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ 1.7, q<sub>c1N</sub> ≤ 254.  K<sub>c</sub> = 1 (I<sub>c</sub> ≤ 1.64), otherwise K<sub>c</sub> = −0.403I<sub>c</sub>⁴ + 5.581I<sub>c</sub>³ − 21.63I<sub>c</sub>² + 33.75I<sub>c</sub> − 17.88'],
