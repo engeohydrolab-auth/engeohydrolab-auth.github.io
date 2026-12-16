@@ -419,7 +419,7 @@ $('showLines').onchange=()=>LAST&&drawNet(LAST.p,LAST.r);
 /* ===================== 3-D sketch of the wedge ===================== */
 function draw3d(p,r){
   const svg=$('v3d');svg.innerHTML='';
-  if(!r.verts||!r.dayl){el('text',{x:200,y:200,'text-anchor':'middle','font-size':13,fill:'#6b7280'},svg,'No wedge is formed');return;}
+  if(!r.verts||!r.dayl||!r.upper){el('text',{x:200,y:200,'text-anchor':'middle','font-size':13,fill:'#6b7280'},svg,'No wedge is formed');return;}
   const {O,T,VA,VB}=r.verts;
   // viewer looking into the face (azimuth = face dip direction + 180°), elevation 25°
   const az=(p.ddF+180)*D2R, el0=25*D2R;
