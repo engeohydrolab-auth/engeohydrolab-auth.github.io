@@ -216,7 +216,11 @@
   <div class="card">
     <h2>Παράμετροι υπολογισμού</h2>
     <div class="params">
+      <div class="sub">Σύνολο παραμέτρων</div>
+      <label style="grid-column:1/-1">Προεπιλογές υπολογισμού<select id="preset"><option value="cliq">CLiq v3.6 (GeoLogismiki) · όπως τα αρχεία .clq</option><option value="lit">Βιβλιογραφία (αρχικές δημοσιεύσεις)</option><option value="custom">Προσαρμοσμένο</option></select></label>
+      <p class="note" style="grid-column:1/-1;margin:0" id="presetNote"></p>
       <div class="sub">Ερμηνεία CPTu</div>
+      <label class="chk"><input type="checkbox" id="avg3">Εξομάλυνση q<sub>c</sub>, f<sub>s</sub>, u<sub>2</sub> με κινητό μέσο όρο 3 σημείων (CLiq)</label>
       <label>Λόγος επιφανειών κώνου a<input type="number" id="a" step="0.01" min="0" max="1" value="0.80"></label>
       <label>Όριο I<sub>c</sub> μη ρευστοποιήσιμου<input type="number" id="IcCut" step="0.05" value="2.60"></label>
       <label>Φαινόμενο βάρος γ<select id="gmode"><option value="auto">Robertson &amp; Cabal (2015)</option><option value="const">Σταθερό</option></select></label>
@@ -225,17 +229,21 @@
       <label>Όριο C<sub>N</sub> στον Q<sub>tn</sub><input type="number" id="cnCap" step="0.1" min="0" value="1.7"></label>
       <div class="sub">Μεταβατικές στρώσεις (Robertson 2009b· Robertson &amp; Cabal 2015)</div>
       <label class="chk"><input type="checkbox" id="trOn" checked>Αυτόματος εντοπισμός και εξαίρεση μεταβατικών στρώσεων</label>
+      <label style="grid-column:1/-1">Αλγόριθμος<select id="trAlg"><option value="walk">Από τη διέλευση του ορίου I<sub>c</sub> (βαθμονομημένος στο CLiq)</option><option value="run">Συνεχής ακολουθία απότομων βημάτων</option></select></label>
+      <label class="chk"><input type="checkbox" id="trCm">ΔI<sub>c</sub> ανά cm βάθους (ανεξάρτητα από το βήμα μέτρησης, CLiq)</label>
       <label>I<sub>c</sub> ελάχιστο<input type="number" id="trLo" step="0.05" value="1.70"></label>
       <label>I<sub>c</sub> μέγιστο<input type="number" id="trHi" step="0.05" value="3.00"></label>
       <label>ΔI<sub>c</sub> ανά σημείο<input type="number" id="trD" step="0.005" min="0" value="0.010"></label>
       <label>Ελάχιστος αριθμός σημείων<input type="number" id="trN" step="1" min="2" value="6"></label>
       <div class="sub">Boulanger &amp; Idriss (2014)</div>
-      <label>P<sub>L</sub> για LPI, LSN, S, LDI<select id="PLi"><option value="det" selected>Ντετερμινιστικό (≈ 16 %)</option><option value="15">15 %</option><option value="50">50 %</option></select></label>
+      <label>P<sub>L</sub> για LPI, LSN, S, LDI<select id="PLi"><option value="det" selected>Ντετερμινιστικό (≈ 16 %)</option><option value="15">15 %</option><option value="16">16 %</option><option value="50">50 %</option></select></label>
       <label>C<sub>FC</sub><input type="number" id="CFC" step="0.01" value="0"></label>
+      <label class="chk"><input type="checkbox" id="qcQ1N">q<sub>c</sub> αντί για q<sub>t</sub> στον q<sub>c1N</sub> (CLiq)</label>
       <div class="sub">Youd et al. (2001), Robertson &amp; Wride (1998)</div>
       <label class="chk"><input type="checkbox" id="Ksig" checked>Συντελεστής K<sub>σ</sub> (Hynes &amp; Olsen 1999)</label>
       <label class="chk"><input type="checkbox" id="loose" checked>K<sub>c</sub> = 1 για 1.64 &lt; I<sub>c</sub> &lt; 2.36 και F &lt; 0.5 % (χαλαρή καθαρή άμμος)</label>
       <div class="sub">LSN και καθίζηση</div>
+      <label style="grid-column:1/-1">ε<sub>v</sub> (LSN, καθίζηση)<select id="evM"><option value="zhang">Zhang et al. (2002), καμπύλες</option><option value="yo25">Idriss &amp; Boulanger (2008): 1.5·e<sup>−2.5D<sub>r</sub></sup>·min(0.08, γ<sub>max</sub>), γ<sub>max</sub> ≤ γ<sub>lim</sub></option><option value="yo24">Όπως το CLiq: 1.5·e<sup>−2.4D<sub>r</sub></sup>·min(0.08, γ<sub>max</sub>), χωρίς γ<sub>lim</sub></option></select></label>
       <label>Βάθος ολοκλήρωσης LSN (m)<input type="number" id="lsnZ" step="1" min="1" max="20" value="10"></label>
       <label>Βάρος ε<sub>v</sub>: μηδενισμός στο βάθος (m)<input type="number" id="evW" step="1" min="0" value="18"></label>
       <div class="sub">L<sub>D</sub> και C<sub>R</sub>, Hutabarat &amp; Bray (2022)</div>
@@ -243,9 +251,10 @@
       <label>K<sub>o</sub><input type="number" id="Ko" step="0.05" value="0.5"></label>
       <label>φ'<sub>cs</sub> (°)<input type="number" id="phics" step="1" value="33"></label>
       <label>N<sub>kt</sub><input type="number" id="Nkt" step="1" value="15"></label>
+      <label>Ελάχιστο πάχος στρώσης z<sub>A</sub>, z<sub>B</sub> (m)<input type="number" id="minThk" step="0.05" min="0.01" value="0.25"></label>
     </div>
     <div class="btns"><button type="button" class="btn" id="bDef">Επαναφορά προεπιλογών</button></div>
-    <p class="note">Όλες οι τιμές είναι προσυμπληρωμένες με τις προεπιλογές της εφαρμογής και μπορούν να τροποποιηθούν. Ελάχιστο γ = 1.4γ<sub>w</sub>· βάρος ε<sub>v</sub> = 1 − z/18 (Cetin et al. 2009, 0 = χωρίς βάρος)· P<sub>L</sub> = 50 % για τη r<sub>u</sub> του L<sub>D</sub> (Hutabarat &amp; Bray 2022)· K<sub>o</sub> = 0.5, φ'<sub>cs</sub> = 33°, N<sub>kt</sub> = 15. Ο LPI ολοκληρώνεται έως 20 m.</p>
+    <p class="note">Όλες οι τιμές είναι προσυμπληρωμένες με το επιλεγμένο σύνολο παραμέτρων και μπορούν να τροποποιηθούν· τότε το σύνολο γίνεται «Προσαρμοσμένο». Ελάχιστο γ = 1.4γ<sub>w</sub>. Ο LPI ολοκληρώνεται έως 20 m.</p>
   </div>
 </div>
 
@@ -279,7 +288,7 @@
     </div>
     <div class="idx" style="margin-top:14px">
       <div>
-        <div class="m">Καθίζηση λόγω επαναστερεοποίησης · Zhang et al. (2002)</div>
+        <div class="m" id="sLab">Καθίζηση λόγω επαναστερεοποίησης · Zhang et al. (2002)</div>
         <div class="pair">
           <div><div class="k y">Youd et al. (2001)</div><div class="v" id="sY">–</div><div class="s">cm</div></div>
           <div><div class="k b">Boulanger &amp; Idriss (2014)</div><div class="v" id="sB">–</div><div class="s">cm</div></div>
@@ -381,6 +390,7 @@
     <li>Boulanger, R.W., Idriss, I.M. (2014). <i>CPT and SPT based liquefaction triggering procedures</i>. Report No. UCD/CGM-14/01, Center for Geotechnical Modeling, University of California, Davis, 134 pp.</li>
     <li>Cetin, K.O., Bilge, H.T., Wu, J., Kammerer, A.M., Seed, R.B. (2009). Probabilistic model for the assessment of cyclically induced reconsolidation (volumetric) settlements. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 135(3), 387–398.</li>
     <li>GeoLogismiki (2018). <i>CLiq User’s Manual</i>. GeoLogismiki, Serres, Greece.</li>
+    <li>GeoLogismiki (2026). <i>CLiq v3.6.2.3 — CPT Liquefaction Assessment Software</i>. GeoLogismiki, Serres, Greece.</li>
     <li>Hutabarat, D., Bray, J.D. (2021a). Effective stress analysis of liquefiable sites to estimate the severity of sediment ejecta. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 147(5), 04021024.</li>
     <li>Hutabarat, D., Bray, J.D. (2021b). Seismic response characteristics of liquefiable sites with and without sediment ejecta manifestation. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 147(6), 04021040.</li>
     <li>Hutabarat, D., Bray, J.D. (2022). Estimating the severity of liquefaction ejecta using the cone penetration test. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 148(3), 04021195.</li>
@@ -407,7 +417,7 @@
     <li>Zhang, G., Robertson, P.K., Brachman, R.W.I. (2004). Estimating liquefaction-induced lateral displacements using the standard penetration test or cone penetration test. <i>Journal of Geotechnical and Geoenvironmental Engineering</i>, ASCE, 130(8), 861–871.</li>
     <li>Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωλογικοί Κίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις. <a href="http://dx.doi.org/10.57713/kallipos-96" target="_blank" rel="noopener">http://dx.doi.org/10.57713/kallipos-96</a></li>
   </ol>
-  <p class="note">Youd et al. (2001): [25] — I<sub>c</sub>, C<sub>Q</sub>, K<sub>c</sub> κατά [19], K<sub>σ</sub> κατά [7]. Boulanger &amp; Idriss (2014): [1], [8]. CSR: [20]. I<sub>c</sub>, Q<sub>tn</sub> (B&amp;I, L<sub>D</sub>, C<sub>R</sub>): [13]· I<sub>B</sub>: [16]· ταξινόμηση SBT: [18], [15], [12]· φαινόμενο βάρος και k<sub>v</sub>: [17]· μεταβατικές στρώσεις: [14], [17]. LPI: [10], κατάταξη LPI: [11]. LSN και καθίζηση: [26], [9], [23], [22]· βάρος ε<sub>v</sub>: [2]. Πλευρική εξάπλωση: [27], [24], [8]. L<sub>D</sub>, C<sub>R</sub>: [6], [4], [5]· r<sub>u</sub>: [21]. Προεπιλεγμένες ρυθμίσεις: [3].</p>
+  <p class="note">Youd et al. (2001): [26] — I<sub>c</sub>, C<sub>Q</sub>, K<sub>c</sub> κατά [20], K<sub>σ</sub> κατά [8]. Boulanger &amp; Idriss (2014): [1], [9]. CSR: [21]. I<sub>c</sub>, Q<sub>tn</sub> (B&amp;I, L<sub>D</sub>, C<sub>R</sub>): [14]· I<sub>B</sub>: [17]· ταξινόμηση SBT: [19], [16], [13]· φαινόμενο βάρος και k<sub>v</sub>: [18]· μεταβατικές στρώσεις: [15], [18]. LPI: [11], κατάταξη LPI: [12]. LSN και καθίζηση: [27], [10], [25], [9], [24], [23]· βάρος ε<sub>v</sub>: [2]. Πλευρική εξάπλωση: [28], [25], [9]. L<sub>D</sub>, C<sub>R</sub>: [7], [5], [6]· r<sub>u</sub>: [22]. Σύνολο παραμέτρων «CLiq»: [3], [4].</p>
 </div>
 
 <div class="disc" style="margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fafafa;color:var(--muted);font-size:12.5px;line-height:1.55">
@@ -513,7 +523,7 @@ const LQ = (function () {
   function dqBI(qc1N, FC) { return (11.9 + qc1N / 14.6) * exp(1.63 - 9.7 / (FC + 2) - pow(15.7 / (FC + 2), 2)); }
   /* iterate CN - qc1Ncs */
   function qc1NcsBI(qt, sve0, Pa, FC) {
-    const qtN = qt / Pa;
+    const qtN = qt / Pa;                                  // qt, or qc when P.qcQ1N (CLiq)
     let qcs = qtN, CN = 1, m = 0, q1 = 0, dq = 0;
     for (let k = 0; k < 200; k++) {
       const ql = Math.min(254, Math.max(21, qcs));
@@ -607,6 +617,38 @@ const LQ = (function () {
     close(n - 1);
   }
 
+  /* Transition zones, algorithm calibrated on CLiq v3.6 output: from every crossing of the Ic cut-off,
+     walk away on both sides while Ic keeps the same direction with |dIc| > d and stays in [lo, hi];
+     the zone is excluded when it spans >= n points. With perCm, d is per cm of depth (d x spacing/0.01 m). */
+  function markTransitionsWalk(R, P) {
+    const T = P.trans, n = R.length, cut = P.IcCut;
+    const ic = i => Number.isFinite(R[i].Ic9) ? R[i].Ic9 : 4;
+    const inR = i => ic(i) >= T.lo && ic(i) <= T.hi;
+    let d = T.d;
+    if (T.perCm && n > 2) { const s = []; for (let i = 1; i < n; i++) s.push(R[i].z - R[i - 1].z); s.sort((x, y) => x - y); d = T.d * s[Math.floor(s.length / 2)] / 0.01; }
+    for (let i = 0; i < n - 1; i++) {
+      const a = ic(i), b = ic(i + 1);
+      if ((a >= cut) === (b >= cut)) continue;
+      const sg = Math.sign(b - a), seg = [];
+      for (let j = i + 1; j < n && inR(j); j++) { seg.push(j); if (!(j < n - 1 && Math.sign(ic(j + 1) - ic(j)) === sg && Math.abs(ic(j + 1) - ic(j)) > d)) break; }
+      for (let j = i; j >= 0 && inR(j); j--) { seg.push(j); if (!(j > 0 && Math.sign(ic(j) - ic(j - 1)) === sg && Math.abs(ic(j) - ic(j - 1)) > d)) break; }
+      if (seg.length >= T.n) for (const k of seg) R[k].trans = true;
+    }
+  }
+
+  /* volumetric strain, Yoshimine et al. (2006) form of Zhang et al. (2002) [%]:
+     eps_v = 1.5 exp(-k Dr) min(0.08, gamma_max), Dr = 0.478 qc1Ncs^0.264 - 1.063, F_alpha = 0.032 + 4.7Dr - 6Dr^2;
+     k = 2.5 with gamma_max limited by gamma_lim (Idriss & Boulanger 2008, Eqs. as in gmaxYo);
+     k = 2.4 without gamma_lim reproduces CLiq v3.6 exactly */
+  function evYo(FS, qcs, k, lim) {
+    if (!Number.isFinite(FS) || FS >= 2 || !Number.isFinite(qcs)) return 0;
+    const Dr = Math.min(1, Math.max(0, 0.478 * pow(Math.max(qcs, 0), 0.264) - 1.063));
+    let g;
+    if (lim) g = gmaxYo(FS, qcs).gmax;
+    else { const Fa = 0.032 + 4.7 * Dr - 6.0 * Dr * Dr; g = FS <= Fa ? Infinity : 0.035 * (1 - Fa) * (2 - FS) / (FS - Fa); }
+    return 100 * 1.5 * exp(-k * Dr) * Math.min(0.08, g);
+  }
+
   /* maximum shear strain, Yoshimine et al. (2006) as given by Idriss & Boulanger (2008), decimal */
   function gmaxYo(FS, qcs) {
     if (!Number.isFinite(FS) || FS >= 2 || !Number.isFinite(qcs)) return { gmax: 0, Fa: NaN, glim: NaN };
@@ -649,16 +691,27 @@ const LQ = (function () {
   function run(data, P) {
     const Pa = P.Pa, gw = P.gw, a = P.a;
     const N = data.length;
+    if (P.avg3 && N > 2) {                              // CLiq: 'Average results interval: 3' (centred 3-point mean of qc, fs, u2)
+      const m3 = (i, k) => { let s = 0, c = 0; for (let j = Math.max(0, i - 1); j <= Math.min(N - 1, i + 1); j++) { s += +data[j][k] || 0; c++; } return s / c; };
+      data = data.map((d, i) => ({ z: d.z, qc: m3(i, 'qc'), fs: m3(i, 'fs'), u2: m3(i, 'u2') }));
+    }
     const R = [];
-    /* interval boundaries (sample represents [top, bot]); first interval extended to surface */
+    /* interval boundaries (sample represents [top, bot]); first interval extended to surface,
+       unless the sounding starts deeper than 3 sampling steps (pre-drilled / hand-augered top):
+       then the zone above is not analysed and carries the constant unit weight (CLiq: default gamma) */
+    const hs = []; for (let i = 1; i < N; i++) hs.push(data[i].z - data[i - 1].z); hs.sort((x, y) => x - y);
+    const h0 = hs.length ? hs[Math.floor(hs.length / 2)] : 0.01;
+    const pre = P.topAtFirst ? data[0].z : (N > 1 && data[0].z > 3 * h0 ? data[0].z - h0 / 2 : 0);   // CLiq: integration starts at the first reading
     for (let i = 0; i < N; i++) {
       const z = data[i].z;
-      const top = i === 0 ? 0 : (data[i - 1].z + z) / 2;
+      const top = i === 0 ? pre : (data[i - 1].z + z) / 2;
       const bot = i === N - 1 ? z + (N > 1 ? (z - data[i - 1].z) / 2 : 0.01) : (z + data[i + 1].z) / 2;
       R.push({ z, top, bot, dz: bot - top, qc: data[i].qc, fs: data[i].fs, u2: data[i].u2 || 0 });
     }
     /* stresses */
-    let sv = 0, svS = 0, zPrev = 0;
+    const deep = N > 1 && data[0].z > 3 * h0;            // pre-drilled top: constant gamma above the first reading
+    let sv = 0, svS = 0, zPrev = 0;                      // otherwise the first reading's gamma applies from the surface
+    if (deep) { sv = svS = P.gConst * pre; zPrev = pre; }
     for (const r of R) {
       r.qt = r.qc * 1000 + r.u2 * (1 - a);              // kPa
       r.Rf = r.qt > 0 ? r.fs / r.qt * 100 : NaN;
@@ -683,10 +736,13 @@ const LQ = (function () {
       /* SBT, Robertson (2009) & Robertson (2016) */
       r.s9 = rob09(r.qt, r.fs, r.sv, r.sve0, Pa, P.cnCap);
       r.Ic9 = r.s9 ? r.s9.Ic : NaN; r.IB = r.s9 ? r.s9.IB : NaN;
+      if (!r.s9 && r.qt - r.sv > 0 && r.sve0 > 0) {      // fs <= 0: IB with F -> 0.001 % and n = 1 (for C_R only; such readings are not classified)
+        const Q1 = ((r.qt - r.sv) / Pa) * cn(Pa / r.sve0, P.cnCap); r.IB = 100 * (Q1 + 10) / (Q1 * 0.001 + 70);
+      }
       r.sbt = sbt10(r.qt, r.fs);
       r.trans = false;
     }
-    markTransitions(R, P);
+    if (P.trans && P.trans.on && P.trans.alg === 'walk') markTransitionsWalk(R, P); else markTransitions(R, P);
     for (const r of R) {
       const s9 = r.s9;
       r.belowW = r.z > P.gwt;
@@ -694,7 +750,7 @@ const LQ = (function () {
       const B = { ok: false };
       if (s9) {
         B.FC = fcBI(s9.Ic, P.CFC);
-        Object.assign(B, qc1NcsBI(r.qt, r.sve0, Pa, B.FC));
+        Object.assign(B, qc1NcsBI(P.qcQ1N ? r.qc * 1000 : r.qt, r.sve0, Pa, B.FC));
         B.rd = rdBI(r.z, P.Mw);
         B.CSR = 0.65 * (r.sv / r.sve) * P.amax * B.rd;
         Object.assign(B, msfBI(P.Mw, B.qc1Ncs));
@@ -737,7 +793,7 @@ const LQ = (function () {
         const FS = M.FS;
         M.Fw = FS < 1 ? 1 - FS : 0;
         const qcs = M.qc1Ncs;
-        M.ev = (Number.isFinite(FS) && r.belowW) ? evZhang(FS, qcs) : 0;   // %
+        M.ev = (Number.isFinite(FS) && r.belowW) ? (key === 'B' && P.evM === 'yo25' ? evYo(FS, qcs, 2.5, true) : key === 'B' && P.evM === 'yo24' ? evYo(FS, qcs, 2.4) : evZhang(FS, qcs)) : 0;   // %
         M.wev = P.evW > 0 ? Math.max(0, 1 - r.z / P.evW) : 1;            // Cetin et al. (2009) depth weighting (optional)
         const evw = M.ev * M.wev;
         /* clip interval to [0, zmax] */
@@ -766,13 +822,13 @@ const LQ = (function () {
 
     /* ---- LD and CR (Hutabarat & Bray 2022), with B&I 2014 at PL_LD ---- */
     const minT = P.minThk;
-    // zA: top of shallowest layer below GWL with Ic < 2.6 and thickness >= 0.25 m
-    let zA = null;
+    // zA: top of shallowest layer below GWL with Ic < 2.6 and thickness >= minThk (0.25 m H&B 2022; 0.30 m CLiq)
+    let zA = null, zAz = null;
     { let start = null;
       for (let i = 0; i < R.length; i++) {
         const r = R[i];
-        const sand = r.belowW && r.Ic9 < 2.6;
-        if (sand) { if (start === null) start = i; const top = Math.max(R[start].top, P.gwt); if (r.bot - top >= minT - 1e-9) { zA = top; break; } }
+        const sand = (r.z >= P.gwt) && r.Ic9 < 2.6;
+        if (sand) { if (start === null) start = i; const top = Math.max(R[start].top, P.gwt); if (r.bot - top >= minT - 1e-9) { zA = top; zAz = R[start].z; break; } }
         else start = null;
       } }
     let zB = null;
@@ -800,9 +856,10 @@ const LQ = (function () {
           if (ex > 0) r.dLD = gw * r.kr * ex * (b - t);
         }
         const tc = Math.max(r.top, 0), bc = Math.min(r.bot, zA);
-        if (bc > tc) {
-          r.su = r.IB > 22 ? P.Ko * r.sve * Math.tan(P.phics * Math.PI / 180) : Math.max(0, r.qt - r.sv) / P.Nkt;
-          r.dCR = r.su * (bc - tc);
+        const inCrust = r.z < zAz;          // CLiq: sum over readings above the first reading of the zA layer
+        if (inCrust) {
+          r.su = (r.IB > 22 || !Number.isFinite(r.IB)) ? P.Ko * r.sve * Math.tan(P.phics * Math.PI / 180) : Math.max(0, r.qt - r.sv) / P.Nkt;   // fs <= 0 (IB undefined): sand-like
+          r.dCR = r.su * r.dz;
         }
       }
       LD += r.dLD; CR += r.dCR;
@@ -811,7 +868,7 @@ const LQ = (function () {
     return { R, Y: IY, B: IBx, zA, zB, LD, CR, cls, outOfChart: CR > 250 || LD > 250 };
   }
 
-  return { run, invPhi, rob09, sbt10, rw98, rdBI, fcBI, dqBI, qc1NcsBI, msfBI, ksBI, crrBI, rdLW, msfY, kcY, crrY, ksY, evZhang, evCurve, ruTY, gmaxYo, markTransitions, kvOf, KCS, LINES, lineAt, ldcrClass, CLS };
+  return { run, evYo, markTransitionsWalk, invPhi, rob09, sbt10, rw98, rdBI, fcBI, dqBI, qc1NcsBI, msfBI, ksBI, crrBI, rdLW, msfY, kcY, crrY, ksY, evZhang, evCurve, ruTY, gmaxYo, markTransitions, kvOf, KCS, LINES, lineAt, ldcrClass, CLS };
 })();
 if (typeof module !== 'undefined') module.exports = LQ;
 
@@ -947,9 +1004,9 @@ function readP() {
     gwt0: v('gwt0'), gwt: v('gwt'), amax: v('amax'), Mw: v('Mw'),
     PLi: pli === 'det' ? null : parseFloat(pli), PLld: v('PLld'), CFC: v('CFC'), IcCut: v('IcCut'),
     Ksig: $('Ksig').checked, looseSand: $('loose').checked,
-    zmax: 20, minThk: 0.25, zBmax: 15, Ko: v('Ko'), phics: v('phics'), Nkt: v('Nkt'),
+    zmax: 20, minThk: v('minThk'), zBmax: 15, topAtFirst: $('preset').value === 'cliq' || ($('preset').value === 'custom' && $('avg3').checked), avg3: $('avg3').checked, qcQ1N: $('qcQ1N').checked, evM: $('evM').value, Ko: v('Ko'), phics: v('phics'), Nkt: v('Nkt'),
     cnCap: v('cnCap'), gMin: v('gmin') / GW, svStep: true, evW: v('evW'), lsnZ: v('lsnZ'),
-    trans: { on: $('trOn').checked, lo: v('trLo'), hi: v('trHi'), d: v('trD'), n: Math.round(v('trN')) },
+    trans: { on: $('trOn').checked, lo: v('trLo'), hi: v('trHi'), d: v('trD'), n: Math.round(v('trN')), alg: $('trAlg').value, perCm: $('trCm').checked },
     zDef: v('zDef'), latMode: $('latMode').value, S: v('Sl'), L: v('Lf'), H: v('Hf'), ign2H: $('ign2H').checked
   };
 }
@@ -962,6 +1019,7 @@ function checkP(p) {
   if (!p.gAuto && !(p.gConst > GW)) e.push('γ > γ<sub>w</sub>');
   if (!(p.PLld > 0 && p.PLld < 100)) e.push('0 < P<sub>L</sub> < 100');
   if (!(p.IcCut > 1)) e.push('όριο I<sub>c</sub>');
+  if (!(p.minThk > 0)) e.push('ελάχιστο πάχος στρώσης > 0');
   if (!(p.Ko > 0) || !(p.phics > 0 && p.phics < 60) || !(p.Nkt > 0)) e.push('K<sub>o</sub>, φ\'<sub>cs</sub>, N<sub>kt</sub>');
   if (!Number.isFinite(p.CFC)) e.push('C<sub>FC</sub>');
   if (!(p.zDef > 0)) e.push('βάθος ολοκλήρωσης > 0');
@@ -985,7 +1043,7 @@ function compute() {
   const nBad = RES.R.filter(r => !r.B.ok).length;
   if (nBad) warn.push(`${nBad} σημεία με q<sub>t</sub> ≤ σ<sub>v</sub>, f<sub>s</sub> = 0 ή σ'<sub>v</sub> ≤ 0 δεν ταξινομούνται και θεωρούνται μη ρευστοποιήσιμα.`);
   if (P.gwt > P.gwt0 + 1e-9) warn.push('Η στάθμη νερού κατά τον σεισμό είναι βαθύτερη από τη στάθμη κατά τη δοκιμή.');
-  if (RES.zA === null) warn.push('Δεν εντοπίστηκε στρώση με I<sub>c</sub> &lt; 2.6 και πάχος ≥ 0.25 m κάτω από τη στάθμη νερού· σύμφωνα με τη μέθοδο L<sub>D</sub>–C<sub>R</sub> δεν αναμένεται ανάδυση υλικού.');
+  if (RES.zA === null) warn.push('Δεν εντοπίστηκε στρώση με I<sub>c</sub> &lt; 2.6 και πάχος ≥ ' + P.minThk + ' m κάτω από τη στάθμη νερού· σύμφωνα με τη μέθοδο L<sub>D</sub>–C<sub>R</sub> δεν αναμένεται ανάδυση υλικού.');
   else if (RES.zB >= zEnd - 1e-6 && zEnd < P.zBmax) warn.push(`Τα δεδομένα τελειώνουν στα ${zEnd.toFixed(2)} m, πριν από τα 15 m, χωρίς να βρεθεί στρώση I<sub>c</sub> ≥ 2.6· το z<sub>B</sub> τέθηκε στο τέλος των δεδομένων.`);
   if (P.latMode === 'slope' && (P.S <= 0.2 || P.S >= 3.5)) warn.push(`Η κλίση S = ${P.S} % είναι εκτός του εύρους 0.2–3.5 % της σχέσης Zhang et al. (2004)· η D<sub>H</sub> είναι προέκταση.`);
   if (P.latMode === 'face' && (P.L / P.H <= 4 || P.L / P.H >= 40)) warn.push(`Ο λόγος L/H = ${(P.L / P.H).toFixed(1)} είναι εκτός του εύρους 4–40 της σχέσης Zhang et al. (2004)· η D<sub>H</sub> είναι προέκταση.`);
@@ -1035,6 +1093,7 @@ function renderCards() {
   $('lsnY').textContent = f(R.Y.LSN, 1); $('lsnB').textContent = f(R.B.LSN, 1);
   let c = lpiClass(R.Y.LPI); setCls('lpiYc', c[0], c[1]); c = lpiClass(R.B.LPI); setCls('lpiBc', c[0], c[1]);
   c = lsnClass(R.Y.LSN); setCls('lsnYc', c[0], c[1]); c = lsnClass(R.B.LSN); setCls('lsnBc', c[0], c[1]);
+  $('sLab').innerHTML = 'Καθίζηση λόγω επαναστερεοποίησης · ' + evSrc(true);
   $('sY').textContent = f(R.Y.S * 100, 1); $('sB').textContent = f(R.B.S * 100, 1);
   const dh = M => M.Dh === null ? '–' : f(M.Dh * 100, 0);
   $('dhY').textContent = dh(R.Y); $('dhB').textContent = dh(R.B);
@@ -1102,6 +1161,7 @@ function sbtPanel(Z) {
   s += `<rect x="${ML}" y="${MT}" width="${W}" height="${H}" fill="none" stroke="#9ca3af"/>`;
   return s + '</svg>';
 }
+function evSrc(html) { if (P.evM === 'zhang' || !P.evM) return 'Zhang et al. (2002)'; const y = P.evM === 'yo25'; return html ? 'Youd: Zhang et al. (2002)· B&amp;I: ' + (y ? 'Idriss &amp; Boulanger (2008)' : 'Yoshimine et al. (2006), k = 2.4') : (y ? 'Zhang / I&amp;B 2008' : 'Zhang / Yoshimine'); }
 function renderProfiles() {
   const R = RES.R, Z = Math.max(niceMax(R[R.length - 1].bot), 1);
   const Zp = Math.ceil(R[R.length - 1].bot);
@@ -1123,7 +1183,7 @@ function renderProfiles() {
     panel({ Z: Zp, title: 'I<tspan font-size="8.5" dy="2">c</tspan>', unit: 'R. 2009', x0: 1, x1: 4, vref: [P.IcCut], series: [{ pts: pts(r => r.Ic9), c: COL.ink }], band }),
     panel({ Z: Zp, title: 'CSR, CRR', unit: '–', x0: 0, x1: 0.8, series: [{ pts: pts(r => crr(r.Y)), c: COL.y }, { pts: pts(r => crr(r.B)), c: COL.b }, { pts: pts(r => csr(r.Y)), c: COL.y, dash: '4 3' }, { pts: pts(r => csr(r.B)), c: COL.b, dash: '4 3' }], band }),
     panel({ Z: Zp, title: 'FS<tspan font-size="8.5" dy="2">L</tspan>', unit: '–', x0: 0, x1: 2, vref: [1], series: [{ pts: pts(r => fsv(r.Y)), c: COL.y }, { pts: pts(r => fsv(r.B)), c: COL.b }], band }),
-    panel({ Z: Zp, title: 'ε<tspan font-size="8.5" dy="2">v</tspan>', unit: '% · Zhang et al. (2002)', x0: 0, x1: evMax, series: [{ pts: pts(r => r.belowW ? r.Y.ev : NaN), c: COL.y }, { pts: pts(r => r.belowW ? r.B.ev : NaN), c: COL.b }], band }),
+    panel({ Z: Zp, title: 'ε<tspan font-size="8.5" dy="2">v</tspan>', unit: '% · ' + evSrc(false), x0: 0, x1: evMax, series: [{ pts: pts(r => r.belowW ? r.Y.ev : NaN), c: COL.y }, { pts: pts(r => r.belowW ? r.B.ev : NaN), c: COL.b }], band }),
     panel({ Z: Zp, title: 'γ<tspan font-size="8.5" dy="2">max</tspan>', unit: '% · Yoshimine et al. (2006)', x0: 0, x1: niceMax(Math.max(5, ...R.map(r => 100 * Math.max(r.Y.gmax || 0, r.B.gmax || 0)))), series: [{ pts: pts(r => r.belowW ? 100 * r.Y.gmax : NaN), c: COL.y }, { pts: pts(r => r.belowW ? 100 * r.B.gmax : NaN), c: COL.b }], band }),
     panel({ Z: Zp, title: 'h<tspan font-size="8.5" dy="2">exc</tspan><tspan dy="-2">, h</tspan><tspan font-size="8.5" dy="2">A</tspan>', unit: 'm', x0: 0, x1: hMax, series: [{ pts: [[0, 0], [Zp, Zp]], c: '#6b7280', dash: '4 3' }, { pts: pts(r => r.hexc), c: COL.b }], band }),
     panel({ Z: Zp, title: 'k<tspan font-size="8.5" dy="2">v</tspan><tspan dy="-2">/k</tspan><tspan font-size="8.5" dy="2">cs</tspan>', unit: 'log', log: true, x0: 1e-3, x1: 100, xt: [1e-3, 1e-1, 10], fmt: t => t >= 1 ? String(t) : t.toString(), series: [{ pts: pts(r => r.kr > 0 ? r.kr : NaN), c: COL.ink }], band })
@@ -1200,7 +1260,7 @@ function stepsHTML(r, P, RES, short) {
   h += '<h4 class="b">3. Boulanger &amp; Idriss (2014)</h4>';
   if (B.ok) {
     h += st('Περιεκτικότητα σε λεπτόκοκκα', 'FC = 80(I<sub>c</sub> + C<sub>FC</sub>) − 137,  0 ≤ FC ≤ 100', '', `FC = ${f(B.FC, 1)} %`);
-    h += st('Κανονικοποίηση (επαναληπτικά)', 'm = 1.338 − 0.249 (q<sub>c1Ncs</sub>)<sup>0.264</sup>,  C<sub>N</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>m</sup> ≤ 1.7,  Δq<sub>c1N</sub> = (11.9 + q<sub>c1N</sub>/14.6) exp[1.63 − 9.7/(FC+2) − (15.7/(FC+2))²]', `m = ${f(B.m, 4)}, C<sub>N</sub> = ${f(B.CN, 3)}, q<sub>c1N</sub> = ${f(B.qc1N, 2)}, Δq<sub>c1N</sub> = ${f(B.dq, 2)}`, `q<sub>c1Ncs</sub> = ${f(B.qc1Ncs, 2)}`);
+    h += st('Κανονικοποίηση (επαναληπτικά)', 'm = 1.338 − 0.249 (q<sub>c1Ncs</sub>)<sup>0.264</sup>,  C<sub>N</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>m</sup> ≤ 1.7,  q<sub>c1N</sub> = C<sub>N</sub>' + (P.qcQ1N ? 'q<sub>c</sub>' : 'q<sub>t</sub>') + '/p<sub>a</sub>,  Δq<sub>c1N</sub> = (11.9 + q<sub>c1N</sub>/14.6) exp[1.63 − 9.7/(FC+2) − (15.7/(FC+2))²]', `m = ${f(B.m, 4)}, C<sub>N</sub> = ${f(B.CN, 3)}, q<sub>c1N</sub> = ${f(B.qc1N, 2)}, Δq<sub>c1N</sub> = ${f(B.dq, 2)}`, `q<sub>c1Ncs</sub> = ${f(B.qc1Ncs, 2)}`);
     h += st('Σεισμική φόρτιση', 'r<sub>d</sub> = exp[α(z) + β(z)M],  MSF = 1 + (MSF<sub>max</sub> − 1)(8.64 e<sup>−M/4</sup> − 1.325),  K<sub>σ</sub> = 1 − C<sub>σ</sub> ln(σ\'<sub>v</sub>/p<sub>a</sub>) ≤ 1.1', `r<sub>d</sub> = ${f(B.rd, 4)}, MSF<sub>max</sub> = ${f(B.MSFmax, 3)}, MSF = ${f(B.MSF, 3)}, C<sub>σ</sub> = ${f(B.Csig, 4)}, K<sub>σ</sub> = ${f(B.Ks, 3)}`, `CSR = ${f(B.CSR, 4)}, CSR<sub>7.5,σ'=1</sub> = ${f(B.CSR75, 4)}`);
     const C0 = P.PLi === null ? '−2.80 (ντετερμινιστικό)' : `−2.60 + 0.20·Φ<sup>−1</sup>(${P.PLi / 100}) = ${f(-2.6 + 0.2 * LQ.invPhi(P.PLi / 100), 3)}`;
     h += st('Αντίσταση και συντελεστής ασφαλείας', 'CRR = exp[q/113 + (q/1000)² − (q/140)³ + (q/137)⁴ + C], q = q<sub>c1Ncs</sub>', `C = ${C0}`, `CRR = ${f(B.CRR, 4)} · FS<sub>L</sub> = ${f(B.FS, 3)} ${liqNote}`);
@@ -1209,7 +1269,7 @@ function stepsHTML(r, P, RES, short) {
   h += '<h4>4. Συνεισφορά στους δείκτες LPI και LSN</h4>';
   const w = Math.max(0, 10 - 0.5 * r.z);
   h += st('LPI (Iwasaki et al. 1978)', 'LPI = ∫<sub>0</sub><sup>20</sup> F(z)·w(z) dz,  F = 1 − FS<sub>L</sub> (FS<sub>L</sub> &lt; 1),  w = 10 − 0.5z', `w(z) = ${f(w, 2)}, F<sub>Youd</sub> = ${f(Y.Fw, 3)}, F<sub>B&amp;I</sub> = ${f(B.Fw, 3)}`, `ΔLPI: Youd = ${f(Y.dLPI, 4)}, B&amp;I = ${f(B.dLPI, 4)}`);
-  h += st('LSN (van Ballegooy et al. 2014)', 'LSN = 1000 ∫ ε<sub>v</sub>/z dz,  ε<sub>v</sub> από Zhang et al. (2002)' + (P.evW ? ` × (1 − z/${P.evW})` : ''), `ε<sub>v</sub>: Youd = ${f(Y.ev, 3)} %, B&amp;I = ${f(B.ev, 3)} %` + (P.evW ? ` · βάρος = ${f(B.wev, 3)}` : ''), `ΔLSN: Youd = ${f(Y.dLSN, 4)}, B&amp;I = ${f(B.dLSN, 4)}`);
+  h += st('LSN (van Ballegooy et al. 2014)', 'LSN = 1000 ∫ ε<sub>v</sub>/z dz,  ε<sub>v</sub> από ' + (P.evM === 'zhang' || !P.evM ? 'Zhang et al. (2002)' : 'Zhang et al. (2002) (Youd) και 1.5·e<sup>−' + (P.evM === 'yo24' ? '2.4' : '2.5') + 'D<sub>r</sub></sup>·min(0.08, γ<sub>max</sub>)' + (P.evM === 'yo25' ? ', γ<sub>max</sub> ≤ γ<sub>lim</sub>' : '') + ' (B&amp;I)') + (P.evW ? ` × (1 − z/${P.evW})` : ''), `ε<sub>v</sub>: Youd = ${f(Y.ev, 3)} %, B&amp;I = ${f(B.ev, 3)} %` + (P.evW ? ` · βάρος = ${f(B.wev, 3)}` : ''), `ΔLSN: Youd = ${f(Y.dLSN, 4)}, B&amp;I = ${f(B.dLSN, 4)}`);
   h += '<h4>5. Καθίζηση και πλευρική εξάπλωση (Zhang et al. 2002, 2004)</h4>';
   h += st('Καθίζηση', 'ΔS = ε<sub>v</sub>·Δz (για z ≤ ' + P.zDef + ' m)', `Δz = ${f(Math.max(0, Math.min(P.zDef, r.bot) - Math.max(0, r.top)), 3)} m`, `ΔS: Youd = ${f(Y.dS * 1000, 2)} mm, B&amp;I = ${f(B.dS * 1000, 2)} mm`);
   const gm = M => Number.isFinite(M.Fa) ? `F<sub>α</sub> = ${f(M.Fa, 3)}, γ<sub>lim</sub> = ${f(100 * M.glim, 1)} %, γ<sub>max</sub> = ${f(100 * M.gmax, 2)} %` : `γ<sub>max</sub> = 0 (FS<sub>L</sub> ≥ 2 ή μη ρευστοποιήσιμο)`;
@@ -1308,7 +1368,7 @@ function exercise() {
     const z = rr(3, 12, 0.5), gwt = rr(0.5, 2.5, 0.5), g = rr(17.5, 20, 0.5);
     const qc = rr(2, 12, 0.1), fs = rr(10, 80, 1);
     const u2 = +(GW * (z - gwt)).toFixed(1);
-    const Pp = Object.assign({}, P, { gAuto: false, gConst: g, gMin: 0, gwt0: gwt, gwt, Mw: rr(5.5, 7.5, 0.1), amax: rr(0.15, 0.45, 0.01), PLi: null, trans: { on: false }, svStep: true });
+    const Pp = Object.assign({}, P, { gAuto: false, gConst: g, gMin: 0, gwt0: gwt, gwt, Mw: rr(5.5, 7.5, 0.1), amax: rr(0.15, 0.45, 0.01), PLi: null, trans: { on: false }, svStep: true, avg3: false, qcQ1N: false, topAtFirst: false });
     const data = []; for (let zz = 0.5; zz <= z + 1e-9; zz += 0.5) data.push({ z: +zz.toFixed(2), qc, fs, u2: +(GW * Math.max(0, zz - gwt)).toFixed(1) });
     const R = LQ.run(data, Pp); const r = R.R.find(x => Math.abs(x.z - z) < 1e-6);
     const m = Math.random() < 0.5 ? 'Y' : 'B', M = r[m];
@@ -1347,20 +1407,20 @@ const EQ = [
   ['I<sub>B</sub> (Robertson 2016)', 'I<sub>B</sub> = 100(Q<sub>tn</sub> + 10)/(Q<sub>tn</sub>F + 70)'],
   ['Youd et al. (2001): I<sub>c</sub>, K<sub>c</sub>', 'n = 1· αν I<sub>c</sub> ≤ 2.6 → n = 0.5· αν τότε I<sub>c</sub> > 2.6 → n = 0.7.  C<sub>Q</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ 1.7, q<sub>c1N</sub> ≤ 254.  K<sub>c</sub> = 1 (I<sub>c</sub> ≤ 1.64), αλλιώς K<sub>c</sub> = −0.403I<sub>c</sub>⁴ + 5.581I<sub>c</sub>³ − 21.63I<sub>c</sub>² + 33.75I<sub>c</sub> − 17.88'],
   ['Youd et al. (2001): CRR, r<sub>d</sub>, MSF, K<sub>σ</sub>', 'CRR<sub>7.5</sub> = 0.833 q/1000 + 0.05 (q &lt; 50)· 93(q/1000)³ + 0.08 (50 ≤ q &lt; 160)· q ≥ 160 μη ρευστοποιήσιμο.  r<sub>d</sub> = 1 − 0.00765z (z ≤ 9.15 m), 1.174 − 0.0267z (9.15 &lt; z ≤ 23 m).  MSF = 10<sup>2.24</sup>/M<sub>w</sub><sup>2.56</sup>.  K<sub>σ</sub> = (σ\'<sub>v</sub>/p<sub>a</sub>)<sup>f−1</sup> ≤ 1, f = 1 − 0.005D<sub>r</sub> (0.6–0.8)'],
-  ['Boulanger &amp; Idriss (2014)', 'FC = 80(I<sub>c</sub> + C<sub>FC</sub>) − 137.  q<sub>c1Ncs</sub> = C<sub>N</sub>q<sub>t</sub>/p<sub>a</sub> + Δq<sub>c1N</sub>, C<sub>N</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>m</sup> ≤ 1.7, m = 1.338 − 0.249 q<sub>c1Ncs</sub><sup>0.264</sup> (21 ≤ q<sub>c1Ncs</sub> ≤ 254).  r<sub>d</sub> = exp[α(z) + β(z)M], α = −1.012 − 1.126 sin(z/11.73 + 5.133), β = 0.106 + 0.118 sin(z/11.28 + 5.142).  MSF<sub>max</sub> = 1.09 + (q<sub>c1Ncs</sub>/180)³ ≤ 2.2.  C<sub>σ</sub> = 1/(37.3 − 8.27 q<sub>c1Ncs</sub><sup>0.264</sup>) ≤ 0.3, K<sub>σ</sub> ≤ 1.1.  CRR = exp[q/113 + (q/1000)² − (q/140)³ + (q/137)⁴ − 2.60 + 0.20Φ<sup>−1</sup>(P<sub>L</sub>)]· ντετερμινιστικό: −2.80'],
+  ['Boulanger &amp; Idriss (2014)', 'FC = 80(I<sub>c</sub> + C<sub>FC</sub>) − 137.  q<sub>c1Ncs</sub> = C<sub>N</sub>q<sub>t</sub>/p<sub>a</sub> + Δq<sub>c1N</sub> (στο σύνολο «CLiq»: q<sub>c</sub> αντί για q<sub>t</sub>), C<sub>N</sub> = (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>m</sup> ≤ 1.7, m = 1.338 − 0.249 q<sub>c1Ncs</sub><sup>0.264</sup> (21 ≤ q<sub>c1Ncs</sub> ≤ 254).  r<sub>d</sub> = exp[α(z) + β(z)M], α = −1.012 − 1.126 sin(z/11.73 + 5.133), β = 0.106 + 0.118 sin(z/11.28 + 5.142).  MSF<sub>max</sub> = 1.09 + (q<sub>c1Ncs</sub>/180)³ ≤ 2.2.  C<sub>σ</sub> = 1/(37.3 − 8.27 q<sub>c1Ncs</sub><sup>0.264</sup>) ≤ 0.3, K<sub>σ</sub> ≤ 1.1.  CRR = exp[q/113 + (q/1000)² − (q/140)³ + (q/137)⁴ − 2.60 + 0.20Φ<sup>−1</sup>(P<sub>L</sub>)]· ντετερμινιστικό: −2.80'],
   ['Μη ρευστοποιήσιμα σημεία', 'Πάνω από τη στάθμη νερού του σεισμού ή με I<sub>c</sub> ≥ όριο (2.6): FS<sub>L</sub> = ∞'],
   ['LPI (Iwasaki et al. 1978, 1982)', 'LPI = ∫<sub>0</sub><sup>20</sup> F(z)(10 − 0.5z) dz, F = 1 − FS<sub>L</sub> για FS<sub>L</sub> &lt; 1.  Κλάσεις: 0 πολύ χαμηλό· 0–5 χαμηλό· 5–15 υψηλό· > 15 πολύ υψηλό'],
-  ['LSN (van Ballegooy et al. 2014)', 'LSN = 1000 ∫<sub>0</sub><sup>20</sup> (ε<sub>v</sub>/z) dz, ε<sub>v</sub> (δεκαδικό) από τις καμπύλες Zhang et al. (2002) με q<sub>c1Ncs</sub> και FS<sub>L</sub>.  Κλάσεις (Tonkin &amp; Taylor 2013, όπως στους Hutabarat &amp; Bray 2022): 0–10, 10–20, 20–30, 30–40, > 40'],
-  ['Μεταβατικές στρώσεις', 'Όταν ο κώνος περνά από αμμώδη σε αργιλώδη στρώση (ή αντίστροφα) ο I<sub>c</sub> μεταβάλλεται γρήγορα γύρω από το όριο 2.6 και οι μετρήσεις δεν αντιπροσωπεύουν το έδαφος (Robertson 2009b· Robertson &amp; Cabal 2015). Ένα βήμα μεταξύ διαδοχικών σημείων θεωρείται απότομο όταν και τα δύο σημεία έχουν I<sub>c</sub> στο [I<sub>c,min</sub>, I<sub>c,max</sub>] και |ΔI<sub>c</sub>| > ΔI<sub>c</sub> ανά σημείο. Συνεχόμενα απότομα βήματα με τουλάχιστον τον ελάχιστο αριθμό σημείων, που διασχίζουν το όριο I<sub>c</sub>, αποτελούν μεταβατική στρώση και εξαιρούνται από τον υπολογισμό ρευστοποίησης (FS<sub>L</sub> = ∞). Τα z<sub>A</sub>, z<sub>B</sub>, k<sub>v</sub> και C<sub>R</sub> υπολογίζονται με όλα τα σημεία. Προεπιλογές: 1.7, 3.0, 0.01, 6'],
-  ['Καθίζηση (Zhang et al. 2002)', 'S = Σ ε<sub>v</sub>Δz έως το βάθος ολοκλήρωσης (προεπιλογή 20 m), με ε<sub>v</sub> από τις καμπύλες Zhang et al. (2002) για κάθε μέθοδο. Με βάρος ε<sub>v</sub> = 1 − z/z<sub>w</sub> (Cetin et al. 2009, z<sub>w</sub> = 18 m, προεπιλογή) εφόσον έχει οριστεί. Δεν περιλαμβάνει καθίζηση ξηρών άμμων, ούτε καθίζηση λόγω ανάδυσης υλικού (βλ. L<sub>D</sub>–C<sub>R</sub>)'],
+  ['LSN (van Ballegooy et al. 2014)', 'LSN = 1000 ∫ (ε<sub>v</sub>/z) dz έως το βάθος ολοκλήρωσης LSN, ε<sub>v</sub> (δεκαδικό) από τις καμπύλες Zhang et al. (2002) με q<sub>c1Ncs</sub> και FS<sub>L</sub>· στη μέθοδο B&amp;I προαιρετικά ε<sub>v</sub> = 1.5·exp(−kD<sub>r</sub>)·min(0.08, γ<sub>max</sub>) (Yoshimine et al. 2006· Idriss &amp; Boulanger 2008), με D<sub>r</sub> = 0.478 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.063, F<sub>α</sub> = 0.032 + 4.7D<sub>r</sub> − 6.0D<sub>r</sub>², γ<sub>max</sub> = 0.035(1 − F<sub>α</sub>)(2 − FS)/(FS − F<sub>α</sub>) (γ<sub>max</sub> = 0 για FS ≥ 2). Επιλογή Idriss &amp; Boulanger (2008): k = 2.5 και γ<sub>max</sub> ≤ γ<sub>lim</sub> (βλ. γ<sub>max</sub>)· επιλογή «όπως το CLiq»: k = 2.4 χωρίς γ<sub>lim</sub>.  Κλάσεις (Tonkin &amp; Taylor 2013, όπως στους Hutabarat &amp; Bray 2022): 0–10, 10–20, 20–30, 30–40, > 40'],
+  ['Μεταβατικές στρώσεις', 'Όταν ο κώνος περνά από αμμώδη σε αργιλώδη στρώση (ή αντίστροφα) ο I<sub>c</sub> μεταβάλλεται γρήγορα γύρω από το όριο 2.6 και οι μετρήσεις δεν αντιπροσωπεύουν το έδαφος (Robertson 2009b· Robertson &amp; Cabal 2015). Τα σημεία μεταβατικών στρώσεων εξαιρούνται από τον υπολογισμό ρευστοποίησης (FS<sub>L</sub> = ∞)· τα z<sub>A</sub>, z<sub>B</sub>, k<sub>v</sub> και C<sub>R</sub> υπολογίζονται με όλα τα σημεία. Αλγόριθμος «από τη διέλευση του ορίου»: σε κάθε διέλευση του ορίου I<sub>c</sub> μεταξύ διαδοχικών σημείων, η ζώνη επεκτείνεται προς τα πάνω και προς τα κάτω όσο ο I<sub>c</sub> μεταβάλλεται με την ίδια φορά, με |ΔI<sub>c</sub>| > ΔI<sub>c</sub> ανά σημείο (ή ανά cm βάθους) και I<sub>c</sub> στο [I<sub>c,min</sub>, I<sub>c,max</sub>]· εξαιρείται όταν περιλαμβάνει τουλάχιστον τον ελάχιστο αριθμό σημείων. Αλγόριθμος «συνεχής ακολουθία»: συνεχόμενα βήματα με I<sub>c</sub> στο [I<sub>c,min</sub>, I<sub>c,max</sub>] και |ΔI<sub>c</sub>| > ΔI<sub>c</sub>, με τουλάχιστον τον ελάχιστο αριθμό σημείων, που διασχίζουν το όριο I<sub>c</sub>. Οι προεπιλεγμένες τιμές εξαρτώνται από το σύνολο παραμέτρων'],
+  ['Καθίζηση (Zhang et al. 2002)', 'S = Σ ε<sub>v</sub>Δz έως το βάθος ολοκλήρωσης (προεπιλογή 20 m), με την ίδια ε<sub>v</sub> όπως στο LSN για κάθε μέθοδο. Με βάρος ε<sub>v</sub> = 1 − z/z<sub>w</sub> (Cetin et al. 2009) εφόσον έχει οριστεί z<sub>w</sub> > 0. Δεν περιλαμβάνει καθίζηση ξηρών άμμων, ούτε καθίζηση λόγω ανάδυσης υλικού (βλ. L<sub>D</sub>–C<sub>R</sub>)'],
   ['γ<sub>max</sub> (Yoshimine et al. 2006· Idriss &amp; Boulanger 2008)', 'F<sub>α</sub> = −11.74 + 8.34 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.371 q<sub>c1Ncs</sub><sup>0.528</sup> (q<sub>c1Ncs</sub> ≥ 69· για μικρότερες τιμές F<sub>α</sub> με q<sub>c1Ncs</sub> = 69).  γ<sub>lim</sub> = 1.859(2.163 − 0.478 q<sub>c1Ncs</sub><sup>0.264</sup>)³ ≥ 0.  γ<sub>max</sub> = 0 (FS ≥ 2)· γ<sub>lim</sub> (FS ≤ F<sub>α</sub>)· min[γ<sub>lim</sub>, 0.035(2 − FS)(1 − F<sub>α</sub>)/(FS − F<sub>α</sub>)] (F<sub>α</sub> &lt; FS &lt; 2). Οι εκφράσεις προσεγγίζουν τις καμπύλες Ishihara &amp; Yoshimine (1992) που χρησιμοποίησαν οι Zhang et al. (2004)'],
   ['Πλευρική εξάπλωση (Zhang et al. 2004)', 'LDI = ∫<sub>0</sub><sup>z<sub>max</sub></sup> γ<sub>max</sub> dz (γ<sub>max</sub> δεκαδικό, LDI σε m).  Ήπια κλίση χωρίς ελεύθερη παρειά: D<sub>H</sub> = (S + 0.2)·LDI, 0.2 % &lt; S &lt; 3.5 %.  Οριζόντιο έδαφος με ελεύθερη παρειά: D<sub>H</sub> = 6(L/H)<sup>−0.8</sup>·LDI, 4 &lt; L/H &lt; 40· προαιρετικά αγνοούνται τα βάθη > 2H'],
-  ['r<sub>u</sub> (Tokimatsu &amp; Yoshimi 1983)', 'r<sub>u</sub> = 0.5 + arcsin(2FS<sub>L</sub><sup>−5</sup> − 1)/π για 1 ≤ FS<sub>L</sub> &lt; 3· r<sub>u</sub> = 1 για FS<sub>L</sub> ≤ 1. FS<sub>L</sub> κατά B&amp;I (2014) με P<sub>L</sub> = 50 %'],
+  ['r<sub>u</sub> (Tokimatsu &amp; Yoshimi 1983)', 'r<sub>u</sub> = 0.5 + arcsin(2FS<sub>L</sub><sup>−5</sup> − 1)/π για 1 ≤ FS<sub>L</sub> &lt; 3· r<sub>u</sub> = 1 για FS<sub>L</sub> ≤ 1. FS<sub>L</sub> κατά B&amp;I (2014) με το P<sub>L</sub> του πεδίου «P<sub>L</sub> για FS<sub>L</sub> → r<sub>u</sub>» (Hutabarat &amp; Bray 2022: 50 %)'],
   ['L<sub>D</sub> (Hutabarat &amp; Bray 2022)', 'L<sub>D</sub> = γ<sub>w</sub> ∫<sub>z<sub>A</sub></sub><sup>z<sub>B</sub></sup> (k<sub>v</sub>/k<sub>cs</sub>)(h<sub>exc</sub> − h<sub>A</sub>) dz για h<sub>exc</sub> ≥ h<sub>A</sub>· h<sub>exc</sub> = r<sub>u</sub>σ\'<sub>v</sub>/γ<sub>w</sub>, h<sub>A</sub> = z.  k<sub>v</sub> = 10<sup>0.952 − 3.04 I<sub>c</sub></sup> m/s (Robertson &amp; Cabal 2015), k<sub>cs</sub> = k<sub>v</sub>(I<sub>c</sub> = 1.8) ≈ 3×10<sup>−5</sup> m/s'],
-  ['z<sub>A</sub>, z<sub>B</sub>', 'z<sub>A</sub>: οροφή της πρώτης στρώσης κάτω από τη στάθμη νερού με I<sub>c</sub> &lt; 2.6 και πάχος ≥ 250 mm.  z<sub>B</sub>: οροφή της πρώτης στρώσης μεταξύ z<sub>A</sub> και 15 m με I<sub>c</sub> ≥ 2.6 και πάχος ≥ 250 mm· αλλιώς 15 m'],
-  ['C<sub>R</sub> (Hutabarat &amp; Bray 2022)', 'C<sub>R</sub> = ∫<sub>0</sub><sup>z<sub>A</sub></sup> s<sub>u</sub> dz· s<sub>u</sub> = K<sub>o</sub>σ\'<sub>v</sub> tanφ\'<sub>cs</sub> για I<sub>B</sub> > 22 (K<sub>o</sub> = 0.5, φ\'<sub>cs</sub> = 33°), s<sub>u</sub> = (q<sub>t</sub> − σ<sub>v</sub>)/N<sub>kt</sub> για I<sub>B</sub> ≤ 22 (N<sub>kt</sub> = 15)'],
-  ['Παραδοχές υλοποίησης', 'α) Κάθε σημείο CPT αντιπροσωπεύει το διάστημα έως τα μέσα των γειτονικών σημείων· το πρώτο διάστημα επεκτείνεται έως την επιφάνεια. Η σ<sub>v</sub> υπολογίζεται ως Σ γ<sub>i</sub>(z<sub>i</sub> − z<sub>i−1</sub>). β) LPI: ακριβής ολοκλήρωση της γραμμικής συνάρτησης βάρους σε κάθε διάστημα· LSN και L<sub>D</sub>: κανόνας μέσου σημείου. γ) ε<sub>v</sub>: γραμμική παρεμβολή ως προς FS<sub>L</sub> μεταξύ των καμπυλών Zhang et al. (2002) (FS = 0.5, 0.6, …, 1.3, 2.0), q<sub>c1Ncs</sub> περιορισμένο στο 33–200. δ) r<sub>u</sub> = 0 για FS<sub>L</sub> ≥ 3. ε) Στη μέθοδο Youd, D<sub>r</sub> για τον K<sub>σ</sub>: D<sub>r</sub> = 0.478 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.063 (Idriss &amp; Boulanger 2008). στ) Ο I<sub>c</sub> για B&amp;I, L<sub>D</sub> και C<sub>R</sub> υπολογίζεται κατά Robertson (2009a), με (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ όριο C<sub>N</sub> (προεπιλογή 1.7). ζ) k<sub>v</sub>/k<sub>cs</sub> με I<sub>c</sub> περιορισμένο στο 1.0–3.27 (εύρος της συσχέτισης)'],
-  ['Σημείωση για το CLiq', 'Οι προεπιλογές (εκθέτης n κατά Youd, εξαίρεση χαλαρής άμμου για K<sub>c</sub>, P<sub>L</sub>, C<sub>FC</sub>, όριο C<sub>N</sub> = 1.7, γ<sub>min</sub> = 1.4γ<sub>w</sub>, βάρος ε<sub>v</sub>, LSN έως 10 m) αντιστοιχούν στις ρυθμίσεις του λογισμικού CLiq (GeoLogismiki 2018). Ο αλγόριθμος του CLiq για τις μεταβατικές στρώσεις δεν είναι δημοσιευμένος· ο κανόνας της εφαρμογής συμφωνεί με το 89–97 % των σημείων που εξαιρεί το CLiq στα CPTu της Πηνειάδας. Μικρές διαφορές από το CLiq είναι αναμενόμενες'],
+  ['z<sub>A</sub>, z<sub>B</sub>', 'z<sub>A</sub>: οροφή της πρώτης στρώσης κάτω από τη στάθμη νερού με I<sub>c</sub> &lt; 2.6 και πάχος ≥ ελάχιστο πάχος (Hutabarat &amp; Bray 2022: 0.25 m· σύνολο «CLiq»: 0.30 m).  z<sub>B</sub>: οροφή της πρώτης στρώσης μεταξύ z<sub>A</sub> και 15 m με I<sub>c</sub> ≥ 2.6 και πάχος ≥ ελάχιστο πάχος· αλλιώς 15 m'],
+  ['C<sub>R</sub> (Hutabarat &amp; Bray 2022)', 'C<sub>R</sub> = ∫<sub>0</sub><sup>z<sub>A</sub></sup> s<sub>u</sub> dz, ως άθροισμα s<sub>u</sub>Δz στα σημεία πάνω από το πρώτο σημείο της στρώσης z<sub>A</sub> (όπως το CLiq)· s<sub>u</sub> = K<sub>o</sub>σ\'<sub>v</sub> tanφ\'<sub>cs</sub> για I<sub>B</sub> > 22 ή όταν f<sub>s</sub> = 0, s<sub>u</sub> = (q<sub>t</sub> − σ<sub>v</sub>)/N<sub>kt</sub> για I<sub>B</sub> ≤ 22. Οι K<sub>o</sub>, φ\'<sub>cs</sub>, N<sub>kt</sub> από το σύνολο παραμέτρων (Hutabarat &amp; Bray 2022: 0.5, 33°, 15)'],
+  ['Σύνολα παραμέτρων: CLiq ή βιβλιογραφία', 'Η επιλογή «CLiq v3.6» αναπαράγει τις ρυθμίσεις που διαβάστηκαν από έργα CLiq (B&amp;I 2014): κεντρικός μέσος όρος 3 σημείων στα q<sub>c</sub>, f<sub>s</sub>, u<sub>2</sub>· C<sub>N</sub> ≤ 1.7 και στον Q<sub>tn</sub> του I<sub>c</sub>· q<sub>c1N</sub> = C<sub>N</sub>q<sub>c</sub>/p<sub>a</sub>· εξαίρεση μεταβατικών στρώσεων (1.7 ≤ I<sub>c</sub> ≤ 3.0, |ΔI<sub>c</sub>| > 0.01 ανά cm, ≥ 4 σημεία, εκατέρωθεν της διέλευσης του ορίου)· ε<sub>v</sub> = 1.5e<sup>−2.4D<sub>r</sub></sup>min(0.08, γ<sub>max</sub>) χωρίς γ<sub>lim</sub>· P<sub>L</sub> = 16 % και για τον L<sub>D</sub>· N<sub>kt</sub> = 14, φ\'<sub>cs</sub> = 32°, ελάχιστο πάχος 0.30 m. Η επιλογή «Βιβλιογραφία» ακολουθεί τις αρχικές δημοσιεύσεις (Robertson 2009· Boulanger &amp; Idriss 2014· Yoshimine et al. 2006· Idriss &amp; Boulanger 2008· Hutabarat &amp; Bray 2022, με P<sub>L</sub> = 50 % για τον L<sub>D</sub>). Ο ακριβής αλγόριθμος μεταβατικών στρώσεων του CLiq δεν είναι δημοσιευμένος· η υλοποίηση συμφωνεί με το CLiq στο ≈ 95 % των σημείων (238 CPT, Kaikoura 2016, Loma Prieta 1989, Chi-Chi 1999).'],
+  ['Παραδοχές υλοποίησης', 'α) Κάθε σημείο CPT αντιπροσωπεύει το διάστημα έως τα μέσα των γειτονικών σημείων· το πρώτο διάστημα επεκτείνεται έως την επιφάνεια, εκτός αν η πρώτη μέτρηση είναι βαθύτερα από 3 βήματα (προδιάτρηση: πάνω από αυτήν σταθερό γ, χωρίς ανάλυση) ή αν εξομαλύνονται οι μετρήσεις (σύνολο «CLiq»: η ολοκλήρωση αρχίζει από την πρώτη μέτρηση). Η σ<sub>v</sub> υπολογίζεται ως Σ γ<sub>i</sub>(z<sub>i</sub> − z<sub>i−1</sub>). β) LPI: ακριβής ολοκλήρωση της γραμμικής συνάρτησης βάρους σε κάθε διάστημα· LSN και L<sub>D</sub>: κανόνας μέσου σημείου. γ) ε<sub>v</sub>: γραμμική παρεμβολή ως προς FS<sub>L</sub> μεταξύ των καμπυλών Zhang et al. (2002) (FS = 0.5, 0.6, …, 1.3, 2.0), q<sub>c1Ncs</sub> περιορισμένο στο 33–200. δ) r<sub>u</sub> = 0 για FS<sub>L</sub> ≥ 3. ε) Στη μέθοδο Youd, D<sub>r</sub> για τον K<sub>σ</sub>: D<sub>r</sub> = 0.478 q<sub>c1Ncs</sub><sup>0.264</sup> − 1.063 (Idriss &amp; Boulanger 2008). στ) Ο I<sub>c</sub> για B&amp;I, L<sub>D</sub> και C<sub>R</sub> υπολογίζεται κατά Robertson (2009a), με (p<sub>a</sub>/σ\'<sub>v0</sub>)<sup>n</sup> ≤ όριο C<sub>N</sub> (προεπιλογή 1.7). ζ) k<sub>v</sub>/k<sub>cs</sub> με I<sub>c</sub> περιορισμένο στο 1.0–3.27 (εύρος της συσχέτισης)'],
 ];
 $('eqt').innerHTML = '<tbody>' + EQ.map(e => `<tr><td>${e[0]}</td><td class="eq">${e[1]}</td></tr>`).join('') + '</tbody>';
 
@@ -1378,8 +1438,28 @@ function setVal(id, v) { $(id).value = v; if ($(id + '_r')) $(id + '_r').value =
   $(id).addEventListener('input', e => { if (e.target.value !== '' && Number.isFinite(+e.target.value)) sync(e.target.value); });
 });
 $('gwLink').addEventListener('change', () => { if ($('gwLink').checked) { setVal('gwt0', $('gwt').value); now(); } });
+const PRESETS = {
+  cliq: { note: 'Ρυθμίσεις όπως στα έργα CLiq v3.6.2.3 που ελέγχθηκαν (B&amp;I 2014): εξομάλυνση 3 σημείων, q<sub>c</sub> στον q<sub>c1N</sub>, μεταβατικές στρώσεις (1.7–3.0, 0.01 ανά cm, ≥ 4 σημεία), ε<sub>v</sub> με e<sup>−2.4D<sub>r</sub></sup>, LSN έως 20 m χωρίς βάρος, N<sub>kt</sub> = 14, φ\'<sub>cs</sub> = 32°, πάχος 0.30 m, P<sub>L</sub> = 16 %.',
+    v: { avg3: true, a: '0.80', IcCut: '2.60', gmode: 'auto', gconst: '19.0', gmin: '13.73', cnCap: '1.7', trOn: true, trAlg: 'walk', trCm: true, trLo: '1.70', trHi: '3.00', trD: '0.010', trN: '4',
+         PLi: '16', CFC: '0', qcQ1N: true, evM: 'yo24', lsnZ: '20', evW: '0', PLld: '16', Ko: '0.5', phics: '32', Nkt: '14', minThk: '0.30' } },
+  lit: { note: 'Παράμετροι όπως στις αρχικές δημοσιεύσεις: Robertson (2009) I<sub>c</sub> χωρίς όριο C<sub>N</sub>, q<sub>t</sub> στον q<sub>c1N</sub> (B&amp;I 2014), χωρίς εξομάλυνση και χωρίς εξαίρεση μεταβατικών στρώσεων, ε<sub>v</sub> κατά Idriss &amp; Boulanger (2008) με e<sup>−2.5D<sub>r</sub></sup> και γ<sub>max</sub> ≤ γ<sub>lim</sub>, LSN έως 20 m, Hutabarat &amp; Bray (2022): P<sub>L</sub> = 50 % για τον L<sub>D</sub>, N<sub>kt</sub> = 15, φ\'<sub>cs</sub> = 33°, πάχος 0.25 m.',
+    v: { avg3: false, a: '0.80', IcCut: '2.60', gmode: 'auto', gconst: '19.0', gmin: '13.73', cnCap: '0', trOn: false, trAlg: 'walk', trCm: true, trLo: '1.70', trHi: '3.00', trD: '0.010', trN: '4',
+         PLi: '16', CFC: '0', qcQ1N: false, evM: 'yo25', lsnZ: '20', evW: '0', PLld: '50', Ko: '0.5', phics: '33', Nkt: '15', minThk: '0.25' } }
+};
+let applyingPreset = false;
+function applyPreset(k) {
+  const p = PRESETS[k];
+  $('presetNote').innerHTML = p ? p.note : 'Οι τιμές έχουν τροποποιηθεί από τον χρήστη.';
+  if (!p) return;
+  applyingPreset = true;
+  for (const [id, val] of Object.entries(p.v)) { const e = $(id); if (!e) continue; if (e.type === 'checkbox') e.checked = val; else e.value = val; }
+  applyingPreset = false;
+}
+$('preset').addEventListener('change', () => { applyPreset($('preset').value); compute(); });
+document.querySelectorAll('.params input, .params select').forEach(e => { if (e.id !== 'preset') e.addEventListener(e.type === 'checkbox' || e.tagName === 'SELECT' ? 'change' : 'input', () => { if (!applyingPreset && $('preset').value !== 'custom') { $('preset').value = 'custom'; $('presetNote').innerHTML = 'Οι τιμές έχουν τροποποιηθεί από τον χρήστη.'; } }); });
+applyPreset('cliq');
 const DEF = [...document.querySelectorAll('.params input, .params select, .sl input, #gwLink')].map(e => [e, e.type === 'checkbox' ? e.checked : e.value]);
-$('bDef').addEventListener('click', () => { DEF.forEach(([e, v]) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; }); latVis(); compute(); });
+$('bDef').addEventListener('click', () => { DEF.forEach(([e, v]) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; }); applyPreset($('preset').value); latVis(); compute(); });
 document.querySelectorAll('.params input, .params select').forEach(e => e.addEventListener(e.type === 'checkbox' || e.tagName === 'SELECT' ? 'change' : 'input', later));
 $('bCalc').addEventListener('click', () => { loadFromText(); SEL = -1; compute(); });
 ['uz', 'uqc', 'ufs', 'uu2'].forEach(i => $(i).addEventListener('change', () => { loadFromText(); compute(); }));
