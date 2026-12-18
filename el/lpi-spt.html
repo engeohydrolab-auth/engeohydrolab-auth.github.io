@@ -95,6 +95,30 @@
 </style>
 </head>
 <body>
+<style>#pwg{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2328}
+#pwg form{width:100%;max-width:380px;border:1px solid #e5e7eb;border-radius:12px;padding:22px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+#pwg h2{margin:0 0 8px;font-size:20px;font-weight:600;text-transform:none;letter-spacing:normal;color:#1f2328;line-height:1.3}#pwg p{margin:0 0 14px;font-size:15px;line-height:1.5;color:#4b5563}
+#pwg label{display:block;font-size:14px;margin:0 0 6px;color:#374151;text-transform:none;letter-spacing:normal}
+#pwg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px}
+#pwg input:focus{outline:2px solid #1f6fd1;outline-offset:1px}
+#pwg .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+#pwg button{font:inherit;font-size:15px;padding:10px 16px;min-height:42px;border:0;border-radius:8px;background:#1f2328;color:#fff;cursor:pointer}
+#pwg .sec{background:#fff;color:#1f2328;border:1px solid #e5e7eb}
+#pwg a{font-size:14px;color:#1f6fd1}#pwg .err{color:#b42318;font-size:14px;margin:10px 0 0;min-height:1.2em}</style><div id="pwg"><form id="pwf" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="pwt"><h2 id="pwt">Πρόσβαση με κωδικό</h2><p>Η εφαρμογή είναι υπό κατασκευή. Πληκτρολογήστε τον κωδικό πρόσβασης για να συνεχίσετε.</p><label for="pwi">Κωδικός πρόσβασης</label><input id="pwi" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required><div class="row"><button type="submit">Είσοδος</button><a href="../index.html#el">Επιστροφή στην αρχική σελίδα</a></div><p class="err" id="pwe" role="alert" aria-live="assertive"></p></form></div>
+<script>(function(){var H="38dffb82f3185fa1fe375ddeffce5ba357a8810b402f2f2f5f1b6d03052a4222",K="eghl_seis",g=document.getElementById("pwg"),sha=function(s){if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')});
+var K=[],i,j,r=function(n,x){return(x>>>n)|(x<<(32-n))};for(i=2,j=0;j<64;i++){for(var p=2,ok=1;p*p<=i;p++)if(i%p==0){ok=0;break}if(ok)K[j++]=(Math.pow(i,1/3)%1*4294967296)|0}
+var h=[1779033703,-1150833019,1013904242,-1521486534,1359893119,-1694144372,528734635,1541459225],b=unescape(encodeURIComponent(s)),l=b.length*8,w=[];
+for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);w[b.length>>2]|=0x80<<(24-(b.length%4)*8);w[((b.length+8>>6)<<4)+15]=l;
+for(i=0;i<w.length;i+=16){var a=h.slice(0),W=[];for(j=0;j<64;j++){W[j]=j<16?w[i+j]|0:(W[j-16]+(r(7,W[j-15])^r(18,W[j-15])^(W[j-15]>>>3))+W[j-7]+(r(17,W[j-2])^r(19,W[j-2])^(W[j-2]>>>10)))|0;
+var t1=(a[7]+(r(6,a[4])^r(11,a[4])^r(25,a[4]))+((a[4]&a[5])^(~a[4]&a[6]))+K[j]+W[j])|0,t2=((r(2,a[0])^r(13,a[0])^r(22,a[0]))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a);a[4]=(a[4]+t1)|0;a.length=8}
+for(j=0;j<8;j++)h[j]=(h[j]+a[j])|0}
+return Promise.resolve(h.map(function(x){return('00000000'+(x>>>0).toString(16)).slice(-8)}).join(''))};
+function open(){g.parentNode&&g.parentNode.removeChild(g);document.documentElement.style.overflow=""}
+try{if(sessionStorage.getItem(K)===H){open();return}}catch(e){}
+document.documentElement.style.overflow="hidden";var i=document.getElementById("pwi");setTimeout(function(){i.focus()},50);
+document.getElementById("pwf").addEventListener("submit",function(ev){ev.preventDefault();sha(i.value.trim()).then(function(h){if(h===H){try{sessionStorage.setItem(K,H)}catch(e){}open()}else{document.getElementById("pwe").textContent="Λάθος κωδικός. Δοκιμάστε ξανά.";i.select()}})});
+})();</script>
+
 <div class="wrap">
 <header>
   <div>

@@ -38,6 +38,18 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 footer{margin-top:32px;padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 footer p{margin:0 0 8px}
 @media(max-width:760px){header{flex-direction:column-reverse;align-items:flex-start}.logos img{height:60px}.logos img.geo{height:56px}header h1{font-size:21px}.wrap{padding:16px 16px 0}}
+.uc{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;background:#fff4e5;color:#8a4b00;border:1px solid #f5c98a;font-size:12.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+#pwg{position:fixed;inset:0;z-index:1000;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2328}
+#pwg form{width:100%;max-width:380px;border:1px solid #e5e7eb;border-radius:12px;padding:22px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+#pwg h2{margin:0 0 8px;font-size:20px;font-weight:600;text-transform:none;letter-spacing:normal;color:#1f2328;line-height:1.3}#pwg p{margin:0 0 14px;font-size:15px;line-height:1.5;color:#4b5563}
+#pwg label{display:block;font-size:14px;margin:0 0 6px;color:#374151;text-transform:none;letter-spacing:normal}
+#pwg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px}
+#pwg input:focus{outline:2px solid #1f6fd1;outline-offset:1px}
+#pwg .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+#pwg button{font:inherit;font-size:15px;padding:10px 16px;min-height:42px;border:0;border-radius:8px;background:#1f2328;color:#fff;cursor:pointer}
+#pwg .sec{background:#fff;color:#1f2328;border:1px solid #e5e7eb}
+#pwg a{font-size:14px;color:#1f6fd1}#pwg .err{color:#b42318;font-size:14px;margin:10px 0 0;min-height:1.2em}
+#pwg[hidden]{display:none}
 [data-l]{display:none}
 html[lang=el] [data-l=el],html[lang=en] [data-l=en]{display:revert}
 </style>
@@ -89,7 +101,8 @@ const APPS=[
  ['liquefaction_CPTu','Εκτίμηση δυναμικού ρευστοποίησης (CPTu data)','Liquefaction Potential from CPTu Data','LPI, LSN, δυναμικό ανάδυσης υλικού L<sub>D</sub> και αντίσταση επιφανειακού μη ρευστοποιήσιμου στρώματος C<sub>R</sub> (Hutabarat &amp; Bray), καθίζηση και πλευρική εξάπλωση από δεδομένα CPTu· Youd et al. (2001) και Boulanger &amp; Idriss (2014).','LPI, LSN, ejecta demand L<sub>D</sub> and crust resistance C<sub>R</sub> (Hutabarat &amp; Bray), settlement and lateral spreading from CPTu data; Youd et al. (2001) and Boulanger &amp; Idriss (2014).'],
  ['geostatic-stresses','Υπολογισμός γεωστατικών τάσεων','Geostatic Stresses','Ολικές και ενεργές τάσεις, πίεση πόρων και οριζόντιες τάσεις.','Total and effective stresses, pore water pressure and horizontal stresses.'],
  ['rhrs','Αξιολόγηση επικινδυνότητας βραχοκαταπτώσεων (RHRS)','RHRS · Rockfall Hazard Rating','Rockfall Hazard Rating System (Pierson et al. 1990) σε μονάδες SI· σενάρια παρέμβασης και ιεράρχηση πρανών.','Rockfall Hazard Rating System (Pierson et al. 1990) in SI units; remediation scenarios and ranking of slopes.']];
-const card=(L,a)=>{const g=L==='el',d=a[5]?'el':L,x=(a[5]&&!g)?' (Greek)':'';return `<div class="app" data-l="${L}"><h3>${g?a[1]:a[2]}</h3><p>${g?a[3]:a[4]}</p><div class="links"><a class="open" href="${d}/${a[0]}.html">${g?'Άνοιγμα εφαρμογής':'Open application'+x}</a><a class="pdf" href="${d}/validation/${a[0]}.pdf">${g?'Έκθεση επαλήθευσης (PDF)':'Validation report (PDF)'+x}</a></div></div>`;};
+const LOCK=['lpi-spt','liquefaction_CPTu'];
+const card=(L,a)=>{const g=L==='el',d=a[5]?'el':L,x=(a[5]&&!g)?' (Greek)':'';const lk=LOCK.includes(a[0]);return `<div class="app" data-l="${L}"><h3>${g?a[1]:a[2]}${lk?`<span class="uc">${g?'Υπό κατασκευή':'Under construction'}</span>`:''}</h3><p>${g?a[3]:a[4]}</p><div class="links"><a class="open"${lk?' data-lock="1"':''} href="${d}/${a[0]}.html">${g?'Άνοιγμα εφαρμογής':'Open application'+x}</a><a class="pdf" href="${d}/validation/${a[0]}.pdf">${g?'Έκθεση επαλήθευσης (PDF)':'Validation report (PDF)'+x}</a></div></div>`;};
 const GROUPS={rock:['kinematic-analysis','planar-sliding','wedge-failure','toppling','rhrs'],soil:['geostatic-stresses'],seis:['lpi-spt','liquefaction_CPTu']};
 for(const g in GROUPS)document.getElementById('apps-'+g).innerHTML=GROUPS[g].map(id=>APPS.find(a=>a[0]===id)).map(a=>card('el',a)+card('en',a)).join('');
 const T={el:'Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας · ΑΠΘ',en:'Laboratory of Engineering Geology and Hydrogeology · AUTh'};
@@ -100,6 +113,29 @@ document.getElementById('b-el').onclick=()=>setLang('el',true);
 document.getElementById('b-en').onclick=()=>setLang('en',true);
 const h=location.hash.slice(1);
 setLang(h==='en'||h==='el'?h:((navigator.language||'').toLowerCase().startsWith('el')?'el':'en'),false);
+
+// password dialog for the apps under construction
+(function(){var H="38dffb82f3185fa1fe375ddeffce5ba357a8810b402f2f2f5f1b6d03052a4222",K="eghl_seis",sha=function(s){if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')});
+var K=[],i,j,r=function(n,x){return(x>>>n)|(x<<(32-n))};for(i=2,j=0;j<64;i++){for(var p=2,ok=1;p*p<=i;p++)if(i%p==0){ok=0;break}if(ok)K[j++]=(Math.pow(i,1/3)%1*4294967296)|0}
+var h=[1779033703,-1150833019,1013904242,-1521486534,1359893119,-1694144372,528734635,1541459225],b=unescape(encodeURIComponent(s)),l=b.length*8,w=[];
+for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);w[b.length>>2]|=0x80<<(24-(b.length%4)*8);w[((b.length+8>>6)<<4)+15]=l;
+for(i=0;i<w.length;i+=16){var a=h.slice(0),W=[];for(j=0;j<64;j++){W[j]=j<16?w[i+j]|0:(W[j-16]+(r(7,W[j-15])^r(18,W[j-15])^(W[j-15]>>>3))+W[j-7]+(r(17,W[j-2])^r(19,W[j-2])^(W[j-2]>>>10)))|0;
+var t1=(a[7]+(r(6,a[4])^r(11,a[4])^r(25,a[4]))+((a[4]&a[5])^(~a[4]&a[6]))+K[j]+W[j])|0,t2=((r(2,a[0])^r(13,a[0])^r(22,a[0]))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a);a[4]=(a[4]+t1)|0;a.length=8}
+for(j=0;j<8;j++)h[j]=(h[j]+a[j])|0}
+return Promise.resolve(h.map(function(x){return('00000000'+(x>>>0).toString(16)).slice(-8)}).join(''))},href="",last=null;
+var g=document.createElement("div");g.id="pwg";g.hidden=true;document.body.appendChild(g);
+var TX={"el": {"t": "Πρόσβαση με κωδικό", "p": "Η εφαρμογή είναι υπό κατασκευή. Πληκτρολογήστε τον κωδικό πρόσβασης για να συνεχίσετε.", "l": "Κωδικός πρόσβασης", "b": "Είσοδος", "e": "Λάθος κωδικός. Δοκιμάστε ξανά.", "back": "Επιστροφή στην αρχική σελίδα", "c": "Άκυρο"}, "en": {"t": "Password required", "p": "This application is under construction. Enter the access password to continue.", "l": "Access password", "b": "Enter", "e": "Incorrect password. Please try again.", "back": "Back to the home page", "c": "Cancel"}};
+function close(){g.hidden=true;g.innerHTML="";document.documentElement.style.overflow="";if(last)last.focus()}
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a.open[data-lock]");if(!a)return;
+ try{if(sessionStorage.getItem(K)===H)return}catch(e){}
+ ev.preventDefault();href=a.getAttribute("href");last=a;var L=document.documentElement.lang==="en"?"en":"el",t=TX[L];
+ g.innerHTML='<form id="pwf" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="pwt"><h2 id="pwt">'+t.t+'</h2><p>'+t.p+'</p><label for="pwi">'+t.l+'</label><input id="pwi" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required><div class="row"><button type="submit">'+t.b+'</button><button type="button" class="sec" id="pwc">'+t.c+'</button></div><p class="err" id="pwe" role="alert" aria-live="assertive"></p></form>';
+ g.hidden=false;document.documentElement.style.overflow="hidden";var i=document.getElementById("pwi");i.focus();
+ document.getElementById("pwc").onclick=close;
+ document.getElementById("pwf").addEventListener("submit",function(e){e.preventDefault();sha(i.value.trim()).then(function(h){if(h===H){try{sessionStorage.setItem(K,H)}catch(x){}var u=href;close();location.href=u}else{document.getElementById("pwe").textContent=t.e;i.select()}})});
+});
+g.addEventListener("click",function(e){if(e.target===g)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!g.hidden)close()});
+})();
 }
 </script>
 </body>
