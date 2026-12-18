@@ -1745,7 +1745,6 @@ function exportMulti() {
 /* ---------- 3D model ---------- */
 const FSC = ['#b91c1c', '#ef4444', '#f59e0b', '#84cc16', '#cbd5e1'];
 const ICC = ['#f8a04e', '#fff801', '#449484', '#455382', '#667bb3', '#b5693f'];
-const SEVC = ['#16a34a', '#65a30d', '#d97706', '#c2410c', '#b91c1c'];
 const icClass = v => !Number.isFinite(v) ? -1 : v < 1.31 ? 0 : v < 2.05 ? 1 : v < 2.6 ? 2 : v < 2.95 ? 3 : v < 3.6 ? 4 : 5;
 const fsClass = v => v < 0.75 ? 0 : v < 1 ? 1 : v < 1.25 ? 2 : v < 2 ? 3 : 4;
 function varInfo(v) {
@@ -1754,7 +1753,9 @@ function varInfo(v) {
   if (v === 'fsB' || v === 'fsY') return { kind: 'num', cap: 2, cls: fsClass, classes: MTX.fsCls.map((n, i) => ({ id: i, col: FSC[i], name: n })) };
   const isL = v.startsWith('lpi'), fn = isL ? lpiClass : lsnClass;
   const S_ = isL ? [[0, 'LPI = 0'], [3, '0–5'], [10, '5–15'], [20, '&gt; 15']] : [[5, 'LSN &lt; 10'], [15, '10–20'], [25, '20–30'], [35, '30–40'], [50, '≥ 40']];
-  return { kind: 'plan', fn, classes: S_.map(([x, r]) => { const c = fn(x); return { id: c[1], col: SEVC[c[1]], name: c[0] + ' (' + r + ')' }; }) };
+  // plan-map colours, from low to very high: LSN blue, green, yellow, orange, red · LPI green, yellow, orange, red
+  const PAL = isL ? ['#16a34a', '#facc15', '#f97316', '#dc2626'] : ['#2563eb', '#16a34a', '#facc15', '#f97316', '#dc2626'];
+  return { kind: 'plan', fn, classes: S_.map(([x, r], n) => { const c = fn(x); return { id: c[1], col: PAL[n], name: c[0] + ' (' + r + ')' }; }) };
 }
 function makeM3D(THREE, OrbitControls) {
   const view = $('m3view'), tip = $('m3tip');
