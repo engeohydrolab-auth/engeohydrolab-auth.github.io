@@ -309,12 +309,13 @@ function wedge(p){
     r.NA=(dot(F,e1)*a22-a12*dot(F,e2))/det; r.NB=(a11*dot(F,e2)-a21*dot(F,e1))/det;
     r.Dr=dot(F,sd);
     // single-plane sliding when contact is lost on one plane
-    // single-plane sliding: contact only with plane o; sliding along the tangential component of the resultant
-    const single=(o,c,ph,area,U)=>{const Fs=sub(G,mul(o,U)), N=dot(Fs,o), T=Math.hypot(...sub(Fs,mul(o,N))); r.Ns=N; r.Ts=T; return N>0?(c*area+N*Math.tan(ph*D2R))/T:NaN;};
+    // single-plane sliding: contact only with plane o; sliding along the tangential component of the resultant F = W + E + U_A + U_B
+    // (the water force on the separating plane still acts on the block: Hoek & Bray 1981; SWedge theory manual)
+    const single=(o,c,ph,area)=>{const Fs=F, N=dot(Fs,o), T=Math.hypot(...sub(Fs,mul(o,N))); r.Ns=N; r.Ts=T; return N>0?(c*area+N*Math.tan(ph*D2R))/T:NaN;};
     r.mode='wedge'; r.FShb=r.FS;
     r.FS=(p.cA*r.areaA+p.cB*r.areaB+r.NA*Math.tan(p.phA*D2R)+r.NB*Math.tan(p.phB*D2R))/r.Dr;   // rigorous wedge FS
-    if(r.NA<=0&&r.NB>0){r.mode='B';r.FSw=r.FShb;r.FS=single(oB,p.cB,p.phB,r.areaB,r.UB);if(!Number.isFinite(r.FS))r.mode='none';}
-    else if(r.NB<=0&&r.NA>0){r.mode='A';r.FSw=r.FShb;r.FS=single(oA,p.cA,p.phA,r.areaA,r.UA);if(!Number.isFinite(r.FS))r.mode='none';}
+    if(r.NA<=0&&r.NB>0){r.mode='B';r.FSw=r.FShb;r.FS=single(oB,p.cB,p.phB,r.areaB);if(!Number.isFinite(r.FS))r.mode='none';}
+    else if(r.NB<=0&&r.NA>0){r.mode='A';r.FSw=r.FShb;r.FS=single(oA,p.cA,p.phA,r.areaA);if(!Number.isFinite(r.FS))r.mode='none';}
     else if(r.NA<=0&&r.NB<=0){r.mode='none';r.FSw=r.FShb;r.FS=NaN;}
   }
   return r;
@@ -382,7 +383,7 @@ function update(){
   const w=[];
   if(!r.dayl)w.push('Η γραμμή τομής δεν εξέρχεται στο μέτωπο του πρανούς: δεν σχηματίζεται κινηματικά ελεύθερη σφήνα και ο FS δεν έχει φυσική σημασία.');
   if(!r.upper)w.push('Η γραμμή τομής δεν τέμνει την άνω επιφάνεια του πρανούς· ελέγξτε τη γεωμετρία.');
-  if(r.mode==='A'||r.mode==='B'){const lost=r.mode==='A'?'B':'A';w.push(`Η ορθή δύναμη στο επίπεδο ${lost} είναι αρνητική: η σφήνα χάνει την επαφή με το επίπεδο ${lost} και ολισθαίνει μόνο στο επίπεδο ${r.mode} (ολίσθηση σε ένα επίπεδο). Ο FS που εμφανίζεται αφορά αυτόν τον μηχανισμό· η συνοπτική λύση της σφήνας θα έδινε ${fmt(r.FSw,2)}, τιμή χωρίς φυσική σημασία.`);}
+  if(r.mode==='A'||r.mode==='B'){const lost=r.mode==='A'?'B':'A';w.push(`Η ορθή δύναμη στο επίπεδο ${lost} είναι αρνητική: η σφήνα χάνει την επαφή με το επίπεδο ${lost} και ολισθαίνει μόνο στο επίπεδο ${r.mode} (ολίσθηση σε ένα επίπεδο). Ο FS που εμφανίζεται αφορά αυτόν τον μηχανισμό. Η συνοχή του επιπέδου ${lost} παύει να συνεισφέρει, γι' αυτό ο FS μειώνεται απότομα όταν η σφήνα περνά από την ολίσθηση στη γραμμή τομής στην ολίσθηση σε ένα επίπεδο· η συνοπτική λύση της σφήνας θα έδινε ${fmt(r.FSw,2)}, τιμή χωρίς φυσική σημασία.`);}
   if(p.kh===0&&r.mode==='wedge'&&Math.abs(r.FShb-r.FS)>1e-6*Math.max(1,Math.abs(r.FS)))w.push(`Για αυτή τη γεωμετρία η συνοπτική λύση Hoek &amp; Bray δεν δίνει σωστό πρόσημο σε έναν από τους συντελεστές A, B (δίνει FS = ${fmt(r.FShb,2)}), ενώ η σφήνα ακουμπά και στα δύο επίπεδα. Ο FS που εμφανίζεται προκύπτει από την ακριβή διανυσματική λύση.`);
   if(r.mode==='none')w.push('Αρνητικές ορθές δυνάμεις και στα δύο επίπεδα: η σφήνα αποκολλάται (π.χ. λόγω υψηλών πιέσεων νερού).');
   if(Math.abs(Math.cos(r.th2na*D2R))<0.02||Math.abs(Math.cos(r.th1nb*D2R))<0.02)w.push('Εκφυλισμένη γεωμετρία (θ2.na ή θ1.nb ≈ 90°).');
@@ -471,7 +472,7 @@ function steps(p,r){
       `U<sub>A</sub> = ${fmt(r.UA,0)} kN · U<sub>B</sub> = ${fmt(r.UB,0)} kN · E = ${fmt(r.E,0)} kN`);
   add('Ορθές δυνάμεις με διανυσματική ισορροπία (ολίσθηση κατά τη γραμμή τομής)','W + E + U<sub>A</sub> + U<sub>B</sub> + N<sub>A</sub> + N<sub>B</sub> σε ισορροπία κάθετα στη γραμμή 5 · D = συνιστώσα της συνισταμένης W + E + U<sub>A</sub> + U<sub>B</sub> κατά τη γραμμή 5',
       `D = ${fmt(r.Dr,0)} kN`+(p.kh===0&&r.rw===0?` (= W·sinψ<sub>5</sub>)`:''),
-      `N<sub>A</sub> = ${fmt(r.NA,0)} kN · N<sub>B</sub> = ${fmt(r.NB,0)} kN → ${r.mode==='wedge'?'επαφή και στα δύο επίπεδα · FS = (c<sub>A</sub>·A<sub>A</sub> + c<sub>B</sub>·A<sub>B</sub> + N<sub>A</sub>·tanφ<sub>A</sub> + N<sub>B</sub>·tanφ<sub>B</sub>) / D = '+fmt(r.FS,3):r.mode==='none'?'αποκόλληση':'ολίσθηση μόνο στο επίπεδο '+r.mode+' (N = '+fmt(r.Ns,0)+' kN, διατμητική συνιστώσα T = '+fmt(r.Ts,0)+' kN), FS = (c·A + N·tanφ) / T = '+fmt(r.FS,3)}`);
+      `N<sub>A</sub> = ${fmt(r.NA,0)} kN · N<sub>B</sub> = ${fmt(r.NB,0)} kN → ${r.mode==='wedge'?'επαφή και στα δύο επίπεδα · FS = (c<sub>A</sub>·A<sub>A</sub> + c<sub>B</sub>·A<sub>B</sub> + N<sub>A</sub>·tanφ<sub>A</sub> + N<sub>B</sub>·tanφ<sub>B</sub>) / D = '+fmt(r.FS,3):r.mode==='none'?'αποκόλληση':'ολίσθηση μόνο στο επίπεδο '+r.mode+' (από τη συνισταμένη W + E + U<sub>A</sub> + U<sub>B</sub>: N = '+fmt(r.Ns,0)+' kN, διατμητική συνιστώσα T = '+fmt(r.Ts,0)+' kN), FS = (c·A + N·tanφ) / T = '+fmt(r.FS,3)}`);
   add('Έλεγχος με τον συντελεστή σφήνας (μόνο τριβή, ξηρές συνθήκες, φ<sub>A</sub> = φ<sub>B</sub> = φ)','FS = K·tanφ / tanψ<sub>5</sub> = (A + B)·tanφ, K = (A + B)·tanψ<sub>5</sub> = sinβ / sin(ξ/2)','',`K = ${n(r.K)}`);
   $('steps').innerHTML=S1.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><div class="t">${s.t}</div><div class="f">${s.f}</div>${s.v?`<div class="v">${s.v}</div>`:''}<div class="f r">${s.res}</div></div></div>`).join('')+
     `<p class="note">Οι γωνίες υπολογίζονται με ακρίβεια από τα διανύσματα· στο βιβλίο διαβάζονται από τη στερεογραφική προβολή με ακρίβεια περίπου 1°, γι' αυτό οι τιμές μπορεί να διαφέρουν ελαφρά.</p>`;

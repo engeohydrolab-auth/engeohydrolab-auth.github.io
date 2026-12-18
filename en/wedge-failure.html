@@ -309,12 +309,13 @@ function wedge(p){
     r.NA=(dot(F,e1)*a22-a12*dot(F,e2))/det; r.NB=(a11*dot(F,e2)-a21*dot(F,e1))/det;
     r.Dr=dot(F,sd);
     // single-plane sliding when contact is lost on one plane
-    // single-plane sliding: contact only with plane o; sliding along the tangential component of the resultant
-    const single=(o,c,ph,area,U)=>{const Fs=sub(G,mul(o,U)), N=dot(Fs,o), T=Math.hypot(...sub(Fs,mul(o,N))); r.Ns=N; r.Ts=T; return N>0?(c*area+N*Math.tan(ph*D2R))/T:NaN;};
+    // single-plane sliding: contact only with plane o; sliding along the tangential component of the resultant F = W + E + U_A + U_B
+    // (the water force on the separating plane still acts on the block: Hoek & Bray 1981; SWedge theory manual)
+    const single=(o,c,ph,area)=>{const Fs=F, N=dot(Fs,o), T=Math.hypot(...sub(Fs,mul(o,N))); r.Ns=N; r.Ts=T; return N>0?(c*area+N*Math.tan(ph*D2R))/T:NaN;};
     r.mode='wedge'; r.FShb=r.FS;
     r.FS=(p.cA*r.areaA+p.cB*r.areaB+r.NA*Math.tan(p.phA*D2R)+r.NB*Math.tan(p.phB*D2R))/r.Dr;   // rigorous wedge FS
-    if(r.NA<=0&&r.NB>0){r.mode='B';r.FSw=r.FShb;r.FS=single(oB,p.cB,p.phB,r.areaB,r.UB);if(!Number.isFinite(r.FS))r.mode='none';}
-    else if(r.NB<=0&&r.NA>0){r.mode='A';r.FSw=r.FShb;r.FS=single(oA,p.cA,p.phA,r.areaA,r.UA);if(!Number.isFinite(r.FS))r.mode='none';}
+    if(r.NA<=0&&r.NB>0){r.mode='B';r.FSw=r.FShb;r.FS=single(oB,p.cB,p.phB,r.areaB);if(!Number.isFinite(r.FS))r.mode='none';}
+    else if(r.NB<=0&&r.NA>0){r.mode='A';r.FSw=r.FShb;r.FS=single(oA,p.cA,p.phA,r.areaA);if(!Number.isFinite(r.FS))r.mode='none';}
     else if(r.NA<=0&&r.NB<=0){r.mode='none';r.FSw=r.FShb;r.FS=NaN;}
   }
   return r;
@@ -382,7 +383,7 @@ function update(){
   const w=[];
   if(!r.dayl)w.push('The line of intersection does not daylight in the slope face: no kinematically free wedge is formed and the FS has no physical meaning.');
   if(!r.upper)w.push('The line of intersection does not outcrop on the upper slope surface; check the geometry.');
-  if(r.mode==='A'||r.mode==='B'){const lost=r.mode==='A'?'B':'A';w.push(`The normal force on plane ${lost} is negative: the wedge loses contact with plane ${lost} and slides on plane ${r.mode} only (single-plane sliding). The FS shown refers to this mechanism; the comprehensive wedge solution would give ${fmt(r.FSw,2)}, a value with no physical meaning.`);}
+  if(r.mode==='A'||r.mode==='B'){const lost=r.mode==='A'?'B':'A';w.push(`The normal force on plane ${lost} is negative: the wedge loses contact with plane ${lost} and slides on plane ${r.mode} only (single-plane sliding). The FS shown refers to this mechanism. The cohesion of plane ${lost} no longer contributes, which is why the FS drops abruptly when the wedge changes from sliding along the line of intersection to sliding on one plane; the comprehensive wedge solution would give ${fmt(r.FSw,2)}, a value with no physical meaning.`);}
   if(p.kh===0&&r.mode==='wedge'&&Math.abs(r.FShb-r.FS)>1e-6*Math.max(1,Math.abs(r.FS)))w.push(`For this geometry the Hoek &amp; Bray comprehensive solution gives the wrong sign for one of the factors A, B (it gives FS = ${fmt(r.FShb,2)}), although the wedge rests on both planes. The FS shown comes from the exact vector solution.`);
   if(r.mode==='none')w.push('Negative normal forces on both planes: the wedge lifts off (e.g. due to high water pressures).');
   if(Math.abs(Math.cos(r.th2na*D2R))<0.02||Math.abs(Math.cos(r.th1nb*D2R))<0.02)w.push('Degenerate geometry (θ2.na or θ1.nb ≈ 90°).');
@@ -471,7 +472,7 @@ function steps(p,r){
       `U<sub>A</sub> = ${fmt(r.UA,0)} kN · U<sub>B</sub> = ${fmt(r.UB,0)} kN · E = ${fmt(r.E,0)} kN`);
   add('Normal forces from vector equilibrium (sliding along the line of intersection)','W + E + U<sub>A</sub> + U<sub>B</sub> + N<sub>A</sub> + N<sub>B</sub> in equilibrium normal to line 5 · D = component of the resultant W + E + U<sub>A</sub> + U<sub>B</sub> along line 5',
       `D = ${fmt(r.Dr,0)} kN`+(p.kh===0&&r.rw===0?` (= W·sinψ<sub>5</sub>)`:''),
-      `N<sub>A</sub> = ${fmt(r.NA,0)} kN · N<sub>B</sub> = ${fmt(r.NB,0)} kN → ${r.mode==='wedge'?'contact on both planes · FS = (c<sub>A</sub>·A<sub>A</sub> + c<sub>B</sub>·A<sub>B</sub> + N<sub>A</sub>·tanφ<sub>A</sub> + N<sub>B</sub>·tanφ<sub>B</sub>) / D = '+fmt(r.FS,3):r.mode==='none'?'lift-off':'sliding on plane '+r.mode+' only (N = '+fmt(r.Ns,0)+' kN, shear component T = '+fmt(r.Ts,0)+' kN), FS = (c·A + N·tanφ) / T = '+fmt(r.FS,3)}`);
+      `N<sub>A</sub> = ${fmt(r.NA,0)} kN · N<sub>B</sub> = ${fmt(r.NB,0)} kN → ${r.mode==='wedge'?'contact on both planes · FS = (c<sub>A</sub>·A<sub>A</sub> + c<sub>B</sub>·A<sub>B</sub> + N<sub>A</sub>·tanφ<sub>A</sub> + N<sub>B</sub>·tanφ<sub>B</sub>) / D = '+fmt(r.FS,3):r.mode==='none'?'lift-off':'sliding on plane '+r.mode+' only (from the resultant W + E + U<sub>A</sub> + U<sub>B</sub>: N = '+fmt(r.Ns,0)+' kN, shear component T = '+fmt(r.Ts,0)+' kN), FS = (c·A + N·tanφ) / T = '+fmt(r.FS,3)}`);
   add('Check with the wedge factor (friction only, dry, φ<sub>A</sub> = φ<sub>B</sub> = φ)','FS = K·tanφ / tanψ<sub>5</sub> = (A + B)·tanφ, K = (A + B)·tanψ<sub>5</sub> = sinβ / sin(ξ/2)','',`K = ${n(r.K)}`);
   $('steps').innerHTML=S1.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><div class="t">${s.t}</div><div class="f">${s.f}</div>${s.v?`<div class="v">${s.v}</div>`:''}<div class="f r">${s.res}</div></div></div>`).join('')+
     `<p class="note">The angles are computed exactly from the vectors; in the textbook they are read off the stereonet to about 1°, so the values may differ slightly.</p>`;
