@@ -145,7 +145,33 @@
   .mini{font-size:12px;color:var(--muted)}
   .hint{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
   input[type=file]{font-size:12.5px;max-width:100%}
+  /* ---- multiple tests and 3D ---- */
+  .tset{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .tset select{padding:5px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13px;background:#fff;max-width:100%}
+  #mtbl td{white-space:nowrap}
+  #mtbl th{white-space:normal;vertical-align:bottom;min-width:64px}
+  #mtbl tr.sel td{background:#eef4ff}
+  .m3{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px}
+  @media(max-width:980px){.m3{grid-template-columns:minmax(0,1fr)}}
+  #m3view{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:linear-gradient(#f4f6f9,#e9edf2);height:600px}
+  @media(max-width:980px){#m3view{height:58vh;min-height:360px}}
+  #m3view canvas{display:block;width:100%;height:100%;touch-action:none}
+  #m3tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.08);display:none;max-width:290px;z-index:2}
+  .m3hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
+  .m3p label.s3{display:block;font-size:13px;color:var(--muted);margin:10px 0 0}
+  .m3p label.s3 b{float:right;color:var(--ink);font-weight:600}
+  .m3p input[type=range]{width:100%;accent-color:#1f2328}
+  .m3p select{width:100%;padding:6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13.5px;background:#fff}
+  .seg3{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}
+  .seg3 button{flex:1;font:inherit;font-size:13px;padding:7px 6px;border:0;background:#fff;cursor:pointer;color:var(--ink)}
+  .seg3 button+button{border-left:1px solid var(--line)}
+  .seg3 button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .leg3{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+  .leg3 label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.3;cursor:pointer}
+  .leg3 i{flex-shrink:0;width:15px;height:15px;border-radius:3px;border:1px solid #9ca3af;margin-top:1px}
+  .leg3 input{margin:1px 0 0}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <style>#pwg{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2328}
@@ -196,11 +222,12 @@ document.getElementById("pwf").addEventListener("submit",function(ev){ev.prevent
     </div>
     <div class="btns">
       <button class="btn dark" id="bCalc">Υπολογισμός</button>
-      <label class="btn" style="display:inline-flex;align-items:center;gap:6px">Αρχείο CSV/TXT/Excel<input type="file" id="file" accept=".csv,.txt,.tsv,.dat,.asc,.xls,.xlsx,.ods" style="display:none"></label>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:6px">Αρχεία CSV/TXT/Excel (ένα ή περισσότερα)<input type="file" id="file" multiple accept=".csv,.txt,.tsv,.dat,.asc,.xls,.xlsx,.ods" style="display:none"></label>
       <button class="btn" id="bEx1">Παράδειγμα Α</button>
       <button class="btn" id="bEx2">Παράδειγμα Β</button>
     </div>
     <div class="stat" id="stat"></div>
+    <div class="tset" id="tsetbar" style="display:none"><label for="tsel">Δοκιμή:</label><select id="tsel"></select><span class="mini" id="tcount"></span></div>
     <p class="note">Παράδειγμα Α: προφίλ με μεγάλου πάχους, καθαρή αμμώδη στρώση. Παράδειγμα Β: εδαφικό προφίλ με έντονη στρωσιγένεια, με ιλυώδεις ενστρώσεις. Τα παραδείγματα δεν προέρχονται από δεδομένα πεδίου και χρησιμεύουν μόνο για επίδειξη λειτουργίας της εφαρμογής.</p>
   </div>
 
@@ -366,6 +393,7 @@ document.getElementById("pwf").addEventListener("submit",function(ev){ev.prevent
     <button data-t="tProf" class="on">Προφίλ</button>
     <button data-t="tStep">Λύση βήμα-βήμα</button>
     <button data-t="tTable">Αναλυτικά αποτελέσματα</button>
+    <button data-t="tMulti">Πολλαπλές δοκιμές · 3D</button>
     <button data-t="tSens">Ευαισθησία</button>
     <button data-t="tEx">Άσκηση</button>
     <button data-t="tEq">Εξισώσεις και παραδοχές</button>
@@ -390,6 +418,32 @@ document.getElementById("pwf").addEventListener("submit",function(ev){ev.prevent
   <div class="tp" id="tTable">
     <div class="row"><button class="btn" id="bCsv">Εξαγωγή CSV</button><span class="mini">Κάντε κλικ σε γραμμή για τη λύση βήμα-βήμα.</span></div>
     <div class="tblwrap"><table class="res" id="tbl"></table></div>
+  </div>
+
+  <div class="tp" id="tMulti">
+    <p class="hint">Όλες οι δοκιμές υπολογίζονται με τις ίδιες παραμέτρους (σεισμός, στάθμες νερού, μέθοδοι, σύνολο παραμέτρων). Οι συντεταγμένες Α, Β και το υψόμετρο διαβάζονται από την κεφαλίδα του αρχείου όταν υπάρχουν (π.χ. «Location», «Ground Level») και μπορούν να διορθωθούν στον πίνακα. Η στάθμη νερού μπορεί να οριστεί χωριστά για κάθε δοκιμή στον πίνακα· ένα κενό κελί σημαίνει την τιμή της φόρμας. Επιλέξτε πολλά αρχεία μαζί από το κουμπί «Αρχεία» στα δεδομένα εισόδου.</p>
+    <div class="row"><label class="btn" style="display:inline-flex;align-items:center;gap:6px">Προσθήκη αρχείων<input type="file" id="fileAdd" multiple accept=".csv,.txt,.tsv,.dat,.asc,.xls,.xlsx,.ods" style="display:none"></label><button class="btn" id="bMcsv">Εξαγωγή CSV</button></div>
+    <div class="tblwrap" style="max-height:340px"><table class="res" id="mtbl"></table></div>
+    <p class="hint" id="m3need" style="display:none"></p>
+    <div id="m3wrap">
+      <div class="m3">
+        <div id="m3view"><div id="m3tip"></div><div class="m3hint" id="m3hint"></div></div>
+        <div class="m3p">
+          <label class="s3" for="m3var" style="margin-top:0">Μέγεθος</label><select id="m3var"></select>
+          <div class="seg3"><button type="button" id="m3mm" aria-pressed="true"></button><button type="button" id="m3mt" aria-pressed="false"></button></div>
+          <label class="s3" for="m3x"><span id="m3lx"></span> <b id="m3vx"></b></label><input type="range" id="m3x">
+          <label class="s3" for="m3y"><span id="m3ly"></span> <b id="m3vy"></b></label><input type="range" id="m3y">
+          <label class="s3" for="m3z0"><span id="m3lz0"></span> <b id="m3vz0"></b></label><input type="range" id="m3z0">
+          <label class="s3" for="m3z1"><span id="m3lz1"></span> <b id="m3vz1"></b></label><input type="range" id="m3z1">
+          <label class="s3" for="m3ex"><span id="m3lex"></span> <b id="m3vex"></b></label><input type="range" id="m3ex" min="1" max="10" step="0.5" value="2">
+          <label class="s3" for="m3p"><span id="m3lp"></span> <b id="m3vp"></b></label><input type="range" id="m3p" min="1" max="4" step="0.5" value="2">
+          <div class="btns" style="margin-top:10px"><button class="btn" id="m3reset"></button><button class="btn" id="m3top"></button></div>
+          <div class="leg3" id="m3leg"></div>
+          <p class="mini" id="m3leghint"></p>
+        </div>
+      </div>
+      <p class="note"><b>Τρισδιάστατο μοντέλο.</b> Κελιά σε κάτοψη (μέγεθος ανάλογα με την έκταση) και σε υψόμετρο (0.10 m για έως 30 m). Σε κάθε στρώση, κάθε δοκιμή δίνει τη συχνότερη ζώνη SBT ή τη μέση τιμή I<sub>c</sub> ή FS<sub>L</sub> των μετρήσεών της (FS<sub>L</sub> ≥ 2 και μη ρευστοποιήσιμα σημεία λαμβάνονται ως 2)· κάθε κελί παίρνει τη ζώνη με το μεγαλύτερο άθροισμα βαρών 1/d<sup>p</sup> ή τον σταθμισμένο μέσο όρο (αντίστροφη απόσταση σε κάτοψη), μόνο από τις δοκιμές που καλύπτουν το συγκεκριμένο υψόμετρο. Η επιφάνεια του εδάφους προκύπτει με τον ίδιο τρόπο από τα υψόμετρα των δοκιμών. Οι χάρτες LPI και LSN παρεμβάλλουν τις τιμές των δοκιμών σε κάτοψη. Η παρεμβολή είναι γεωμετρική και δεν αντικαθιστά τη γεωλογική ερμηνεία· μακριά από τις δοκιμές το μοντέλο είναι ενδεικτικό.</p>
+    </div>
   </div>
 
   <div class="tp" id="tSens">
@@ -1527,22 +1581,6 @@ function sheetText(X, buf) {
   }
   return best;
 }
-$('file').addEventListener('change', ev => {
-  const fl = ev.target.files[0]; if (!fl) return; ev.target.value = '';
-  if (/\.(xlsx?|ods)$/i.test(fl.name)) {
-    $('stat').textContent = 'Ανάγνωση αρχείου Excel…';
-    const rd = new FileReader();
-    rd.onload = () => loadXLSX().then(X => {
-      const sh = sheetText(X, rd.result);
-      if (!sh) throw new Error('empty');
-      $('txt').value = sh.text; loadFromText(); SEL = -1; compute();
-      $('stat').innerHTML += ' · φύλλο «' + sh.name.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') + '»';
-    }).catch(() => { $('stat').textContent = 'Δεν ήταν δυνατή η ανάγνωση του αρχείου Excel. Αποθηκεύστε το ως CSV ή επικολλήστε τις στήλες.'; });
-    rd.readAsArrayBuffer(fl);
-    return;
-  }
-  const rd = new FileReader(); rd.onload = () => { $('txt').value = rd.result; loadFromText(); SEL = -1; compute(); }; rd.readAsText(fl);
-});
 function loadEx(arr, gw) { $('uz').value = 'auto'; $('uqc').value = 'MPa'; $('ufs').value = 'kPa'; $('uu2').value = 'kPa'; $('txt').value = toText(arr); setVal('gwt0', gw); setVal('gwt', gw); loadFromText(); SEL = -1; compute(); }
 $('bEx1').addEventListener('click', () => loadEx(LQX.thick(), 2.6));
 $('bEx2').addEventListener('click', () => loadEx(LQX.strat(), 1.0));
@@ -1558,7 +1596,473 @@ $('znext').addEventListener('click', () => { if (SEL < RES.R.length - 1) { SEL++
 $('tbl').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-i]'); if (!tr) return; SEL = +tr.dataset.i; renderLive(); renderProfiles(); renderSteps(); markRow(); });
 $('bCsv').addEventListener('click', exportCSV);
 
+/* ================= multiple tests · coordinates · 3D model =================
+   Inserted in the main IIFE of the CPTu app (EL and EN). Uses: $, DATA, RES, P, SEL, readP, checkP,
+   loadFromText, compute, loadXLSX, sheetText, LQ, lpiClass, lsnClass, f, SBTC, SBTN. Engine untouched. */
+const LANG = (document.documentElement.lang || 'el').slice(0, 2) === 'en' ? 'en' : 'el';
+const MTX = {
+  el: {
+    test: 'Δοκιμή', data: 'Δεδομένα', exA: 'Παράδειγμα Α', exB: 'Παράδειγμα Β', reading: 'Ανάγνωση αρχείων…',
+    xlsErr: n => `Δεν ήταν δυνατή η ανάγνωση του αρχείου «${n}». Αποθηκεύστε το ως CSV ή επικολλήστε τις στήλες.`,
+    sheet: 'φύλλο', loaded: n => n === 1 ? '1 δοκιμή' : `${n} δοκιμές`, active: 'Προβάλλεται η δοκιμή',
+    cols: ['Δοκιμή', 'Α (m)', 'Β (m)', 'Υψόμετρο (m)', 'Στάθμη νερού κατά τη δοκιμή (m)', 'Στάθμη νερού κατά τον σεισμό (m)', 'Βάθος (m)', 'LPI Youd', 'LPI B&amp;I', 'LSN Youd', 'LSN B&amp;I', 'L<sub>D</sub> (kN/m)', 'C<sub>R</sub> (kN/m)', ''],
+    show: 'Προβολή', del: 'Αφαίρεση', form: 'φόρμα', gwBad: 'Οι στάθμες νερού του πίνακα πρέπει να είναι ≥ 0.',
+    gwNote: (n, a, b) => `Για τη δοκιμή «${n}» χρησιμοποιούνται οι στάθμες νερού του πίνακα «Πολλαπλές δοκιμές»: κατά τη δοκιμή ${a} m, κατά τον σεισμό ${b} m· οι αντίστοιχες τιμές της φόρμας δεν εφαρμόζονται σε αυτή τη δοκιμή.`, csvName: 'CPTu_dokimes.csv', noCoord: 'χωρίς συντεταγμένες',
+    csvHead: 'Δοκιμή;Α (m);Β (m);Υψόμετρο (m);Στάθμη νερού δοκιμής (m);Στάθμη νερού σεισμού (m);Βάθος (m);LPI Youd;LPI B&I;LSN Youd;LSN B&I;LD (kN/m);CR (kN/m);zA (m);zB (m)',
+    vars: { sbt: 'Ζώνες SBT', ic: 'Δείκτης I<sub>c</sub> (Robertson 2009)', fsB: 'FS<sub>L</sub> Boulanger &amp; Idriss (2014)', fsY: 'FS<sub>L</sub> Youd et al. (2001)', lpiB: 'LPI B&amp;I σε κάτοψη', lpiY: 'LPI Youd σε κάτοψη', lsnB: 'LSN B&amp;I σε κάτοψη', lsnY: 'LSN Youd σε κάτοψη' },
+    need: 'Για το τρισδιάστατο μοντέλο χρειάζονται τουλάχιστον δύο δοκιμές με συντεταγμένες Α, Β.',
+    load3d: 'Φόρτωση τρισδιάστατης προβολής…', fail3d: 'Δεν ήταν δυνατή η φόρτωση της τρισδιάστατης προβολής (απαιτείται σύνδεση στο διαδίκτυο).',
+    zone: 'Ζώνη', elev: 'Υψόμετρο', depth: 'βάθος', cell: 'κέντρο κελιού', meas: 'μετρήσεις', value: 'τιμή',
+    hideE: 'Τομή: κρύψε ανατολικά από', hideN: 'Τομή: κρύψε βόρεια από', zFrom: 'Υψόμετρο από', zTo: 'Υψόμετρο έως', ex: 'Κατακόρυφη υπερύψωση', p: 'Εκθέτης παρεμβολής (IDW)',
+    all: 'όλο', model: 'Μοντέλο', tests: 'Μόνο δοκιμές', reset: 'Επαναφορά', top: 'Κάτοψη', legHint: 'Πατήστε σε μια κατηγορία για να την κρύψετε ή να την εμφανίσετε.',
+    out: 'Εκτός διαγράμματος (R<sub>f</sub> = 0)', icCls: ['I<sub>c</sub> &lt; 1.31', '1.31–2.05', '2.05–2.60', '2.60–2.95', '2.95–3.60', 'I<sub>c</sub> &gt; 3.60'],
+    fsCls: ['FS &lt; 0.75', '0.75–1.00', '1.00–1.25', '1.25–2.00', 'FS ≥ 2 ή μη ρευστοποιήσιμο'],
+    hint3d: 'Περιστροφή: σύρσιμο · Μεγέθυνση: ροδέλα ή δύο δάχτυλα · Μετακίνηση: δεξί κλικ', N: 'Β', E: 'Α'
+  },
+  en: {
+    test: 'Test', data: 'Data', exA: 'Example A', exB: 'Example B', reading: 'Reading files…',
+    xlsErr: n => `The file “${n}” could not be read. Save it as CSV or paste the columns.`,
+    sheet: 'sheet', loaded: n => n === 1 ? '1 test' : `${n} tests`, active: 'Showing test',
+    cols: ['Test', 'E (m)', 'N (m)', 'Elevation (m)', 'Groundwater depth during the test (m)', 'Groundwater depth during the earthquake (m)', 'Depth (m)', 'LPI Youd', 'LPI B&amp;I', 'LSN Youd', 'LSN B&amp;I', 'L<sub>D</sub> (kN/m)', 'C<sub>R</sub> (kN/m)', ''],
+    show: 'Show', del: 'Remove', form: 'form', gwBad: 'The groundwater depths in the table must be ≥ 0.',
+    gwNote: (n, a, b) => `For test “${n}” the groundwater depths of the “Multiple tests” table are used: during the test ${a} m, during the earthquake ${b} m; the corresponding values of the form are not applied to this test.`, csvName: 'CPTu_tests.csv', noCoord: 'no coordinates',
+    csvHead: 'Test,E (m),N (m),Elevation (m),GWT during test (m),GWT during earthquake (m),Depth (m),LPI Youd,LPI B&I,LSN Youd,LSN B&I,LD (kN/m),CR (kN/m),zA (m),zB (m)',
+    vars: { sbt: 'SBT zones', ic: 'Index I<sub>c</sub> (Robertson 2009)', fsB: 'FS<sub>L</sub> Boulanger &amp; Idriss (2014)', fsY: 'FS<sub>L</sub> Youd et al. (2001)', lpiB: 'LPI B&amp;I in plan', lpiY: 'LPI Youd in plan', lsnB: 'LSN B&amp;I in plan', lsnY: 'LSN Youd in plan' },
+    need: 'The 3D model needs at least two tests with E, N coordinates.',
+    load3d: 'Loading the 3D view…', fail3d: 'The 3D view could not be loaded (an internet connection is required).',
+    zone: 'Zone', elev: 'Elevation', depth: 'depth', cell: 'cell centre', meas: 'readings', value: 'value',
+    hideE: 'Section: hide east of', hideN: 'Section: hide north of', zFrom: 'Elevation from', zTo: 'Elevation to', ex: 'Vertical exaggeration', p: 'Interpolation exponent (IDW)',
+    all: 'all', model: 'Model', tests: 'Tests only', reset: 'Reset', top: 'Plan view', legHint: 'Click a class to hide or show it.',
+    out: 'Outside the chart (R<sub>f</sub> = 0)', icCls: ['I<sub>c</sub> &lt; 1.31', '1.31–2.05', '2.05–2.60', '2.60–2.95', '2.95–3.60', 'I<sub>c</sub> &gt; 3.60'],
+    fsCls: ['FS &lt; 0.75', '0.75–1.00', '1.00–1.25', '1.25–2.00', 'FS ≥ 2 or non-liquefiable'],
+    hint3d: 'Rotate: drag · Zoom: wheel or two fingers · Pan: right click', N: 'N', E: 'E'
+  }
+}[LANG];
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const nf = (x, n) => Number.isFinite(x) ? x.toFixed(n) : '–';
+
+/* ---------- test set ---------- */
+let TESTS = [], ACT = 0;
+function headerInfo(text) {
+  // coordinates and ground elevation from the header lines of the file (e.g. "Location: 343382.381-4382953.665", "Ground Level: 0")
+  const o = { E: null, N: null, Z: null };
+  for (const L of text.split(/\r?\n/).slice(0, 60)) {
+    const s = L.replace(/\t+/g, ' ').trim();
+    if (o.E === null && /^(location|coordinates?|coord\.?|συντεταγμένες|συντ\/νες|θέση|x\s*[,;\/]\s*y)\b/i.test(s)) {
+      const v = (s.match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 1000);
+      if (v.length >= 2) { o.E = v[0]; o.N = v[1]; }
+    }
+    if (o.Z === null && /^(ground\s*level|ground\s*elevation|elevation|altitude|υψόμετρο)\b/i.test(s)) {
+      const m = s.match(/[-+]?\d+(?:[.,]\d+)?/); if (m) o.Z = parseFloat(m[0].replace(',', '.'));
+    }
+  }
+  return o;
+}
+function parseTest(t) {
+  // the app's own reader (loadFromText) is used for every test, with the unit settings of the form
+  const keep = $('txt').value; $('txt').value = t.text; loadFromText();
+  t.DATA = DATA; t.info = $('stat').innerHTML; $('txt').value = keep;
+}
+function activate(i, noCompute) {
+  ACT = Math.max(0, Math.min(TESTS.length - 1, i)); const t = TESTS[ACT];
+  $('txt').value = t.text; loadFromText(); t.DATA = DATA; t.info = $('stat').innerHTML;
+  $('stat').innerHTML = (TESTS.length > 1 ? `<b>${esc(t.name)}</b> · ` : '') + t.info + (t.sheet ? ` · ${MTX.sheet} ${LANG === 'el' ? '«' + esc(t.sheet) + '»' : '“' + esc(t.sheet) + '”'}` : '');
+  renderSel(); SEL = -1; if (!noCompute) compute();
+}
+function renderSel() {
+  const bar = $('tsetbar'); bar.style.display = TESTS.length > 1 ? '' : 'none';
+  $('tsel').innerHTML = TESTS.map((t, i) => `<option value="${i}"${i === ACT ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
+  $('tcount').textContent = MTX.loaded(TESTS.length);
+}
+function setSingle(name) { TESTS = [{ name, text: $('txt').value, E: null, N: null, Z: 0, gw0: null, gw: null, DATA, info: $('stat').innerHTML }]; ACT = 0; renderSel(); multiDirty(); }
+function readFile(fl) {
+  return new Promise(res => {
+    const name = fl.name.replace(/\.[^.]+$/, '');
+    if (/\.(xlsx?|ods)$/i.test(fl.name)) {
+      const rd = new FileReader();
+      rd.onload = () => loadXLSX().then(X => { const sh = sheetText(X, rd.result); if (!sh) throw 0; res({ name, text: sh.text, sheet: sh.name }); })
+        .catch(() => res({ name, err: MTX.xlsErr(esc(fl.name)) }));
+      rd.readAsArrayBuffer(fl);
+    } else { const rd = new FileReader(); rd.onload = () => res({ name, text: String(rd.result) }); rd.onerror = () => res({ name, err: MTX.xlsErr(esc(fl.name)) }); rd.readAsText(fl); }
+  });
+}
+async function addFiles(files, append) {
+  $('stat').textContent = MTX.reading;
+  const got = await Promise.all(files.map(readFile));
+  const errs = got.filter(g => g.err).map(g => g.err), ok = got.filter(g => !g.err);
+  const nt = ok.map(g => { const h = headerInfo(g.text); return { name: g.name, text: g.text, sheet: g.sheet, E: h.E, N: h.N, Z: h.Z === null ? 0 : h.Z, gw0: null, gw: null }; });
+  nt.forEach(parseTest);
+  if (!ok.length) { $('stat').innerHTML = errs.join('<br>'); return; }
+  const start = append ? TESTS.length : 0;
+  TESTS = append ? TESTS.concat(nt) : nt;
+  // unique names
+  const seen = {}; TESTS.forEach(t => { let n = t.name, k = 2; while (seen[n]) n = t.name + ' (' + (k++) + ')'; seen[n] = 1; t.name = n; });
+  activate(append ? ACT : start);
+  if (errs.length) $('stat').innerHTML += '<br>' + errs.join('<br>');
+  multiDirty();
+}
+function reparseAll() { TESTS.forEach((t, i) => { if (i !== ACT) parseTest(t); }); }
+
+/* ---------- results of every test with the same parameters ---------- */
+let MRES = [], mTimer = null, M3D = null;
+function multiDirty() { clearTimeout(mTimer); mTimer = setTimeout(multiRefresh, 300); }
+function mprof(R) {
+  return R.R.map(r => ({ z: r.z, sbt: r.sbt ? r.sbt.zone : 0, ic: r.Ic9, fsB: r.B.ok && r.B.liq ? r.B.FS : Infinity, fsY: r.Y.ok && r.Y.liq ? r.Y.FS : Infinity }));
+}
+function multiRefresh() {
+  if (TESTS.length) TESTS[ACT].text = $('txt').value;
+  const p0 = _readP(); if (checkP(p0).length) return;
+  MRES = TESTS.map((t, i) => {
+    const D = i === ACT ? DATA : t.DATA;
+    if (!D || D.length < 3) return null;
+    const p = testP(p0, t); if (checkP(p).length) return null;
+    const R = i === ACT && RES ? RES : LQ.run(D, p);
+    return { gw0: p.gwt0, gw: p.gwt, LPIY: R.Y.LPI, LPIB: R.B.LPI, LSNY: R.Y.LSN, LSNB: R.B.LSN, LD: R.LD, CR: R.zA === null ? NaN : R.CR, zA: R.zA, zB: R.zB, zmax: D[D.length - 1].z, prof: mprof(R) };
+  });
+  renderMTable();
+  if (M3D && $('tMulti').classList.contains('on')) M3D.update();
+}
+function renderMTable() {
+  const tb = $('mtbl'); if (!tb) return;
+  const num = (i, k, v) => `<input type="number" step="any" data-i="${i}" data-k="${k}" value="${v === null || v === undefined ? '' : v}" aria-label="${k}" style="width:118px;padding:4px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13px">`;
+  tb.innerHTML = '<tr>' + MTX.cols.map(c => `<th>${c}</th>`).join('') + '</tr>' + TESTS.map((t, i) => {
+    const m = MRES[i];
+    return `<tr${i === ACT ? ' class="sel"' : ''}><td><b>${esc(t.name)}</b></td><td>${num(i, 'E', t.E)}</td><td>${num(i, 'N', t.N)}</td><td>${num(i, 'Z', t.Z).replace('width:118px', 'width:84px')}</td><td>${num(i, 'gw0', t.gw0).replace('width:118px', 'width:84px').replace('step="any"', `step="any" min="0" placeholder="${MTX.form}"`)}</td><td>${num(i, 'gw', t.gw).replace('width:118px', 'width:84px').replace('step="any"', `step="any" min="0" placeholder="${MTX.form}"`)}</td>` +
+      (m ? `<td>${nf(m.zmax, 2)}</td><td>${nf(m.LPIY, 1)}</td><td>${nf(m.LPIB, 1)}</td><td>${nf(m.LSNY, 1)}</td><td>${nf(m.LSNB, 1)}</td><td>${nf(m.LD, 1)}</td><td>${nf(m.CR, 1)}</td>` : '<td colspan="7">–</td>') +
+      `<td style="white-space:nowrap"><button class="btn" data-show="${i}">${MTX.show}</button> ${TESTS.length > 1 ? `<button class="btn" data-del="${i}">${MTX.del}</button>` : ''}</td></tr>`;
+  }).join('');
+}
+function exportMulti() {
+  const sep = LANG === 'el' ? ';' : ',', dec = x => (LANG === 'el' ? String(x).replace('.', ',') : String(x));
+  const v = (x, n) => Number.isFinite(x) ? dec(x.toFixed(n)) : '';
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const lines = [MTX.csvHead].concat(TESTS.map((t, i) => { const m = MRES[i] || {};
+    return [q(t.name), v(t.E, 3), v(t.N, 3), v(t.Z, 2), v(m.gw0, 2), v(m.gw, 2), v(m.zmax, 2), v(m.LPIY, 2), v(m.LPIB, 2), v(m.LSNY, 2), v(m.LSNB, 2), v(m.LD, 2), v(m.CR, 2), v(m.zA, 2), v(m.zB, 2)].join(sep); }));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = MTX.csvName; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- 3D model ---------- */
+const FSC = ['#b91c1c', '#ef4444', '#f59e0b', '#84cc16', '#cbd5e1'];
+const ICC = ['#f8a04e', '#fff801', '#449484', '#455382', '#667bb3', '#b5693f'];
+const SEVC = ['#16a34a', '#65a30d', '#d97706', '#c2410c', '#b91c1c'];
+const icClass = v => !Number.isFinite(v) ? -1 : v < 1.31 ? 0 : v < 2.05 ? 1 : v < 2.6 ? 2 : v < 2.95 ? 3 : v < 3.6 ? 4 : 5;
+const fsClass = v => v < 0.75 ? 0 : v < 1 ? 1 : v < 1.25 ? 2 : v < 2 ? 3 : 4;
+function varInfo(v) {
+  if (v === 'sbt') return { kind: 'cat', classes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(z => ({ id: z, col: z ? SBTC[z] : '#9ca3af', name: z ? z + ' · ' + SBTN[z] : MTX.out })) };
+  if (v === 'ic') return { kind: 'num', cls: icClass, classes: MTX.icCls.map((n, i) => ({ id: i, col: ICC[i], name: n })) };
+  if (v === 'fsB' || v === 'fsY') return { kind: 'num', cap: 2, cls: fsClass, classes: MTX.fsCls.map((n, i) => ({ id: i, col: FSC[i], name: n })) };
+  const isL = v.startsWith('lpi'), fn = isL ? lpiClass : lsnClass;
+  const S_ = isL ? [[0, 'LPI = 0'], [3, '0–5'], [10, '5–15'], [20, '&gt; 15']] : [[5, 'LSN &lt; 10'], [15, '10–20'], [25, '20–30'], [35, '30–40'], [50, '≥ 40']];
+  return { kind: 'plan', fn, classes: S_.map(([x, r]) => { const c = fn(x); return { id: c[1], col: SEVC[c[1]], name: c[0] + ' (' + r + ')' }; }) };
+}
+function makeM3D(THREE, OrbitControls) {
+  const view = $('m3view'), tip = $('m3tip');
+  view.querySelector('.m3msg') && view.querySelector('.m3msg').remove();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setClearColor(0, 0); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio)); view.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50000);
+  const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+  scene.add(new THREE.AmbientLight(0xffffff, 1.1)); scene.add(new THREE.HemisphereLight(0xffffff, 0xb0b5bd, 1.0));
+  const s1 = new THREE.DirectionalLight(0xffffff, 1.4); s1.position.set(-0.4, 0.8, 0.6); scene.add(s1);
+  const s2 = new THREE.DirectionalLight(0xffffff, 0.6); s2.position.set(0.5, 0.2, -0.4); scene.add(s2);
+  const world = new THREE.Group(); scene.add(world);
+  let mesh = null, faceCell = null, decor = new THREE.Group(); world.add(decor);
+  const S = { v: 'sbt', mode: 'model', ex: 2, p: 2, cx: 1, cy: 1, k0: 0, k1: 1, on: {} };
+  let G = null;   // grid
+  function grid() {
+    const T = TESTS.map((t, i) => ({ t, m: MRES[i] })).filter(o => o.m && Number.isFinite(o.t.E) && Number.isFinite(o.t.N));
+    if (T.length < 2) return null;
+    const Es = T.map(o => o.t.E), Ns = T.map(o => o.t.N), Zs = T.map(o => Number.isFinite(o.t.Z) ? o.t.Z : 0);
+    const ext = Math.max(Math.max(...Es) - Math.min(...Es), Math.max(...Ns) - Math.min(...Ns), 1);
+    let dx = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(d => ext / d <= 70) || 1000;
+    const M = Math.max(3 * dx, 0.06 * ext);
+    const E0 = Math.min(...Es) - M, N0 = Math.min(...Ns) - M;
+    const NX = Math.ceil((Math.max(...Es) + M - E0) / dx), NY = Math.ceil((Math.max(...Ns) + M - N0) / dx);
+    const top = Math.max(...Zs), bot = Math.min(...T.map((o, i) => Zs[i] - o.m.zmax));
+    let dz = top - bot <= 30 ? 0.1 : top - bot <= 60 ? 0.2 : 0.5;
+    while (NX * NY * Math.ceil((top - bot) / dz) > 1.6e6) dz *= 2;
+    const NZ = Math.ceil((top - bot) / dz - 1e-9);
+    const B = T.map((o, i) => ({ name: o.t.name, x: (o.t.E - E0) / dx, y: (o.t.N - N0) / dx, Z: Zs[i], m: o.m }));
+    return { T, B, E0, N0, NX, NY, NZ, dx, dz, top, bot };
+  }
+  function layerValues(b, v, info) {
+    // value of the test in each elevation layer: most frequent zone (SBT) or mean (I_c, FS capped at 2) of the readings in the layer
+    const out = new Float64Array(G.NZ).fill(NaN), pr = b.m.prof;
+    for (let k = 0; k < G.NZ; k++) {
+      const h1 = G.top - k * G.dz, h0 = h1 - G.dz, d0 = b.Z - h1, d1 = b.Z - h0;
+      if (d1 <= 0 || d0 >= b.m.zmax) continue;
+      const rs = pr.filter(r => r.z >= d0 && r.z < d1);
+      const use = rs.length ? rs : [pr.reduce((a, r) => Math.abs(r.z - (d0 + d1) / 2) < Math.abs(a.z - (d0 + d1) / 2) ? r : a, pr[0])];
+      if (info.kind === 'cat') { const c = {}; use.forEach(r => c[r.sbt] = (c[r.sbt] || 0) + 1); let best = 0, bv = -1; use.forEach(r => { if (c[r.sbt] > bv) { bv = c[r.sbt]; best = r.sbt; } }); out[k] = best; }
+      else { const vals = use.map(r => { let x = r[v]; if (info.cap) x = Math.min(info.cap, Number.isFinite(x) ? x : info.cap); return x; }).filter(Number.isFinite); out[k] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : NaN; }
+    }
+    return out;
+  }
+  let CELL = null, VAL = null, GROUND = null, PLAN = null;
+  function interpolate() {
+    const info = varInfo(S.v), nB = G.B.length;
+    GROUND = new Float64Array(G.NX * G.NY);
+    const W = [];
+    for (let j = 0; j < G.NY; j++) for (let i = 0; i < G.NX; i++) {
+      const w = G.B.map(b => { const d = Math.hypot(b.x - (i + 0.5), b.y - (j + 0.5)) * G.dx; return d < 1e-6 ? 1e12 : Math.pow(d, -S.p); });
+      W.push(w); let sw = 0, sz = 0; w.forEach((x, n) => { sw += x; sz += x * G.B[n].Z; }); GROUND[j * G.NX + i] = sz / sw;
+    }
+    if (info.kind === 'plan') {
+      const key = { lpiB: 'LPIB', lpiY: 'LPIY', lsnB: 'LSNB', lsnY: 'LSNY' }[S.v];
+      PLAN = new Float64Array(G.NX * G.NY); CELL = null;
+      W.forEach((w, c) => { let sw = 0, s = 0; w.forEach((x, n) => { sw += x; s += x * G.B[n].m[key]; }); PLAN[c] = s / sw; });
+      return;
+    }
+    const LV = G.B.map(b => layerValues(b, S.v, info));
+    CELL = new Uint8Array(G.NX * G.NY * G.NZ).fill(255); VAL = new Float32Array(CELL.length).fill(NaN);
+    for (let c = 0; c < G.NX * G.NY; c++) {
+      const w = W[c], gz = GROUND[c];
+      for (let k = 0; k < G.NZ; k++) {
+        const hc = G.top - (k + 0.5) * G.dz; if (hc > gz) continue;
+        const id = k * G.NX * G.NY + c;
+        if (info.kind === 'cat') {
+          const sc = new Float64Array(10); let any = false;
+          for (let n = 0; n < nB; n++) { const z = LV[n][k]; if (Number.isFinite(z)) { sc[z] += w[n]; any = true; } }
+          if (!any) continue; let best = 0, bv = 0; for (let z = 1; z < 10; z++) if (sc[z] > bv) { bv = sc[z]; best = z; }
+          CELL[id] = best;
+        } else {
+          let sw = 0, s = 0; for (let n = 0; n < nB; n++) { const x = LV[n][k]; if (Number.isFinite(x)) { sw += w[n]; s += w[n] * x; } }
+          if (!sw) continue; const x = s / sw; VAL[id] = x; CELL[id] = info.cls(x);
+        }
+      }
+    }
+  }
+  const col = c => new THREE.Color(c);
+  function visible(i, j, k) {
+    if (i < 0 || j < 0 || k < 0 || i >= G.NX || j >= G.NY || k >= G.NZ) return false;
+    if (i >= S.cx || j >= S.cy || k < S.k0 || k >= S.k1) return false;
+    const z = CELL[k * G.NX * G.NY + j * G.NX + i]; return z !== 255 && S.on[z] !== false;
+  }
+  const FACES = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]], [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]], [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]]];
+  const X = i => i * G.dx, Y = h => (h - G.top) * S.ex, Zw = j => -j * G.dx;   // world: x east, y up (elevation × exaggeration), z = −north
+  function buildMesh() {
+    if (mesh) { world.remove(mesh); mesh.geometry.dispose(); mesh = null; }
+    if (S.mode !== 'model') return;
+    const info = varInfo(S.v), cols = {}; info.classes.forEach(c => cols[c.id] = col(c.col));
+    const pos = [], nor = [], cl = [], cells = [];
+    if (info.kind === 'plan') {
+      for (let j = 0; j < Math.min(G.NY, S.cy); j++) for (let i = 0; i < Math.min(G.NX, S.cx); i++) {
+        const c = j * G.NX + i, k = info.fn(PLAN[c])[1]; if (S.on[k] === false) continue; const cc = cols[k], y = Y(GROUND[c]) + 0.02;
+        for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { pos.push(X(i + a), y, Zw(j + b)); nor.push(0, 1, 0); cl.push(cc.r, cc.g, cc.b); }
+        cells.push(c); cells.push(c);
+      }
+    } else {
+      const NXY = G.NX * G.NY;
+      for (let k = S.k0; k < S.k1; k++) for (let j = 0; j < Math.min(G.NY, S.cy); j++) for (let i = 0; i < Math.min(G.NX, S.cx); i++) {
+        if (!visible(i, j, k)) continue; const id = k * NXY + j * G.NX + i, cc = cols[CELL[id]];
+        for (const [d, q] of FACES) {
+          if (visible(i + d[0], j + d[1], k + d[2])) continue;
+          const v = q.map(([a, b, e]) => [i + a, j + b, k + e]);
+          for (const t of [0, 1, 2, 0, 2, 3]) { const [a, b, e] = v[t]; pos.push(X(a), Y(G.top - e * G.dz), Zw(b)); nor.push(d[0], -d[2], -d[1]); cl.push(cc.r, cc.g, cc.b); }
+          cells.push(id); cells.push(id);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
+    mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); faceCell = cells; world.add(mesh);
+  }
+  function label(text, size, color, bg) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), fz = 48; g.font = `600 ${fz}px system-ui, Arial`;
+    c.width = Math.ceil(g.measureText(text).width + 24); c.height = fz + 20; g.font = `600 ${fz}px system-ui, Arial`;
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
+    g.fillStyle = color || '#1f2328'; g.textBaseline = 'middle'; g.fillText(text, 12, c.height / 2 + 2);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(size * c.width / c.height, size, 1); s.renderOrder = 10; return s;
+  }
+  function intervals(b) {
+    const info = varInfo(S.v), pr = b.m.prof, out = [];
+    pr.forEach((r, i) => {
+      const top = i ? (pr[i - 1].z + r.z) / 2 : 0, btm = i === pr.length - 1 ? r.z : (r.z + pr[i + 1].z) / 2;
+      let k; if (info.kind === 'cat') k = r.sbt; else if (info.kind === 'num') { let x = r[S.v]; if (info.cap) x = Math.min(info.cap, Number.isFinite(x) ? x : info.cap); k = info.cls(x); } else k = -2;
+      if (out.length && out[out.length - 1][2] === k) out[out.length - 1][1] = btm; else out.push([top, btm, k]);
+    });
+    return out;
+  }
+  function buildDecor() {
+    world.remove(decor); decor.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); decor = new THREE.Group(); world.add(decor);
+    const info = varInfo(S.v), cols = {}; info.classes.forEach(c => cols[c.id] = c.col);
+    const r = G.dx * (S.mode === 'model' ? 0.42 : 0.6), L = Math.max(G.NX, G.NY) * G.dx, ls = L / 28;
+    const hTop = G.top - S.k0 * G.dz, hBot = G.top - S.k1 * G.dz;
+    for (const b of G.B) {
+      if (info.kind !== 'plan') for (const [t, btm, k] of intervals(b)) {
+        const h0 = b.Z - t, h1 = b.Z - btm, a = Math.min(h0, hTop), c = Math.max(h1, hBot); if (a <= c || S.on[k] === false) continue;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, (a - c) * S.ex, 14, 1), new THREE.MeshLambertMaterial({ color: k === -1 ? '#9ca3af' : cols[k] }));
+        m.position.set(X(b.x), Y((a + c) / 2), Zw(b.y)); m.userData.bh = b; decor.add(m);
+      }
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.2, ls * 2.5, 8), new THREE.MeshBasicMaterial({ color: 0x1f2328 }));
+      pole.position.set(X(b.x), Y(b.Z) + ls * 1.25, Zw(b.y)); decor.add(pole);
+      let txt = b.name;
+      if (info.kind === 'plan') { const key = { lpiB: 'LPIB', lpiY: 'LPIY', lsnB: 'LSNB', lsnY: 'LSNY' }[S.v]; txt += ' · ' + nf(b.m[key], 1); }
+      const l = label(txt, ls * 1.1, '#1f2328', 'rgba(255,255,255,0.88)'); l.position.set(X(b.x), Y(b.Z) + ls * 3, Zw(b.y)); decor.add(l);
+    }
+    const H = (G.top - G.bot) * S.ex;
+    decor.add(new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(0, -H, -G.NY * G.dx), new THREE.Vector3(G.NX * G.dx, 0, 0)), 0x9ca3af));
+    const step = [1, 2, 5, 10, 20, 50, 100].find(s => (G.top - G.bot) / s <= 8) || 200;
+    for (let h = Math.ceil(G.bot / step) * step; h <= G.top + 1e-9; h += step) { const l = label(nf(h, 0) + ' m', ls * 0.9, '#374151', null); l.position.set(-ls * 2.2, Y(h), ls * 0.4); decor.add(l); }
+    const a1 = label(MTX.E + ' ' + nf(G.E0, 0), ls * 0.8, '#374151', null); a1.position.set(0, ls * 0.6, ls * 2.4); decor.add(a1);
+    const a2 = label(MTX.E + ' ' + nf(G.E0 + G.NX * G.dx, 0), ls * 0.8, '#374151', null); a2.position.set(G.NX * G.dx, ls * 0.6, ls * 2.4); decor.add(a2);
+    const a3 = label(MTX.N + ' ' + nf(G.N0 + G.NY * G.dx, 0), ls * 0.8, '#374151', null); a3.position.set(-ls * 2, ls * 0.6, -G.NY * G.dx); decor.add(a3);
+    const ar = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(G.NX * G.dx + ls * 2, 0.1, -G.NY * G.dx + ls * 3), ls * 2.6, 0xdd2119, ls * 0.8, ls * 0.5); decor.add(ar);
+    const ln = label(MTX.N, ls * 1.2, '#dd2119', null); ln.position.set(G.NX * G.dx + ls * 2, ls * 0.8, -G.NY * G.dx); decor.add(ln);
+  }
+  function resetView(top) {
+    const H = (G.top - G.bot) * S.ex, W = G.NX * G.dx, D = G.NY * G.dx, c = new THREE.Vector3(W / 2, -H / 2, -D / 2), L = Math.max(W, D, H);
+    controls.target.copy(c); const f = Math.max(1, 0.8 / camera.aspect);
+    if (top) camera.position.set(c.x, c.y + L * 1.9 * f, c.z + 0.01);
+    else camera.position.set(c.x - W * 0.55 * f, c.y + (H * 1.6 + L * 0.45) * f, c.z + (D * 2.6 + L * 0.5) * f);
+    camera.near = L / 500; camera.far = L * 50; camera.updateProjectionMatrix(); controls.update();
+  }
+  function resize() { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(view);
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (!G) return; const rc = renderer.domElement.getBoundingClientRect();
+    mouse.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1); ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects([...(mesh ? [mesh] : []), ...decor.children.filter(o => o.userData.bh)], false)[0];
+    if (!hit) { tip.style.display = 'none'; return; }
+    const info = varInfo(S.v), cname = k => { const c = info.classes.find(q => q.id === k); return c ? c.name : '–'; };
+    let h;
+    if (hit.object === mesh) {
+      const id = faceCell[hit.faceIndex];
+      if (info.kind === 'plan') { const i = id % G.NX, j = Math.floor(id / G.NX); h = `<b>${MTX.vars[S.v]}</b>: ${nf(PLAN[id], 1)} · ${cname(info.fn(PLAN[id])[1])}<br>${MTX.E} ${nf(G.E0 + (i + 0.5) * G.dx, 1)} · ${MTX.N} ${nf(G.N0 + (j + 0.5) * G.dx, 1)} (${MTX.cell})`; }
+      else {
+        const NXY = G.NX * G.NY, k = Math.floor(id / NXY), c = id % NXY, i = c % G.NX, j = Math.floor(c / G.NX), hc = G.top - (k + 0.5) * G.dz;
+        h = `<b>${cname(CELL[id])}</b>${info.kind === 'num' ? ` · ${MTX.value} ${nf(VAL[id], 2)}${info.cap && VAL[id] >= info.cap - 1e-9 ? '+' : ''}` : ''}<br>${MTX.elev} ${nf(hc, 2)} m (${MTX.depth} ${nf(GROUND[c] - hc, 2)} m)<br>${MTX.E} ${nf(G.E0 + (i + 0.5) * G.dx, 1)} · ${MTX.N} ${nf(G.N0 + (j + 0.5) * G.dx, 1)} (${MTX.cell})`;
+      }
+    } else {
+      const b = hit.object.userData.bh, hp = hit.point.y / S.ex + G.top, d = b.Z - hp, iv = intervals(b).find(v => d >= v[0] && d <= v[1]);
+      h = `<b>${esc(b.name)}</b> (${MTX.meas})<br>${MTX.depth} ${nf(d, 2)} m · ${iv ? cname(iv[2]) : '–'}`;
+    }
+    tip.innerHTML = h; tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX - rc.left + 14, rc.width - tip.offsetWidth - 6) + 'px'; tip.style.top = Math.min(e.clientY - rc.top + 14, rc.height - tip.offsetHeight - 6) + 'px';
+  });
+  renderer.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+  (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+
+  function legend() {
+    const info = varInfo(S.v);
+    let cls = info.classes;
+    if (info.kind === 'cat') { const pres = new Set(); G.B.forEach(b => b.m.prof.forEach(r => pres.add(r.sbt))); cls = cls.filter(c => pres.has(c.id)); }
+    $('m3leg').innerHTML = cls.map(c => `<label><input type="checkbox" data-z="${c.id}"${S.on[c.id] === false ? '' : ' checked'}><i style="background:${c.col}"></i><span>${c.name}</span></label>`).join('');
+  }
+  function labels() {
+    $('m3vx').textContent = S.cx >= G.NX ? MTX.all : MTX.E + ' ' + nf(G.E0 + S.cx * G.dx, 0);
+    $('m3vy').textContent = S.cy >= G.NY ? MTX.all : MTX.N + ' ' + nf(G.N0 + S.cy * G.dx, 0);
+    $('m3vz0').textContent = nf(G.top - S.k1 * G.dz, 1) + ' m'; $('m3vz1').textContent = nf(G.top - S.k0 * G.dz, 1) + ' m';
+    $('m3vex').textContent = nf(S.ex, 1) + '×'; $('m3vp').textContent = nf(S.p, 1);
+  }
+  function setRanges(keep) {
+    const sr = (id, max, val) => { const e = $(id); e.min = 1; e.max = max; e.step = 1; e.value = val; };
+    if (!keep) { S.cx = G.NX; S.cy = G.NY; S.k0 = 0; S.k1 = G.NZ; }
+    S.cx = Math.min(S.cx, G.NX); S.cy = Math.min(S.cy, G.NY); S.k1 = Math.min(S.k1, G.NZ); S.k0 = Math.min(S.k0, S.k1 - 1);
+    sr('m3x', G.NX, S.cx); sr('m3y', G.NY, S.cy);
+    const z0 = $('m3z0'), z1 = $('m3z1'); z0.min = 1; z0.max = G.NZ; z0.value = G.NZ - S.k1 + 1; z1.min = 1; z1.max = G.NZ; z1.value = G.NZ - S.k0;
+  }
+  let sig = '';
+  function update(force) {
+    const g = grid();
+    $('m3need').style.display = g ? 'none' : ''; $('m3wrap').style.display = g ? '' : 'none';
+    if (!g) { G = null; return; }
+    const nsig = [g.NX, g.NY, g.NZ, g.dx, g.dz, g.E0, g.N0, g.top].join('|'), first = !G, geomChanged = nsig !== sig; sig = nsig; G = g;
+    resize(); interpolate(); setRanges(!geomChanged); legend(); labels(); buildMesh(); buildDecor();
+    if (first || geomChanged || force) resetView(false);
+  }
+  let tm = null; const later = fn => { clearTimeout(tm); tm = setTimeout(fn, 40); };
+  $('m3var').addEventListener('change', e => { S.v = e.target.value; S.on = {}; update(); });
+  $('m3x').oninput = e => { S.cx = +e.target.value; labels(); later(() => { buildMesh(); }); };
+  $('m3y').oninput = e => { S.cy = +e.target.value; labels(); later(() => { buildMesh(); }); };
+  $('m3z0').oninput = e => { S.k1 = Math.max(G.NZ - +e.target.value + 1, S.k0 + 1); labels(); later(() => { buildMesh(); buildDecor(); }); };
+  $('m3z1').oninput = e => { S.k0 = Math.min(G.NZ - +e.target.value, S.k1 - 1); labels(); later(() => { buildMesh(); buildDecor(); }); };
+  $('m3ex').oninput = e => { S.ex = +e.target.value; labels(); later(() => { buildMesh(); buildDecor(); resetView(false); }); };
+  $('m3p').oninput = e => { S.p = +e.target.value; labels(); later(() => { interpolate(); buildMesh(); }); };
+  const mode = m => { S.mode = m; $('m3mm').setAttribute('aria-pressed', m === 'model'); $('m3mt').setAttribute('aria-pressed', m === 'tests'); buildMesh(); buildDecor(); };
+  $('m3mm').onclick = () => mode('model'); $('m3mt').onclick = () => mode('tests');
+  $('m3reset').onclick = () => { S.ex = 2; S.p = 2; S.on = {}; $('m3ex').value = 2; $('m3p').value = 2; setRanges(false); update(true); };
+  $('m3top').onclick = () => resetView(true);
+  $('m3leg').addEventListener('change', e => { S.on[+e.target.dataset.z] = e.target.checked; buildMesh(); buildDecor(); });
+  return { update, _S: S, _G: () => G, _cell: () => CELL, _val: () => VAL, _plan: () => PLAN, _ground: () => GROUND };
+}
+let m3loading = false;
+function open3D() {
+  if (M3D) { M3D.update(); return; }
+  if (m3loading) return; m3loading = true;
+  const msg = document.createElement('div'); msg.className = 'm3msg'; msg.textContent = MTX.load3d; msg.style.cssText = 'padding:20px;color:#6b7280'; $('m3view').appendChild(msg);
+  Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
+    .then(([T, O]) => { M3D = makeM3D(T, O.OrbitControls); window.__M3D = M3D; M3D.update(); })
+    .catch(() => { msg.textContent = MTX.fail3d; })
+    .finally(() => { m3loading = false; });
+}
+
+function mMsg(t) {
+  let e = $('mmsg'); if (!e) { e = document.createElement('p'); e.id = 'mmsg'; e.className = 'hint'; e.style.color = 'var(--bad)'; $('mtbl').parentNode.after(e); }
+  e.textContent = t; clearTimeout(mMsg.t); mMsg.t = setTimeout(() => { e.textContent = ''; }, 6000);
+}
+/* ---------- per-test groundwater depths ---------- */
+// a blank cell in the table means "the value of the form"; the active test is computed (profiles, steps, tables) with its own depths
+function testP(p, t) {
+  const q = Object.assign({}, p);
+  if (!t) return q;
+  const a = Number.isFinite(t.gw0), b = Number.isFinite(t.gw), link = $('gwLink') && $('gwLink').checked;
+  if (a) q.gwt0 = t.gw0;
+  if (b) q.gwt = t.gw;
+  if (link && a && !b) q.gwt = t.gw0;          // "same depth during the test and the earthquake" in the form
+  if (link && b && !a) q.gwt0 = t.gw;
+  return q;
+}
+const _readP = readP;
+readP = function () { return testP(_readP(), TESTS[ACT]); };
+
+/* ---------- wiring ---------- */
+const _compute = compute;
+compute = function () {
+  _compute(); multiDirty();
+  const t = TESTS[ACT];
+  if (t && (Number.isFinite(t.gw0) || Number.isFinite(t.gw)) && P) {
+    const w = $('warn'), msg = MTX.gwNote(esc(t.name), P.gwt0, P.gwt);
+    w.innerHTML = w.innerHTML ? msg + '<br>' + w.innerHTML : msg;
+  }
+};
+$('tsel').addEventListener('change', e => activate(+e.target.value));
+$('txt').addEventListener('input', () => { if (TESTS[ACT]) TESTS[ACT].text = $('txt').value; });
+['uz', 'uqc', 'ufs', 'uu2'].forEach(i => $(i).addEventListener('change', () => { reparseAll(); multiDirty(); }));
+$('bEx1').addEventListener('click', () => setSingle(MTX.exA));
+$('bEx2').addEventListener('click', () => setSingle(MTX.exB));
+$('file').addEventListener('change', ev => { const fl = [...ev.target.files]; ev.target.value = ''; if (fl.length) addFiles(fl, false); });
+$('fileAdd').addEventListener('change', ev => { const fl = [...ev.target.files]; ev.target.value = ''; if (fl.length) addFiles(fl, true); });
+$('bMcsv').addEventListener('click', exportMulti);
+$('mtbl').addEventListener('change', e => {
+  const i = +e.target.dataset.i, k = e.target.dataset.k; if (!TESTS[i] || !k) return;
+  const v = e.target.value.trim() === '' ? null : parseFloat(e.target.value); TESTS[i][k] = Number.isFinite(v) ? v : (k === 'Z' ? 0 : null);
+  if (k === 'gw0' || k === 'gw') {
+    if (TESTS[i][k] !== null && TESTS[i][k] < 0) { TESTS[i][k] = null; e.target.value = ''; mMsg(MTX.gwBad); }
+    if (i === ACT) compute(); else multiDirty(); return;
+  }
+  if (M3D && $('tMulti').classList.contains('on')) M3D.update();
+});
+$('mtbl').addEventListener('click', e => {
+  const s = e.target.closest('[data-show]'), d = e.target.closest('[data-del]');
+  if (s) activate(+s.dataset.show);
+  if (d) { const i = +d.dataset.del; TESTS.splice(i, 1); if (ACT >= TESTS.length) ACT = TESTS.length - 1; else if (i < ACT) ACT--; activate(ACT); }
+});
+$('tabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && b.dataset.t === 'tMulti') { multiRefresh(); open3D(); } });
+
+/* ---------- static texts of the 3D panel ---------- */
+$('m3need').textContent = MTX.need; $('m3hint').textContent = MTX.hint3d;
+$('m3var').innerHTML = Object.entries(MTX.vars).map(([k, v]) => `<option value="${k}">${v.replace(/<\/?su[bp]>/g, '').replace('&amp;', '&')}</option>`).join('');
+$('m3mm').textContent = MTX.model; $('m3mt').textContent = MTX.tests; $('m3reset').textContent = MTX.reset; $('m3top').textContent = MTX.top;
+$('m3lx').textContent = MTX.hideE; $('m3ly').textContent = MTX.hideN; $('m3lz0').textContent = MTX.zFrom; $('m3lz1').textContent = MTX.zTo; $('m3lex').textContent = MTX.ex; $('m3lp').textContent = MTX.p;
+$('m3leghint').textContent = MTX.legHint;
+
 loadEx(LQX.thick(), 2.6);
+setSingle(MTX.exA);
 })();
 </script>
 </body>
