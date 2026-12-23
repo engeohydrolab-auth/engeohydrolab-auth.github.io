@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εκτίμηση παραμέτρων ρηγμάτων</title>
+<style>
+  :root{--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--soft:#f7f8fa;--blue:#1f6fd1;--ok:#15803d;--bad:#b91c1c;--warn:#92400e}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 28px 0}
+  header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.01em}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  header .logos{display:flex;align-items:center;gap:18px;flex-shrink:0}
+  header img{height:92px;width:auto} header img.geo{height:90px}
+  @media(max-width:900px){header{flex-direction:column-reverse;align-items:flex-start}header img{height:60px}header img.geo{height:56px}header h1{font-size:21px}.wrap{padding:16px 16px 0}}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin:0 0 12px}
+  h3{font-size:15px;margin:0 0 8px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px;overflow-x:auto}
+  .layout{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:24px;align-items:start}
+  .layout>*{min-width:0}
+  @media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .params{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px}
+  @media(max-width:900px){.params{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .params label,.fl label{font-size:13px;color:var(--muted);display:block}
+  .params input,.params select,.fl input,.fl select{width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:14px;margin-top:2px;background:#fff}
+  .fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+  .fl input[type=number]{text-align:right}
+  .full{grid-column:1/-1}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{font-weight:600;color:var(--muted);font-size:12px}
+  td:first-child,th:first-child{text-align:left;white-space:normal}
+  table.in td input{width:86px;padding:4px 6px;border:1px solid #d1d5db;border-radius:5px;font:inherit;font-size:13.5px;text-align:right}
+  table.in td input[type=text]{text-align:left}
+  table.in td input:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+  table.in tr.calc td{color:#374151;background:#fafafa}
+  table.in tr.res td{font-weight:600;background:#f3f4f6}
+  .lab{display:inline-block;width:18px;color:var(--muted);font-weight:600}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{border:1px solid #d1d5db;background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .btn:hover{background:var(--soft)} .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .alert{font-size:13px;color:var(--warn);background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin-top:10px}
+  .alert:empty{display:none}
+  svg{display:block;width:100%;height:auto}
+  .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:700px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kv div{background:var(--soft);border-radius:8px;padding:8px 10px}
+  .kv b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .kv span{font-size:12px;color:var(--muted)}
+  .kv small{display:block;font-size:12px;color:var(--muted)}
+  nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:22px 0 16px;overflow-x:auto}
+  nav.tabs button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  nav.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+  .tp{display:none}.tp.on{display:block}
+  details.steps>summary{cursor:pointer;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;list-style:none}
+  details.steps>summary::before{content:'▸ ';}
+  details.steps[open]>summary::before{content:'▾ ';}
+  .step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:600}
+  .step .t{font-size:13px;color:var(--muted)}
+  .step .f{font-family:"Cambria Math","Times New Roman",serif;font-size:15px;overflow-x:auto;white-space:nowrap}
+  .step .v{font-family:"Cambria Math","Times New Roman",serif;font-size:14px;color:#4b5563;overflow-x:auto;white-space:nowrap}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:600;background:#eef2ff;color:#3730a3}
+  .tag.g{background:#f0fdf4;color:var(--ok)} .tag.r{background:#fef2f2;color:var(--bad)} .tag.y{background:#fffbeb;color:var(--warn)}
+  .fb{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:6px}
+  .fb.good{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
+  .fb.no{background:#fef2f2;color:var(--bad);border:1px solid #fecaca}
+  .fb:empty{display:none}
+  .exg{font-size:14.5px;background:var(--soft);border-radius:8px;padding:12px 14px;line-height:1.6}
+  .ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:12px}
+  @media(max-width:700px){.ans{grid-template-columns:minmax(0,1fr)}}
+  .ans label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+  .ans input{width:96px;padding:4px 6px;border:1px solid #d1d5db;border-radius:6px;font:inherit;text-align:right}
+  .ans input.ok{border-color:var(--ok);background:#f0fdf4} .ans input.no{border-color:var(--bad);background:#fef2f2}
+  .eq{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:6px 18px;font-size:14px;align-items:baseline}
+  @media(max-width:800px){.eq{grid-template-columns:minmax(0,1fr)}}
+  .eq .k{color:var(--muted);font-size:13px}
+  .eq .m{font-family:"Cambria Math","Times New Roman",serif;font-size:15px}
+  .eq .s{grid-column:1/-1;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .refs ol{margin:0;padding-left:22px;font-size:13.5px;line-height:1.55}
+  .refs li{margin-bottom:6px}
+  .seg{display:inline-flex;border:1px solid #d1d5db;border-radius:6px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid #d1d5db}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:14px}
+  .row select,.row input{padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:14px;background:#fff}
+  .row input[type=number]{width:92px;text-align:right}
+  .mini{font-size:12.5px;color:var(--muted)}
+  .tbl2 td,.tbl2 th{text-align:left}
+  .tbl2 td{white-space:normal}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding:16px 0 26px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .printhead{display:none}
+  @media print{
+    nav.tabs,.btns,.noprint,details.steps>summary::before,.disc,header .logos img{display:none!important}
+    .printhead{display:block;font-size:13px;margin:6px 0 10px}
+    .card{break-inside:avoid;border-color:#ccc}
+    .layout{grid-template-columns:1fr 1fr}
+    details.steps{display:block}
+    body{font-size:12.5px}
+  }
+  .seg button sub{font-size:10px}
+  .step .v{white-space:normal}
+  .sl{display:grid;grid-template-columns:1fr 96px 46px;gap:3px 10px;align-items:center;margin:9px 0}
+  .sl label{grid-column:1/-1;font-size:13px;color:#374151}
+  .sl input[type=range]{width:100%;accent-color:#1f2328;margin:0}
+  .sl input[type=number]{padding:5px 7px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:13.5px;text-align:right;width:100%}
+  .sl input:disabled{opacity:.55}
+  .sl .u{font-size:12.5px;color:#6b7280}
+  #uTab td input,#mTab td input{width:100%;max-width:90px;box-sizing:border-box}
+  .hs{overflow-x:auto}
+  [hidden]{display:none!important}
+  #dTab td input{min-width:46px}
+  @media print{.sl input[type=range]{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Εκτίμηση παραμέτρων ρηγμάτων</h1>
+    <p>Εμπειρικές σχέσεις μεγέθους σεισμού και μετατόπισης με τις διαστάσεις του ρήγματος · προτίμηση σε ενεργές επιφανειακές πηγές του φλοιού (Active Shallow Crustal)</p>
+  </div>
+  <div class="logos"><img class="geo" src="data:image/jpeg;base64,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" alt="Τμήμα Γεωλογίας ΑΠΘ"><img src="data:image/png;base64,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" alt="Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας"></div>
+</header>
+
+<div class="card" style="margin-top:22px">
+  <h2>Στοιχεία ρήγματος</h2>
+  <div class="params">
+    <label>Όνομα ρήγματος / πηγής<input type="text" id="p_name" placeholder="π.χ. Ρήγμα Χ"></label>
+    <label>Γεωγρ. πλάτος κέντρου ίχνους (°)<input type="text" inputmode="decimal" id="p_lat" placeholder="π.χ. 40,60"></label>
+    <label>Γεωγρ. μήκος κέντρου ίχνους (°)<input type="text" inputmode="decimal" id="p_lon" placeholder="π.χ. 22,95"></label>
+    <label>Ημερομηνία<input type="date" id="p_date"></label>
+  </div>
+  <div class="btns noprint">
+    <button class="btn" type="button" id="bEx">Παράδειγμα</button>
+    <button class="btn" type="button" id="bGeo">Εξαγωγή πολυγώνου (GeoJSON)</button>
+    <button class="btn" type="button" id="bKml">Εξαγωγή πολυγώνου (KML)</button>
+    <button class="btn dark" type="button" id="bPrint">Εκτύπωση φύλλου αποτελεσμάτων</button>
+  </div>
+  <p class="note">Οι συντεταγμένες είναι προαιρετικές: αν δοθούν, υπολογίζονται οι γεωγραφικές συντεταγμένες των κορυφών του πολυγώνου και ενεργοποιείται η εξαγωγή σε GeoJSON/KML για GIS ή Google Earth. Χωρίς αυτές, η γεωμετρία δίνεται σε τοπικές συντεταγμένες (km) με αρχή το κέντρο του ίχνους.</p>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-t="tM" type="button">Παράμετροι και αποτελέσματα</button>
+  <button data-t="tE" type="button">Εξισώσεις</button>
+  <button data-t="tR" type="button">Βιβλιογραφία</button>
+</nav>
+<div class="printhead" id="printhead"></div>
+
+<section class="tp on" id="tM">
+<div class="layout">
+  <div>
+    <div class="card">
+      <h2>1. Παράμετροι του ρήγματος</h2>
+      <div class="fl"><label for="fType">Τύπος ρήγματος (κινηματική)</label>
+        <select id="fType">
+          <option value="N">Κανονικό (normal)</option>
+          <option value="R">Ανάστροφο / επώθηση (reverse)</option>
+          <option value="SS">Οριζόντιας μετατόπισης (strike-slip)</option>
+          <option value="ALL">Όλοι οι τύποι (all slip types)</option>
+        </select></div>
+      <div id="fSl"></div>
+      <div class="fl"><label for="aMode">Η γωνία προσανατολισμού δίνεται ως</label>
+        <select id="aMode">
+          <option value="dd">Διεύθυνση κλίσης</option>
+          <option value="st">Παράταξη (δεξιού χεριού)</option>
+        </select></div>
+      <div id="fSl2"></div>
+      <label class="row" style="margin-top:6px"><input type="checkbox" id="useRk"> Γωνία ολίσθησης (rake) – προαιρετικά</label>
+      <div id="fSl4"></div>
+      <div class="alert" id="rkAl"></div>
+      <div class="kv" id="gKv"></div>
+      <div class="alert" id="gAl"></div>
+      <details class="steps" style="margin-top:10px">
+        <summary>Πρόσθετες παράμετροι</summary>
+        <div id="fSl3"></div>
+        <label class="row" style="margin-top:8px"><input type="checkbox" id="nonASC"> Εμφάνιση και σχέσεων εκτός ενεργών επιφανειακών πηγών (ωκεάνια ρήγματα μετασχηματισμού, de Melo et al. 2025)</label>
+        <label class="row"><input type="checkbox" id="showNA"> Εμφάνιση και σχέσεων που δεν αφορούν τον επιλεγμένο τύπο ρήγματος</label>
+      </details>
+      <p class="note">Το μήκος L θεωρείται μήκος διάρρηξης κατά την παράταξη και το πλάτος W πλάτος κατά την κλίση (down-dip). Οι σχέσεις που βασίζονται στο <b>επιφανειακό</b> μήκος διάρρηξης (SRL) σημειώνονται χωριστά από αυτές που βασίζονται στο <b>υπεπιφανειακό</b> μήκος (RLD). Το εμβαδόν είναι A = L·W.</p>
+    </div>
+    <div class="card">
+      <h2>Τομή κάθετα στην παράταξη</h2>
+      <svg id="gSec" viewBox="0 0 640 330" role="img" aria-label="Τομή κάθετα στην παράταξη"></svg>
+    </div>
+    <div class="card" id="bbCard">
+      <h2>Μηχανισμός γένεσης (beach ball)</h2>
+      <div id="bbOff" class="note">Ενεργοποιήστε τη γωνία ολίσθησης (rake) για να εμφανιστεί η σφαίρα του μηχανισμού γένεσης.</div>
+      <div id="bbOn" hidden>
+        <svg id="gBB" viewBox="0 0 640 330" role="img" aria-label="Σφαίρα μηχανισμού γένεσης, κάτω ημισφαίριο"></svg>
+        <div class="hs"><table class="tbl2" id="bbTab"></table></div>
+        <p class="note">Ισεμβαδική προβολή (Schmidt) του κάτω ημισφαιρίου, για καθαρή διάτμηση (double-couple) πάνω στο επίπεδο του ρήγματος. Σκιασμένα τεταρτημόρια: συμπίεση (πρώτη κίνηση P προς τα πάνω), περιέχουν τον άξονα T· λευκά: αραίωση, περιέχουν τον άξονα P. Συμβάσεις κατά Aki &amp; Richards (1980): παράταξη με τον κανόνα του δεξιού χεριού, rake από −180° έως 180° (0° αριστερόστροφη, ±180° δεξιόστροφη, +90° ανάστροφη, −90° κανονική κίνηση του τεμάχους οροφής).</p>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>2. Επιφάνεια του ρήγματος σε κάτοψη (πολύγωνο)</h2>
+      <svg id="gMap" viewBox="0 0 640 500" role="img" aria-label="Κάτοψη της επιφάνειας του ρήγματος"></svg>
+      <p class="note">Κόκκινη γραμμή: πάνω όριο (ίχνος) του ρήγματος, με τα δοντάκια προς τη διεύθυνση κλίσης. Σκιασμένο πολύγωνο: οριζόντια προβολή της επιφάνειας του ρήγματος (πλάτος προβολής W·cosδ). Διακεκομμένη γραμμή: κάτω όριο της διάρρηξης. Όταν το βάθος κορυφής είναι μεγαλύτερο από μηδέν, η λεπτή διακεκομμένη γραμμή δείχνει την προέκταση του επιπέδου στην επιφάνεια.</p>
+    </div>
+    <div class="card">
+      <h2>Τρισδιάστατη απεικόνιση</h2>
+      <svg id="g3d" viewBox="0 0 640 420" role="img" aria-label="Τρισδιάστατη απεικόνιση του επιπέδου του ρήγματος" style="cursor:grab;touch-action:none"></svg>
+      <div id="vSl"></div>
+      <p class="note">Σύρετε με το ποντίκι πάνω στο σχήμα για περιστροφή. Γκρι επίπεδο: επιφάνεια του εδάφους· σκιασμένο πολύγωνο στο έδαφος: προβολή του ρήγματος· κατακόρυφες γραμμές: προβολή των κάτω γωνιών.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>3. Αποτελέσματα ανά εμπειρική σχέση</h2>
+  <div class="kv" id="rKv"></div>
+  <div class="hs"><table class="tbl2" id="rTab"></table></div>
+  <p class="note" id="rNote"></p>
+</div>
+
+<div>
+  <div class="card">
+    <h2>Σύγκριση των εκτιμήσεων μεγέθους</h2>
+    <svg id="cM" viewBox="0 0 900 520" role="img" aria-label="Σύγκριση εκτιμήσεων μεγέθους"></svg>
+    <p class="note">Σημεία: εκτίμηση κάθε σχέσης· οριζόντιες γραμμές: ±1σ όπου δίνεται. Μπλε: από μήκος· πράσινο: από εμβαδόν· πορτοκαλί: από πλάτος. Ανοιχτό σύμβολο: η τιμή εισόδου ή το αποτέλεσμα είναι εκτός του εύρους των δεδομένων της σχέσης.</p>
+  </div>
+  <div class="card">
+    <h2>Σύγκριση των εκτιμήσεων μετατόπισης</h2>
+    <svg id="cD" viewBox="0 0 900 520" role="img" aria-label="Σύγκριση εκτιμήσεων μετατόπισης"></svg>
+    <p class="note">Μέση (AD) και μέγιστη (MD) μετατόπιση όπου η σχέση τη δίνει. Γκρι ρόμβος: μέση ολίσθηση από τον ορισμό της σεισμικής ροπής, D = M<sub>0</sub>/(μ·A), για το μέγεθος της ίδιας γραμμής.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Κορυφές του πολυγώνου</h2>
+  <div class="hs"><table class="tbl2" id="vTab"></table></div>
+  <p class="note">Κορυφές 1 και 2: άκρα του πάνω ορίου (κατά την παράταξη, με τη σειρά του κανόνα δεξιού χεριού). Κορυφές 3 και 4: άκρα του κάτω ορίου. Ανατολή (E) και βορράς (N) σε km από το κέντρο του ίχνους.</p>
+</div>
+</section>
+
+<section class="tp" id="tE">
+<div class="card"><h2>Εξισώσεις, συντελεστές και παραδοχές</h2><div class="eq" id="eqList"></div></div>
+</section>
+
+<section class="tp" id="tR">
+<div class="card refs">
+  <h2>Βιβλιογραφία</h2>
+  <ol>
+    <li>Aki, K., Richards, P.G. (1980). <i>Quantitative Seismology: Theory and Methods</i>. W.H. Freeman, San Francisco.</li>
+    <li>Ambraseys, N.N., Jackson, J.A. (1998). Faulting associated with historical and recent earthquakes in the Eastern Mediterranean region. <i>Geophysical Journal International</i>, 133(2), 390–406. <a href="https://doi.org/10.1046/j.1365-246x.1998.00508.x" target="_blank" rel="noopener">https://doi.org/10.1046/j.1365-246x.1998.00508.x</a></li>
+    <li>Blaser, L., Krüger, F., Ohrnberger, M., Scherbaum, F. (2010). Scaling relations of earthquake source parameter estimates with special focus on subduction environment. <i>Bulletin of the Seismological Society of America</i>, 100(6), 2914–2926. <a href="https://doi.org/10.1785/0120100111" target="_blank" rel="noopener">https://doi.org/10.1785/0120100111</a></li>
+    <li>de Melo, G.W.S., Grevemeyer, I., Lange, D., Metz, D., Kopp, H. (2025). Relationship between rupture length and magnitude of oceanic transform fault earthquakes. <i>Geophysical Research Letters</i>, 52(1), e2024GL112891. <a href="https://doi.org/10.1029/2024GL112891" target="_blank" rel="noopener">https://doi.org/10.1029/2024GL112891</a></li>
+    <li>Hanks, T.C., Kanamori, H. (1979). A moment magnitude scale. <i>Journal of Geophysical Research</i>, 84(B5), 2348–2350.</li>
+    <li>Huang, J.-Y., Abrahamson, N.A., Sung, C.-H., Chao, S.-H. (2024). New empirical source-scaling laws for crustal earthquakes incorporating fault dip and seismogenic-thickness effects. <i>Seismological Research Letters</i>, 95(4), 2352–2367. <a href="https://doi.org/10.1785/0220240034" target="_blank" rel="noopener">https://doi.org/10.1785/0220240034</a></li>
+    <li>Leonard, M. (2014). Self-consistent earthquake fault-scaling relations: Update and extension to stable continental strike-slip faults. <i>Bulletin of the Seismological Society of America</i>, 104(6), 2953–2965. <a href="https://doi.org/10.1785/0120140087" target="_blank" rel="noopener">https://doi.org/10.1785/0120140087</a></li>
+    <li>Papazachos, B.C., Scordilis, E.M., Panagiotopoulos, D.G., Papazachos, C.B., Karakaisis, G.F. (2004). Global relations between seismic fault parameters and moment magnitude of earthquakes. <i>Bulletin of the Geological Society of Greece</i>, 36(3), 1482–1489. <a href="https://doi.org/10.12681/bgsg.16538" target="_blank" rel="noopener">https://doi.org/10.12681/bgsg.16538</a></li>
+    <li>Pavlides, S., Caputo, R. (2004). Magnitude versus faults’ surface parameters: quantitative relationships from the Aegean Region. <i>Tectonophysics</i>, 380(3–4), 159–188. <a href="https://doi.org/10.1016/j.tecto.2003.09.019" target="_blank" rel="noopener">https://doi.org/10.1016/j.tecto.2003.09.019</a></li>
+    <li>Thingbaijam, K.K.S., Mai, P.M., Goda, K. (2017). New empirical earthquake-source scaling laws. <i>Bulletin of the Seismological Society of America</i>, 107(5), 2225–2246. <a href="https://doi.org/10.1785/0120170017" target="_blank" rel="noopener">https://doi.org/10.1785/0120170017</a></li>
+    <li>Wells, D.L., Coppersmith, K.J. (1994). New empirical relationships among magnitude, rupture length, rupture width, rupture area, and surface displacement. <i>Bulletin of the Seismological Society of America</i>, 84(4), 974–1002. <a href="https://doi.org/10.1785/BSSA0840040974" target="_blank" rel="noopener">https://doi.org/10.1785/BSSA0840040974</a></li>
+    <li>Παπαθανασίου, Γ. (2022). <i>Τεχνική Γεωλογία και Γεωλογικοί Κίνδυνοι</i> [Προπτυχιακό εγχειρίδιο]. Κάλλιπος, Ανοικτές Ακαδημαϊκές Εκδόσεις. <a href="http://dx.doi.org/10.57713/kallipos-96" target="_blank" rel="noopener">http://dx.doi.org/10.57713/kallipos-96</a></li>
+  </ol>
+  <p class="note">Τα σχήματα της κάτοψης, της τρισδιάστατης απεικόνισης και της τομής είναι σχεδίαση του Εργαστηρίου με βάση την ορισμένη από τον χρήστη γεωμετρία (ορθογώνιο επίπεδο ρήγμα, κανόνας δεξιού χεριού κατά Aki &amp; Richards). Η μέση ολίσθηση από τη σεισμική ροπή υπολογίζεται με M<sub>0</sub> = μ·A·D και log M<sub>0</sub> = 1,5·M<sub>w</sub> + 9,1 (N·m) (Hanks &amp; Kanamori 1979).</p>
+</div>
+</section>
+
+<div class="disc" style="margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fafafa;color:var(--muted);font-size:12.5px;line-height:1.55">
+  <p style="margin:0 0 6px"><b>Αποποίηση ευθύνης.</b> Η εφαρμογή αναπτύχθηκε από το Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας του Τμήματος Γεωλογίας ΑΠΘ αποκλειστικά για εκπαιδευτικούς σκοπούς. Οι υπολογισμοί βασίζονται σε απλουστευμένες μεθόδους της βιβλιογραφίας και στις παραδοχές που αναφέρονται στην εφαρμογή. Δεν υποκαθιστούν την επαγγελματική μελέτη ούτε την κρίση έμπειρου μηχανικού ή γεωλόγου. Η εφαρμογή παρέχεται «ως έχει», χωρίς καμία εγγύηση. Ο χρήστης τη χρησιμοποιεί με δική του ευθύνη. Οι δημιουργοί και το ΑΠΘ δεν φέρουν ευθύνη για οποιαδήποτε χρήση των αποτελεσμάτων.</p>
+  <p style="margin:0" lang="en"><b>Disclaimer.</b> This application was developed for educational purposes only. Results are based on simplified methods and the stated assumptions and must not be used for design. It is provided “as is”, without warranty of any kind; use is at the user’s own risk.</p>
+</div>
+
+<footer>
+  <span>Author: Dr. Sotiris Valkaniotis</span>
+  <span>Εργαστήριο Τεχνικής Γεωλογίας και Υδρογεωλογίας · Τμήμα Γεωλογίας ΑΠΘ</span>
+</footer>
+</div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const num = v => { const s = String(v ?? '').trim().replace(',', '.'); if (s === '') return NaN; const x = Number(s); return Number.isFinite(x) ? x : NaN; };
+const fmt = (x, n = 2) => Number.isFinite(x) ? (Math.abs(x) < 0.5 * 10 ** -n ? 0 : x).toLocaleString('el-GR', { minimumFractionDigits: n, maximumFractionDigits: n }) : '–';
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, a, parent, text) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+const kv = (lab, val, unit, sub) => `<div><span>${lab}</span><b>${val}</b>${unit ? `<span>${unit}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>`;
+const D2R = Math.PI / 180, R2D = 180 / Math.PI, lg = Math.log10;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm360 = a => ((a % 360) + 360) % 360;
+
+/* ================= sliders ================= */
+const SL = {};
+function slider(box, id, lab, min, max, st, unit, dec) {
+  SL[id] = dec;
+  $(box).insertAdjacentHTML('beforeend', `<div class="sl"><label for="${id}">${lab}</label><input type="range" id="${id}_r" min="${min}" max="${max}" step="${st}" aria-label="${lab.replace(/<[^>]+>/g, '')} (ολισθητήρας)"><input type="number" id="${id}" step="any"><span class="u">${unit || ''}</span></div>`);
+}
+function setV(id, v) { $(id).value = Number.isFinite(v) ? String(+(+v).toFixed(SL[id] ?? 4)) : ''; if (Number.isFinite(v)) $(id + '_r').value = v; }
+const V = id => num($(id).value);
+
+slider('fSl', 'iL', 'Μήκος ρήγματος L', 1, 400, 0.5, 'km', 1);
+slider('fSl', 'iW', 'Πλάτος ρήγματος W (κατά την κλίση)', 1, 80, 0.5, 'km', 1);
+slider('fSl2', 'iA', 'Διεύθυνση κλίσης', 0, 360, 1, '°', 0);
+slider('fSl2', 'iD', 'Κλίση δ', 5, 90, 1, '°', 0);
+slider('fSl4', 'iRk', 'Γωνία ολίσθησης λ (rake)', -180, 180, 1, '°', 0);
+slider('fSl3', 'iZt', 'Βάθος κορυφής της διάρρηξης Z<sub>tor</sub>', 0, 20, 0.5, 'km', 1);
+slider('fSl3', 'iZs', 'Βάθος βάσης σεισμογενούς ζώνης Z<sub>BSZ</sub>', 8, 40, 0.5, 'km', 1);
+slider('fSl3', 'iMu', 'Μέτρο διάτμησης μ (για D = M<sub>0</sub>/μA)', 20, 45, 1, 'GPa', 0);
+slider('vSl', 'vAz', 'Αζιμούθιο θέασης', 0, 360, 1, '°', 0);
+slider('vSl', 'vEl', 'Γωνία θέασης από τον ορίζοντα', 5, 85, 1, '°', 0);
+
+/* ================= tabs ================= */
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tp').forEach(x => x.classList.toggle('on', x.id === b.dataset.t)); });
+
+/* =====================================================================
+   EMPIRICAL RELATIONS (coefficients exactly as published)
+   ===================================================================== */
+const TYPE_NAME = { N: 'κανονικό', R: 'ανάστροφο', SS: 'οριζόντιας μετατόπισης', ALL: 'όλοι οι τύποι' };
+// Wells & Coppersmith (1994) Table 2A/2B/2C: [a, b, s, [Mmin,Mmax], [Xmin,Xmax]]
+const WC = {
+  SRL: { SS: [5.16, 1.12, 0.28, [5.6, 8.1], [1.3, 432]], R: [5.00, 1.22, 0.28, [5.4, 7.4], [3.3, 85]], N: [4.86, 1.32, 0.34, [5.2, 7.3], [2.5, 41]], ALL: [5.08, 1.16, 0.28, [5.2, 8.1], [1.3, 432]] },
+  RLD: { SS: [4.33, 1.49, 0.24, [4.8, 8.1], [1.5, 350]], R: [4.49, 1.49, 0.26, [4.8, 7.6], [1.1, 80]], N: [4.34, 1.54, 0.31, [5.2, 7.3], [3.8, 63]], ALL: [4.38, 1.49, 0.26, [4.8, 8.1], [1.1, 350]] },
+  RW: { SS: [3.80, 2.59, 0.45, [4.8, 8.1], null], R: [4.37, 1.95, 0.32, [4.8, 7.6], null], N: [4.04, 2.11, 0.31, [5.2, 7.3], null], ALL: [4.06, 2.25, 0.41, [4.8, 8.1], null] },
+  RA: { SS: [3.98, 1.02, 0.23, [4.8, 7.9], [3, 5184]], R: [4.33, 0.90, 0.25, [4.8, 7.6], [2.2, 2400]], N: [3.93, 1.02, 0.25, [5.2, 7.3], [19, 900]], ALL: [4.07, 0.98, 0.24, [4.8, 7.9], [2.2, 5184]] },
+  MDM: { SS: [-7.03, 1.03], R: [-1.84, 0.29, 'ns'], N: [-5.90, 0.89], ALL: [-5.46, 0.82] },   // log MD = a + b M
+  ADM: { SS: [-6.32, 0.90], R: [-0.74, 0.08, 'ns'], N: [-4.45, 0.63], ALL: [-4.80, 0.69] },   // log AD = a + b M
+  MDL: { SS: [-1.69, 1.16], R: [-0.44, 0.42, 'ns'], N: [-1.98, 1.51], ALL: [-1.38, 1.02] },   // log MD = a + b log SRL
+  ADL: { SS: [-1.70, 1.04], R: [-0.60, 0.31, 'ns'], N: [-1.99, 1.24], ALL: [-1.43, 0.88] }    // log AD = a + b log SRL
+};
+// Blaser et al. (2010): log X = a + b Mw  [a, b, sxy, [Mmin,Mmax], [Xmin,Xmax], label]
+const BL = {
+  L: { R: [-2.17, 0.54, 0.19, [4.8, 8.4], [1.1, 300], 'continental, OLS'], N: [-1.91, 0.52, 0.18, [5.1, 8.2], [4.5, 210], '≥ 1964, ορθογώνια (προτεινόμενη)'], SS: [-2.55, 0.62, 0.18, [4.6, 8.1], [1.5, 450], 'continental, OLS'], ALL: [-2.26, 0.57, 0.20, [4.6, 8.4], [1.1, 450], 'continental, OLS'] },
+  W: { R: [-1.83, 0.45, 0.18, [4.8, 8.4], [2, 140], 'continental, OLS'], N: [-1.20, 0.36, 0.16, [5.1, 8.4], [3, 100], 'ορθογώνια (προτεινόμενη)'], SS: [-0.75, 0.27, 0.15, [4.6, 8.1], [2, 30], 'continental, OLS'], ALL: [-1.14, 0.34, 0.18, [4.6, 8.4], [2, 140], 'continental, OLS'] }
+};
+// Thingbaijam et al. (2017) Tables 1, 2 (general orthogonal regression)
+const TH = {
+  R: { L: [-2.693, 0.614, 0.083, [4.9, 108.0]], W: [-1.669, 0.435, 0.087, [4.8, 45.0]], A: [-4.362, 1.049, 0.121, [23.5, 4860.0]], M: [5.59, 7.69],
+       DL: [-1.456, 0.975], DW: [-1.022, 0.767], DA: [-1.213, 0.429], name: 'ανάστροφα (shallow crustal)' },
+  N: { L: [-1.722, 0.485, 0.128, [9.0, 262.5]], W: [-0.829, 0.323, 0.128, [6.0, 112.5]], A: [-2.551, 0.808, 0.181, [54.0, 29531.3]], M: [5.86, 8.39],
+       DL: [-2.302, 1.302], DW: [-3.698, 2.512], DA: [-2.779, 0.858], name: 'κανονικά' },
+  SS: { L: [-2.943, 0.681, 0.151, [6.0, 580.0]], W: [-0.543, 0.261, 0.105, [6.5, 50.0]], A: [-3.486, 0.942, 0.184, [39.0, 29000.0]], M: [5.38, 8.70],
+        DL: [-1.473, 0.789], DW: [-3.092, 2.391], DA: [-1.875, 0.593], name: 'οριζόντιας μετατόπισης' }
+};
+// Papazachos et al. (2004): log X = a + b M (X: L km, S km², w km); log u(cm) = a + b M
+const PZ = {
+  SS: { L: [-2.30, 0.59, 0.14], S: [-2.79, 0.82, 0.19], w: [-0.49, 0.23, null], u: [-2.59, 0.68], M: [6.0, 8.0], eq: [3, 4, 5, 6], name: 'οριζόντιας μετατόπισης' },
+  DS: { L: [-1.86, 0.50, 0.13], S: [-2.56, 0.78, 0.21], w: [-0.70, 0.28, null], u: [-2.82, 0.72], M: [6.0, 7.5], eq: [7, 8, 9, 10], name: 'κατά την κλίση, ηπειρωτικά' }
+};
+// Huang et al. (2024) Table 2 (area model, eqs 7–10)
+const HU = { d0: -0.215, d1: -0.068, d2: 1.371, c2: 7.17, c3: -0.0105, surf: [-0.248, 0.408], bur: [-0.269, 0.296], sigma: 0.2411, M: [5.59, 7.98], A: [23.52, 13630], dip: [10, 90], NZ: [0.11, 1] };
+function huangLogA(M, dip, NZ, ztor) {
+  const MBP = HU.c2 + HU.c3 * dip, MBPL = MBP + HU.d2, d = ztor < 1 ? HU.surf : HU.bur;
+  return (M - 4) + Math.max(HU.d0 * (Math.max(M, MBP) - MBPL) + HU.d1, HU.d1) + d[0] + d[1] * NZ;
+}
+function huangM(A, dip, NZ, ztor) {   // inverse by bisection (log A increases monotonically with M)
+  const t = lg(A); let lo = 2, hi = 11;
+  if (!(huangLogA(lo, dip, NZ, ztor) < t && huangLogA(hi, dip, NZ, ztor) > t)) return NaN;
+  for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (huangLogA(m, dip, NZ, ztor) < t) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function huangSlope(M, dip) { const MBP = HU.c2 + HU.c3 * dip, MBPL = MBP + HU.d2; return M > MBP && M < MBPL ? 1 + HU.d0 : 1; }
+
+// Leonard (2014), interplate (active crustal), Table 4 (Mw) and Table 3 (D_av)
+function leonardML(t, L) { // returns [Mw, eq string]
+  if (t === 'DS') return L <= 5.4 ? [4.00 + 2.0 * lg(L), 'M<sub>w</sub> = 4,00 + 2,0·log L (L ≤ 5,4 km, W = L)'] : [4.24 + 1.667 * lg(L), 'M<sub>w</sub> = 4,24 + 1,667·log L (L > 5,4 km)'];
+  if (L < 3.4) return [3.99 + 2.0 * lg(L), 'M<sub>w</sub> = 3,99 + 2,0·log L (L < 3,4 km, W = L)'];
+  if (L <= 45) return [4.17 + 1.667 * lg(L), 'M<sub>w</sub> = 4,17 + 1,667·log L (3,4–45 km)'];
+  return [5.27 + 1.0 * lg(L), 'M<sub>w</sub> = 5,27 + 1,0·log L (L > 45 km)'];
+}
+function leonardMW(t, W) {
+  if (t === 'DS') return W <= 5.4 ? [4.00 + 2.0 * lg(W), 'M<sub>w</sub> = 4,00 + 2,0·log W (W ≤ 5,4 km, W = L)'] : [3.63 + 2.5 * lg(W), 'M<sub>w</sub> = 3,63 + 2,5·log W (W > 5,4 km)'];
+  if (W < 3.4) return [3.99 + 2.0 * lg(W), 'M<sub>w</sub> = 3,99 + 2,0·log W (W < 3,4 km, W = L)'];
+  if (W <= 19) return [3.88 + 2.5 * lg(W), 'M<sub>w</sub> = 3,88 + 2,5·log W (3,4–19 km)'];
+  return [NaN, 'W &gt; 19 km: το πλάτος έχει κορεστεί, δεν ορίζεται σχέση'];
+}
+const leonardMA = (t, A) => [(t === 'DS' ? 4.00 : 3.99) + lg(A), `M<sub>w</sub> = ${t === 'DS' ? '4,00' : '3,99'} + 1,0·log A`];
+function leonardD(t, kind, X) {   // D_av (m); X in km or km²
+  if (kind === 'A') return 10 ** ((t === 'DS' ? -4.420 : -4.432) + 0.5 * lg(X * 1e6));
+  const m = X * 1000;
+  if (kind === 'L') {
+    if (t === 'DS') return 10 ** (X <= 5.36 ? -4.420 + lg(m) : -3.799 + 0.833 * lg(m));
+    return 10 ** (X <= 3.4 ? -4.432 + lg(m) : X <= 40 ? -3.844 + 0.833 * lg(m) : -2.310 + 0.5 * lg(m));
+  }
+  if (t === 'DS') return 10 ** (X <= 5.36 ? -4.420 + lg(m) : -5.352 + 1.25 * lg(m));
+  return X <= 3.4 ? 10 ** (-4.432 + lg(m)) : X <= 17.5 ? 10 ** (-5.314 + 1.25 * lg(m)) : NaN;
+}
+
+/* ============ moment-based average slip, for any magnitude ============ */
+const M0 = Mw => 10 ** (1.5 * Mw + 9.1);                 // N·m (Hanks & Kanamori 1979)
+const slipM0 = (Mw, A_km2, muGPa) => M0(Mw) / (muGPa * 1e9 * A_km2 * 1e6);
+
+/* ================= the calculation ================= */
+function rangeMsg(x, r, sym) { if (!r || !Number.isFinite(x)) return ''; return x < r[0] * 0.999 || x > r[1] * 1.001 ? `${sym} εκτός εύρους δεδομένων (${fmt(r[0], r[0] < 10 ? 1 : 0)}–${fmt(r[1], r[1] < 10 ? 1 : 0)})` : ''; }
+function compute(p) {
+  const { type, L, W, dip, ztor, zbsz, mu } = p, A = L * W, rows = [];
+  const add = r => { r.msgs = r.msgs.filter(Boolean); r.ok = !r.msgs.length; rows.push(r); };
+  const isDS = type === 'N' || type === 'R';
+  // ---- Wells & Coppersmith 1994 ----
+  {
+    const t = type, show = true;
+    const mk = (key, X, sym, inp, dfun) => {
+      const c = WC[key][t], M = c[0] + c[1] * lg(X);
+      const r = { ref: 'Wells & Coppersmith (1994)', key: 'WC_' + key, group: 'WC', inp, scale: 'Mw', M, sig: c[2], sigApprox: false,
+        eq: `M = ${fmt(c[0], 2)} + ${fmt(c[1], 2)}·log ${sym}`, note: `Πίν. 2A, ${TYPE_NAME[t]}`, msgs: [rangeMsg(X, c[4], sym), rangeMsg(M, c[3], 'M')] };
+      dfun(r, M); add(r); return r;
+    };
+    const dM = (r, M) => { const a = WC.ADM[t], m = WC.MDM[t]; r.AD = 10 ** (a[0] + a[1] * M); r.MD = 10 ** (m[0] + m[1] * M); r.Dsrc = `log AD = ${fmt(a[0], 2)} + ${fmt(a[1], 2)}·M · log MD = ${fmt(m[0], 2)} + ${fmt(m[1], 2)}·M (Πίν. 2B)`; if (a[2]) r.Dflag = 'μη σημαντική σχέση για ανάστροφα (95 %)'; };
+    mk('SRL', L, 'SRL', 'L', (r) => { const a = WC.ADL[t], m = WC.MDL[t]; r.AD = 10 ** (a[0] + a[1] * lg(L)); r.MD = 10 ** (m[0] + m[1] * lg(L)); r.Dsrc = `log AD = ${fmt(a[0], 2)} + ${fmt(a[1], 2)}·log SRL · log MD = ${fmt(m[0], 2)} + ${fmt(m[1], 2)}·log SRL (Πίν. 2C)`; if (a[2]) r.Dflag = 'μη σημαντική σχέση για ανάστροφα (95 %)'; r.lenType = 'SRL'; });
+    mk('RLD', L, 'RLD', 'L', dM).lenType = 'RLD';
+    mk('RW', W, 'RW', 'W', dM);
+    mk('RA', A, 'RA', 'A', dM);
+    void show;
+  }
+  // ---- Pavlides & Caputo 2004 (normal faults, Aegean, Ms) ----
+  {
+    const app = type === 'N';
+    const P = [[5.48, 0.90, 'εξ. 1, βέλτιστη προσαρμογή'], [5.60, 1.00, 'εξ. 5, άνω περιβάλλουσα'], [4.36, 1.42, 'εξ. 7, κάτω περιβάλλουσα']];
+    P.forEach(([a, b, lab], i) => {
+      const M = a + b * lg(L), r = { tag: ['(εξ. 1)', '(εξ. 5, άνω)', '(εξ. 7, κάτω)'][i], ref: 'Pavlides & Caputo (2004)', key: 'PC' + i, group: 'PC', inp: 'L', lenType: 'SRL', scale: 'Ms', M, sig: NaN,
+        eq: `M<sub>s</sub> = ${fmt(b, 2)}·log SRL + ${fmt(a, 2)}`, note: `${lab}· κανονικά ρήγματα, Αιγαίο`, applicable: app, msgs: [rangeMsg(M, [5.6, 7.2], 'M<sub>s</sub>')] };
+      if (i === 0) { r.MD = 10 ** (1.14 * M - 7.82); r.MDvert = true; r.Dsrc = 'log MVD = 1,14·M<sub>s</sub> − 7,82 (εξ. 4, μέγιστη κατακόρυφη)'; }
+      add(r);
+    });
+  }
+  // ---- Papazachos et al. 2004 ----
+  {
+    const k = type === 'SS' ? 'SS' : isDS ? 'DS' : null, c = PZ[k || 'DS'], app = !!k;
+    const mk = (X, sym, cc, eqn, inp) => {
+      const M = (lg(X) - cc[0]) / cc[1], r = { ref: 'Papazachos et al. (2004)', key: 'PZ_' + sym, group: 'PZ', inp, lenType: inp === 'L' ? 'RLD' : undefined, scale: 'Mw', M, sig: cc[2] ? cc[2] / cc[1] : NaN, sigApprox: true,
+        eq: `log ${sym} = ${fmt(cc[1], 2)}·M ${cc[0] < 0 ? '−' : '+'} ${fmt(Math.abs(cc[0]), 2)} → M = (log ${sym} ${cc[0] < 0 ? '+' : '−'} ${fmt(Math.abs(cc[0]), 2)})/${fmt(cc[1], 2)}`,
+        note: `εξ. ${eqn}, ${c.name}· αντιστροφή`, applicable: app, msgs: [rangeMsg(M, c.M, 'M')] };
+      r.AD = 10 ** (c.u[0] + c.u[1] * M) / 100; r.Dsrc = `log u (cm) = ${fmt(c.u[1], 2)}·M − ${fmt(-c.u[0], 2)} (εξ. ${c.eq[3]}, μέση ολίσθηση)`;
+      add(r);
+    };
+    mk(L, 'L', c.L, c.eq[0], 'L'); mk(A, 'S', c.S, c.eq[1], 'A'); mk(W, 'w', c.w, c.eq[2], 'W');
+  }
+  // ---- Ambraseys & Jackson 1998 (Eastern Mediterranean, all mechanisms, Ms) ----
+  {
+    const R = 5e-5 * L * 1000;  // m
+    const A2 = [['2', 5.13, 1.14, 0.15, 'ορθογώνια παλινδρόμηση'], ['3', 5.27, 1.04, 0.22, 'παλινδρόμηση M<sub>s</sub> ως προς log L']];
+    A2.forEach(([e, a, b, s, lab]) => { const M = a + b * lg(L);
+      add({ tag: `(εξ. ${e})`, ref: 'Ambraseys & Jackson (1998)', key: 'AJ' + e, group: 'AJ', inp: 'L', lenType: 'SRL', scale: 'Ms', M, sig: s, eq: `M<sub>s</sub> = ${fmt(a, 2)} + ${fmt(b, 2)}·log L`, note: `εξ. ${e}, ${lab}· όλοι οι μηχανισμοί`, MD: R, Dsrc: 'R ≈ 5,0·10<sup>−5</sup>·L (μέγιστη συνισταμένη επιφανειακή μετατόπιση)', msgs: [] }); });
+    { const x = lg(L), M = 5.06 + 1.42 * x - 0.14 * x * x;
+      add({ tag: '(εξ. 5)', ref: 'Ambraseys & Jackson (1998)', key: 'AJ5', group: 'AJ', inp: 'L', lenType: 'SRL', scale: 'Ms', M, sig: NaN, eq: 'M<sub>s</sub> = 5,06 + 1,42·log L − 0,14·(log L)²', note: 'εξ. 5, μη γραμμική προσαρμογή', MD: R, Dsrc: 'R ≈ 5,0·10<sup>−5</sup>·L', msgs: [] }); }
+    { const M = (2 / 3) * (lg(3e10 * 5e-5 * W * 1000 * (L * 1000) ** 2) - 9.0);
+      add({ tag: '(εξ. 10)', ref: 'Ambraseys & Jackson (1998)', key: 'AJ10', group: 'AJ', inp: 'L', lenType: 'RLD', scale: 'Mw', M, sig: NaN, eq: 'M = (1/B)·log(μ·c·d/sinθ) − A/B + (2/B)·log L, με d/sinθ = W', note: 'εξ. 10, μ = 3·10<sup>10</sup> Pa, c = 5·10<sup>−5</sup>, A = 9,0, B = 1,5', AD: 5e-5 * L * 1000, Dsrc: 'u = c·L (μέση ολίσθηση)', msgs: [M < 6 ? 'για M &lt; 6 η σχέση δεν προτείνεται (μήκος μικρό σε σχέση με το σεισμογενές πάχος)' : ''] }); }
+  }
+  // ---- Blaser et al. 2010 ----
+  {
+    const mk = (k, X, sym, inp) => { const c = BL[k][type], M = (lg(X) - c[0]) / c[1];
+      add({ ref: 'Blaser et al. (2010)', key: 'BL_' + k, group: 'BL', inp, lenType: k === 'L' ? 'RLD' : undefined, scale: 'Mw', M, sig: c[2] / c[1], sigApprox: true,
+        eq: `log ${sym} = ${fmt(c[0], 2)} + ${fmt(c[1], 2)}·M<sub>w</sub> → M<sub>w</sub> = (log ${sym} + ${fmt(-c[0], 2)})/${fmt(c[1], 2)}`, note: `Πίν. ${k === 'L' ? 1 : 2}, ${TYPE_NAME[type]}, ${c[5]}`, msgs: [rangeMsg(X, c[4], sym), rangeMsg(M, c[3], 'M<sub>w</sub>')] }); };
+    mk('L', L, 'L', 'L'); mk('W', W, 'W', 'W');
+  }
+  // ---- Leonard 2014 (interplate) ----
+  {
+    const t = type === 'SS' ? 'SS' : isDS ? 'DS' : null, tt = t || 'DS', app = !!t, nm = tt === 'DS' ? 'interplate, κατά την κλίση' : 'interplate, οριζόντιας μετατόπισης';
+    const [ML, eL] = leonardML(tt, L), [MW, eW] = leonardMW(tt, W), [MA, eA] = leonardMA(tt, A);
+    add({ ref: 'Leonard (2014)', key: 'LE_L', group: 'LE', inp: 'L', lenType: 'RLD', scale: 'Mw', M: ML, sig: NaN, eq: eL, note: `Πίν. 4, ${nm}`, applicable: app, AD: leonardD(tt, 'L', L), Dsrc: 'log D<sub>av</sub> = a + b·log L (Πίν. 3)', msgs: [] });
+    add({ ref: 'Leonard (2014)', key: 'LE_W', group: 'LE', inp: 'W', scale: 'Mw', M: MW, sig: NaN, eq: eW, note: `Πίν. 4, ${nm}` + (tt === 'SS' ? ' · βλ. σημείωση για τον συντελεστή 3,88' : ''), applicable: app, AD: leonardD(tt, 'W', W), Dsrc: 'log D<sub>av</sub> = a + b·log W (Πίν. 3)', msgs: [Number.isFinite(MW) ? '' : 'πλάτος εκτός εύρους'] });
+    add({ ref: 'Leonard (2014)', key: 'LE_A', group: 'LE', inp: 'A', scale: 'Mw', M: MA, sig: NaN, eq: eA, note: `Πίν. 4, ${nm}`, applicable: app, AD: leonardD(tt, 'A', A), Dsrc: `log D<sub>av</sub> = ${tt === 'DS' ? '−4,420' : '−4,432'} + 0,5·log A (A σε m², Πίν. 3)`, msgs: [] });
+  }
+  // ---- Thingbaijam et al. 2017 ----
+  {
+    const c = TH[type], app = !!c, cc = c || TH.N;
+    ['L', 'W', 'A'].forEach(k => {
+      const X = k === 'L' ? L : k === 'W' ? W : A, q = cc[k], M = (lg(X) - q[0]) / q[1], dq = cc['D' + k];
+      add({ ref: 'Thingbaijam et al. (2017)', key: 'TH_' + k, group: 'TH', inp: k, lenType: k === 'L' ? 'RLD' : undefined, scale: 'Mw', M, sig: q[2] / q[1], sigApprox: true,
+        eq: `log ${k} = ${fmt(q[0], 3)} + ${fmt(q[1], 3)}·M<sub>w</sub> → M<sub>w</sub> = (log ${k} + ${fmt(-q[0], 3)})/${fmt(q[1], 3)}`, note: `Πίν. 1, ${cc.name}`, applicable: app,
+        AD: 10 ** (dq[0] + dq[1] * lg(X)), Dsrc: `log D = ${fmt(dq[0], 3)} + ${fmt(dq[1], 3)}·log ${k} (Πίν. 2, μέση ολίσθηση)`, msgs: [rangeMsg(X, q[3], k === 'A' ? 'A' : k), rangeMsg(M, cc.M, 'M<sub>w</sub>')] });
+    });
+  }
+  // ---- Huang et al. 2024 (dip & seismogenic thickness) ----
+  {
+    const zbor = ztor + W * Math.sin(dip * D2R), NZ = zbor / zbsz, M = huangM(A, dip, NZ, ztor);
+    add({ ref: 'Huang et al. (2024)', key: 'HU', group: 'HU', inp: 'A', scale: 'Mw', M, sig: Number.isFinite(M) ? HU.sigma / huangSlope(M, dip) : NaN, sigApprox: true,
+      eq: `log A<sub>e</sub> = (M − 4) + max[d<sub>0</sub>(max(M, M<sub>BP</sub>) − M<sub>BPL</sub>) + d<sub>1</sub>, d<sub>1</sub>] + d<sub>3</sub> + d<sub>4</sub>·NZ<sub>bor</sub>`,
+      note: `εξ. 7–10· M<sub>BP</sub> = ${fmt(HU.c2 + HU.c3 * dip, 3)}, NZ<sub>bor</sub> = ${fmt(NZ, 3)}, ${ztor < 1 ? 'επιφανειακή διάρρηξη' : 'τυφλό ρήγμα'}· αριθμητική αντιστροφή`, NZ, zbor,
+      msgs: [rangeMsg(A, HU.A, 'A'), rangeMsg(M, HU.M, 'M<sub>w</sub>'), rangeMsg(dip, HU.dip, 'δ'), rangeMsg(NZ, HU.NZ, 'NZ<sub>bor</sub>'), rangeMsg(L, [4.9, 371.95], 'L'), rangeMsg(W, [4.8, 45], 'W')] });
+  }
+  // ---- de Melo et al. 2025 (oceanic transform faults, non-ASC) ----
+  {
+    const M = (lg(L) + 3.68) / 0.81;
+    add({ ref: 'de Melo et al. (2025)', key: 'DM', group: 'DM', inp: 'L', lenType: 'RLD', scale: 'Mw', M, sig: NaN, nonASC: true, applicable: type === 'SS' || type === 'ALL',
+      eq: 'log RL = 0,81·M<sub>w</sub> − 3,68 → M<sub>w</sub> = (log RL + 3,68)/0,81', note: 'ωκεάνια ρήγματα μετασχηματισμού (Ατλαντικός)· αντιστροφή', msgs: [rangeMsg(L, [4, 81], 'RL'), rangeMsg(M, [5.6, 7.1], 'M<sub>w</sub>')] });
+  }
+  // applicability for W&C, AJ, BL, HU = all types (they have the selected type or are type-independent)
+  rows.forEach(r => { if (r.applicable === undefined) r.applicable = true; r.D0 = Number.isFinite(r.M) ? slipM0(r.M, A, mu) : NaN; });
+  return { rows, A };
+}
+
+/* ================= geometry ================= */
+function geometry(p) {
+  const { L, W, dip, ztor } = p, dd = p.dipDir, st = norm360(dd - 90);
+  const s = [Math.sin(st * D2R), Math.cos(st * D2R)], d = [Math.sin(dd * D2R), Math.cos(dd * D2R)];
+  const h = W * Math.cos(dip * D2R), v = W * Math.sin(dip * D2R);
+  const P1 = [-L / 2 * s[0], -L / 2 * s[1], ztor], P2 = [L / 2 * s[0], L / 2 * s[1], ztor];
+  const P3 = [P2[0] + h * d[0], P2[1] + h * d[1], ztor + v], P4 = [P1[0] + h * d[0], P1[1] + h * d[1], ztor + v];
+  const off = dip < 90 ? ztor / Math.tan(dip * D2R) : 0;  // surface projection of the up-dip extension
+  const S1 = [P1[0] - off * d[0], P1[1] - off * d[1], 0], S2 = [P2[0] - off * d[0], P2[1] - off * d[1], 0];
+  return { st, dd, s, d, h, v, P: [P1, P2, P3, P4], S: [S1, S2], zbot: ztor + v };
+}
+function destPoint(lat, lon, e, n) {   // spherical Earth, R = 6371.0088 km
+  const R = 6371.0088, dist = Math.hypot(e, n) / R, brg = Math.atan2(e, n), f1 = lat * D2R, l1 = lon * D2R;
+  const f2 = Math.asin(Math.sin(f1) * Math.cos(dist) + Math.cos(f1) * Math.sin(dist) * Math.cos(brg));
+  const l2 = l1 + Math.atan2(Math.sin(brg) * Math.sin(dist) * Math.cos(f1), Math.cos(dist) - Math.sin(f1) * Math.sin(f2));
+  return [f2 * R2D, ((l2 * R2D + 540) % 360) - 180];
+}
+
+
+/* ================= focal mechanism (Aki & Richards 1980; x = N, y = E, z = down) ================= */
+function sdrVectors(st, dp, rk) {
+  const f = st * D2R, d = dp * D2R, l = rk * D2R;
+  const n = [-Math.sin(d) * Math.sin(f), Math.sin(d) * Math.cos(f), -Math.cos(d)];
+  const u = [Math.cos(l) * Math.cos(f) + Math.cos(d) * Math.sin(l) * Math.sin(f), Math.cos(l) * Math.sin(f) - Math.cos(d) * Math.sin(l) * Math.cos(f), -Math.sin(l) * Math.sin(d)];
+  return { n, u };
+}
+function vecToSdr(n, u) {   // plane with normal n, slip u → strike, dip, rake
+  if (n[2] > 0) { n = n.map(x => -x); u = u.map(x => -x); }
+  const dip = Math.acos(Math.min(1, Math.max(-1, -n[2]))) * R2D;
+  let st;
+  if (Math.abs(n[2]) > 1 - 1e-12) st = norm360(Math.atan2(u[1], u[0]) * R2D);   // horizontal plane: strike undefined, take slip direction
+  else st = norm360(Math.atan2(-n[0], n[1]) * R2D);
+  const f = st * D2R, sd = Math.sin(dip * D2R);
+  let rk = Math.atan2(sd > 1e-12 ? -u[2] / sd : 0, u[0] * Math.cos(f) + u[1] * Math.sin(f)) * R2D;
+  if (rk <= -180) rk += 360;
+  return [st, dip, rk];
+}
+function axisTP(v) { if (v[2] < 0) v = v.map(x => -x); const h = Math.hypot(v[0], v[1]); return [h < 1e-9 ? NaN : norm360(Math.atan2(v[1], v[0]) * R2D), Math.atan2(v[2], h) * R2D]; }   // trend undefined for a vertical axis
+function mechanism(st, dp, rk) {
+  const { n, u } = sdrVectors(st, dp, rk), r2 = Math.SQRT1_2;
+  const T = [(n[0] + u[0]) * r2, (n[1] + u[1]) * r2, (n[2] + u[2]) * r2], P = [(n[0] - u[0]) * r2, (n[1] - u[1]) * r2, (n[2] - u[2]) * r2];
+  const B = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+  return { n, u, np1: [norm360(st), dp, rk], np2: vecToSdr(u, n), T: axisTP(T), P: axisTP(P), B: axisTP(B) };
+}
+function rakeClass(rk) {
+  const a = Math.abs(rk);
+  if (a <= 30) return ['SS', 'Οριζόντιας μετατόπισης, αριστερόστροφο'];
+  if (a >= 150) return ['SS', 'Οριζόντιας μετατόπισης, δεξιόστροφο'];
+  if (rk >= 60 && rk <= 120) return ['R', 'Ανάστροφο'];
+  if (rk <= -60 && rk >= -120) return ['N', 'Κανονικό'];
+  return ['O', `Πλάγιο: ${rk > 0 ? 'ανάστροφο' : 'κανονικό'} με ${a < 90 ? 'αριστερόστροφη' : 'δεξιόστροφη'} οριζόντια συνιστώσα`];
+}
+// lower hemisphere, equal-area: direction r (N,E,D) with D ≥ 0 → (x right = E, y down = S) in unit circle
+const eaProj = r => { const k = 1 / Math.sqrt(1 + r[2]); return [r[1] * k, -r[0] * k]; };   // ρ = √2·sin(θ/2) with θ from vertical, normalised to 1
+function eaInv(x, y) { const rho2 = x * x + y * y; if (rho2 > 1) return null; const D = 1 - rho2, k = Math.sqrt(1 + D); return [-y * k, x * k, D]; }
+let BBC = null;
+function bbImage(n, u, px, col) {   // raster of the compressional quadrants as a data URL
+  if (!BBC) BBC = document.createElement('canvas');
+  BBC.width = BBC.height = px; const ctx = BBC.getContext('2d'), im = ctx.createImageData(px, px), c = px / 2, rgb = col;
+  for (let j = 0; j < px; j++) for (let i = 0; i < px; i++) {
+    const x = (i + 0.5 - c) / c, y = (j + 0.5 - c) / c, r = eaInv(x, y), k = (j * px + i) * 4;
+    if (!r) { im.data[k + 3] = 0; continue; }
+    const v = (r[0] * n[0] + r[1] * n[1] + r[2] * n[2]) * (r[0] * u[0] + r[1] * u[1] + r[2] * u[2]);
+    if (v > 0) { im.data[k] = rgb[0]; im.data[k + 1] = rgb[1]; im.data[k + 2] = rgb[2]; } else { im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; }
+    im.data[k + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0); return BBC.toDataURL('image/png');
+}
+function planePath(nrm, cx, cy, R) {   // great circle of the plane with normal nrm, lower hemisphere
+  let a = nrm.slice(); if (a[2] > 0) a = a.map(x => -x);
+  // two orthonormal vectors in the plane: horizontal strike vector h and down-dip vector
+  let h = [-a[1], a[0], 0]; const hl = Math.hypot(h[0], h[1]); if (hl < 1e-9) h = [1, 0, 0]; else h = [h[0] / hl, h[1] / hl, 0];
+  const g = [a[1] * h[2] - a[2] * h[1], a[2] * h[0] - a[0] * h[2], a[0] * h[1] - a[1] * h[0]], gg = g[2] < 0 ? g.map(x => -x) : g;
+  const pts = []; for (let i = 0; i <= 180; i++) { const t = i * D2R, r = [h[0] * Math.cos(t) + gg[0] * Math.sin(t), h[1] * Math.cos(t) + gg[1] * Math.sin(t), h[2] * Math.cos(t) + gg[2] * Math.sin(t)]; const q = eaProj(r); pts.push(`${(cx + q[0] * R).toFixed(2)},${(cy + q[1] * R).toFixed(2)}`); }
+  return 'M' + pts.join(' L');
+}
+function drawBall(svg, cx, cy, R, M, opt = {}) {
+  const g = el('g', {}, svg);
+  el('circle', { cx, cy, r: R, fill: '#fff' }, g);
+  el('image', { href: bbImage(M.n, M.u, Math.max(120, Math.round(R * 4)), opt.col || [220, 38, 38]), x: cx - R, y: cy - R, width: 2 * R, height: 2 * R, preserveAspectRatio: 'none' }, g);
+  [M.n, M.u].forEach(v => el('path', { d: planePath(v, cx, cy, R), fill: 'none', stroke: '#111827', 'stroke-width': opt.thin ? 1 : 1.4 }, g));
+  el('circle', { cx, cy, r: R, fill: 'none', stroke: '#111827', 'stroke-width': opt.thin ? 1.2 : 1.6 }, g);
+  if (opt.axes) [['P', M.P], ['T', M.T]].forEach(([lab, a]) => { const tr = Number.isFinite(a[0]) ? a[0] : 0, r = [Math.cos(a[1] * D2R) * Math.cos(tr * D2R), Math.cos(a[1] * D2R) * Math.sin(tr * D2R), Math.sin(a[1] * D2R)], q = eaProj(r);
+    el('circle', { cx: cx + q[0] * R, cy: cy + q[1] * R, r: 4, fill: lab === 'T' ? '#fff' : '#111827', stroke: '#111827', 'stroke-width': 1.2 }, g);
+    el('text', { x: cx + q[0] * R + 7, y: cy + q[1] * R - 6, 'font-size': 13, 'font-weight': 700, fill: '#111827', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, g, lab); });
+  if (opt.north) { el('line', { x1: cx, y1: cy - R, x2: cx, y2: cy - R - 8, stroke: '#111827', 'stroke-width': 1.4 }, g); el('text', { x: cx - 10, y: cy - R - 6, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#111827' }, g, 'Β'); }
+  return g;
+}
+
+/* ================= drawing: map ================= */
+function niceStep(span, n) { const raw = span / n, p = 10 ** Math.floor(lg(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function drawMap(p, G) {
+  const s = $('gMap'); s.innerHTML = ''; s.setAttribute('viewBox', p.useRk ? '0 0 780 500' : '0 0 640 500');
+  const pts = [...G.P, ...G.S, [0, 0]], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const span = Math.max(x1 - x0, y1 - y0, 4) * 1.25, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const X0 = 40, Y0 = 20, Wd = 560, Hd = 440, sc = Math.min(Wd, Hd) / span, ox = X0 + Wd / 2, oy = Y0 + Hd / 2;
+  const fx = x => ox + (x - cx) * sc, fy = y => oy - (y - cy) * sc;
+  const xmin = cx - Wd / 2 / sc, xmax = cx + Wd / 2 / sc, ymin = cy - Hd / 2 / sc, ymax = cy + Hd / 2 / sc, stp = niceStep(Math.max(xmax - xmin, ymax - ymin), 8);
+  const g = el('g', {}, s);
+  for (let x = Math.ceil(xmin / stp) * stp; x <= xmax; x += stp) { el('line', { x1: fx(x), y1: Y0, x2: fx(x), y2: Y0 + Hd, stroke: Math.abs(x) < 1e-9 ? '#cbd5e1' : '#eef0f3' }, g); el('text', { x: fx(x), y: Y0 + Hd + 15, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, g, fmt(x, stp < 1 ? 1 : 0)); }
+  for (let y = Math.ceil(ymin / stp) * stp; y <= ymax; y += stp) { el('line', { x1: X0, y1: fy(y), x2: X0 + Wd, y2: fy(y), stroke: Math.abs(y) < 1e-9 ? '#cbd5e1' : '#eef0f3' }, g); el('text', { x: X0 - 6, y: fy(y) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, g, fmt(y, stp < 1 ? 1 : 0)); }
+  el('rect', { x: X0, y: Y0, width: Wd, height: Hd, fill: 'none', stroke: '#9ca3af' }, s);
+  el('text', { x: X0 + Wd / 2, y: Y0 + Hd + 32, 'text-anchor': 'middle', 'font-size': 12, fill: '#374151' }, s, 'Ανατολή (km)');
+  el('text', { x: 12, y: Y0 + Hd / 2, 'text-anchor': 'middle', 'font-size': 12, fill: '#374151', transform: `rotate(-90 12 ${Y0 + Hd / 2})` }, s, 'Βορράς (km)');
+  const P = G.P;
+  el('polygon', { points: P.map(q => `${fx(q[0])},${fy(q[1])}`).join(' '), fill: 'rgba(220,38,38,.14)', stroke: '#b91c1c', 'stroke-width': 1.2 }, s);
+  el('line', { x1: fx(P[2][0]), y1: fy(P[2][1]), x2: fx(P[3][0]), y2: fy(P[3][1]), stroke: '#7f1d1d', 'stroke-width': 1.6, 'stroke-dasharray': '7 5' }, s);
+  if (p.ztor > 0 && p.dip < 90) { el('line', { x1: fx(G.S[0][0]), y1: fy(G.S[0][1]), x2: fx(G.S[1][0]), y2: fy(G.S[1][1]), stroke: '#b91c1c', 'stroke-width': 1, 'stroke-dasharray': '3 4' }, s);
+    el('text', { x: (fx(G.S[0][0]) + fx(G.S[1][0])) / 2, y: (fy(G.S[0][1]) + fy(G.S[1][1])) / 2 - 6, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#991b1b', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, 'προέκταση στην επιφάνεια'); }
+  el('line', { x1: fx(P[0][0]), y1: fy(P[0][1]), x2: fx(P[1][0]), y2: fy(P[1][1]), stroke: '#dc2626', 'stroke-width': 3.2 }, s);
+  // dip ticks
+  const nT = 7, tl = Math.min(14, 0.06 * Math.min(Wd, Hd));
+  for (let i = 1; i <= nT; i++) { const t = i / (nT + 1), x = P[0][0] + (P[1][0] - P[0][0]) * t, y = P[0][1] + (P[1][1] - P[0][1]) * t;
+    el('line', { x1: fx(x), y1: fy(y), x2: fx(x) + tl * G.d[0], y2: fy(y) - tl * G.d[1], stroke: '#dc2626', 'stroke-width': 2 }, s); }
+  // dip label
+  const mid = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2];
+  el('text', { x: fx(mid[0]) + (tl + 14) * G.d[0], y: fy(mid[1]) - (tl + 14) * G.d[1] + 4, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: '#991b1b', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, `${fmt(p.dip, 0)}°`);
+  P.forEach((q, i) => { el('circle', { cx: fx(q[0]), cy: fy(q[1]), r: 3.5, fill: '#111827' }, s);
+    const dx = fx(q[0]) - ox, dy = fy(q[1]) - oy, dl = Math.hypot(dx, dy) || 1; el('text', { x: fx(q[0]) + 12 * dx / dl, y: fy(q[1]) + 12 * dy / dl + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#111827', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, String(i + 1)); });
+  // north arrow + scale
+  const nx = X0 + Wd - 28, ny = Y0 + 46; el('path', { d: `M${nx},${ny - 26} l9,24 l-9,-6 l-9,6 z`, fill: '#111827' }, s); el('text', { x: nx, y: ny + 14, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#111827' }, s, 'Β');
+  const sb = stp, sx = X0 + 14, sy = Y0 + Hd - 16; el('line', { x1: sx, y1: sy, x2: sx + sb * sc, y2: sy, stroke: '#111827', 'stroke-width': 3 }, s); el('text', { x: sx + sb * sc / 2, y: sy - 6, 'text-anchor': 'middle', 'font-size': 11, fill: '#111827', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, `${fmt(sb, sb < 1 ? 1 : 0)} km`);
+  el('text', { x: X0 + 10, y: Y0 + 18, 'font-size': 11.5, fill: '#374151', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, `Παράταξη ${fmt(G.st, 0)}° · Διεύθυνση κλίσης ${fmt(G.dd, 0)}° · Κλίση ${fmt(p.dip, 0)}°` + (p.useRk ? ` · Rake ${fmt(p.rake, 0)}°` : ''));
+  if (p.useRk) { const M = mechanism(G.st, p.dip, p.rake); drawBall(s, 700, 110, 58, M, { north: true, thin: true });
+    el('text', { x: 700, y: 192, 'text-anchor': 'middle', 'font-size': 11, fill: '#374151' }, s, 'Μηχανισμός γένεσης');
+    el('text', { x: 700, y: 207, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#6b7280' }, s, '(κάτω ημισφαίριο)');
+    el('text', { x: 700, y: 226, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#6b7280' }, s, `${fmt(M.np1[0], 0)}/${fmt(M.np1[1], 0)}/${fmt(M.np1[2], 0)}`); }
+}
+
+/* ================= drawing: 3D ================= */
+let VIEW = { az: 210, el: 30 };
+function draw3D(p, G) {
+  const s = $('g3d'); s.innerHTML = '';
+  const az = V('vAz') * D2R, elv = V('vEl') * D2R;
+  const r = [-Math.cos(az), Math.sin(az), 0], fh = [-Math.sin(az), -Math.cos(az), 0];
+  const u = [fh[0] * Math.sin(elv), fh[1] * Math.sin(elv), Math.cos(elv)];   // (E, N, Up)
+  const pr = q => { const E = q[0], N = q[1], U = -q[2]; return [E * r[0] + N * r[1] + U * r[2], -(E * u[0] + N * u[1] + U * u[2])]; };
+  const R = Math.max(p.L / 2, G.h, 2) * 1.25;
+  const box = [[-R, -R, 0], [R, -R, 0], [R, R, 0], [-R, R, 0]], all = [...box, ...G.P].map(pr);
+  const minx = Math.min(...all.map(q => q[0])), maxx = Math.max(...all.map(q => q[0])), miny = Math.min(...all.map(q => q[1])), maxy = Math.max(...all.map(q => q[1]));
+  const sc = Math.min(600 / (maxx - minx), 400 / (maxy - miny)), ox = 320 - (minx + maxx) / 2 * sc, oy = 24 - miny * sc;
+  s.setAttribute('viewBox', `0 0 640 ${Math.ceil((maxy - miny) * sc + 48)}`);
+  const T = q => { const a = pr(q); return [ox + a[0] * sc, oy + a[1] * sc]; }, pts = A => A.map(q => T(q).join(',')).join(' ');
+  // fault plane (below ground, drawn first so that the translucent ground covers it)
+  el('polygon', { points: pts(G.P), fill: 'rgba(220,38,38,.40)', stroke: '#7f1d1d', 'stroke-width': 1.4 }, s);
+  [2, 3].forEach(i => { const a = T(G.P[i]), b = T([G.P[i][0], G.P[i][1], 0]); el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#6b7280', 'stroke-dasharray': '3 3' }, s); });
+  if (p.ztor > 0) [0, 1].forEach(i => { const a = T(G.P[i]), b = T([G.P[i][0], G.P[i][1], 0]); el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#6b7280', 'stroke-dasharray': '3 3' }, s); });
+  // ground
+  el('polygon', { points: pts(box), fill: 'rgba(203,213,225,.55)', stroke: '#94a3b8' }, s);
+  const stp = niceStep(2 * R, 6);
+  for (let x = Math.ceil(-R / stp) * stp; x <= R; x += stp) { const a = T([x, -R, 0]), b = T([x, R, 0]); el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#cbd5e1', 'stroke-width': 0.7 }, s); }
+  for (let y = Math.ceil(-R / stp) * stp; y <= R; y += stp) { const a = T([-R, y, 0]), b = T([R, y, 0]); el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#cbd5e1', 'stroke-width': 0.7 }, s); }
+  // north arrow on ground
+  const n0 = T([R * 0.8, R * 0.55, 0]), n1 = T([R * 0.8, R * 0.95, 0]);
+  el('line', { x1: n0[0], y1: n0[1], x2: n1[0], y2: n1[1], stroke: '#111827', 'stroke-width': 2 }, s); el('text', { x: n1[0], y: n1[1] - 5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#111827' }, s, 'Β');
+  // surface projection
+  const proj = G.P.map(q => [q[0], q[1], 0]);
+  el('polygon', { points: pts(proj), fill: 'rgba(220,38,38,.12)', stroke: '#b91c1c', 'stroke-dasharray': '5 4' }, s);
+  const a0 = T(G.P[0]), a1 = T(G.P[1]); el('line', { x1: a0[0], y1: a0[1], x2: a1[0], y2: a1[1], stroke: '#dc2626', 'stroke-width': 3, 'stroke-dasharray': p.ztor > 0 ? '6 4' : 'none' }, s);
+  if (p.useRk) { const { u } = sdrVectors(G.st, p.dip, p.rake), c = [0, 1, 2].map(k => (G.P[0][k] + G.P[1][k] + G.P[2][k] + G.P[3][k]) / 4), len = Math.min(p.L, p.W) * 0.35;
+    const tip = [c[0] + u[1] * len, c[1] + u[0] * len, c[2] + u[2] * len], a = T(c), b = T(tip), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 4) { el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#1d4ed8', 'stroke-width': 3 }, s);
+      el('path', { d: `M${b[0]},${b[1]} L${b[0] - 11 * Math.cos(ang - 0.4)},${b[1] - 11 * Math.sin(ang - 0.4)} L${b[0] - 11 * Math.cos(ang + 0.4)},${b[1] - 11 * Math.sin(ang + 0.4)} Z`, fill: '#1d4ed8' }, s);
+      el('text', { x: b[0] + 6, y: b[1] + 4, 'font-size': 11, fill: '#1d4ed8', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, 'ολίσθηση οροφής'); } }
+  G.P.forEach((q, i) => { const a = T(q); el('text', { x: a[0] + 6, y: a[1] - 5, 'font-size': 11.5, 'font-weight': 700, fill: '#111827', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, String(i + 1)); });
+  const b3 = T(G.P[2]); el('text', { x: b3[0] + 6, y: b3[1] + 14, 'font-size': 11, fill: '#374151', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, `βάθος ${fmt(G.zbot, 1)} km`);
+}
+(function () { const s = $('g3d'); let dr = null;
+  s.addEventListener('pointerdown', e => { dr = { x: e.clientX, y: e.clientY, az: V('vAz'), el: V('vEl') }; s.setPointerCapture(e.pointerId); s.style.cursor = 'grabbing'; });
+  s.addEventListener('pointermove', e => { if (!dr) return; setV('vAz', norm360(Math.round(dr.az - (e.clientX - dr.x) * 0.5))); setV('vEl', Math.max(5, Math.min(85, Math.round(dr.el + (e.clientY - dr.y) * 0.3)))); recalc(); });
+  const end = () => { dr = null; s.style.cursor = 'grab'; }; s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end); })();
+
+/* ================= drawing: section ================= */
+function drawSec(p, G) {
+  const s = $('gSec'); s.innerHTML = '';
+  const zmax = Math.max(G.zbot, p.zbsz) * 1.12, xmin = Math.min(-2, -0.15 * Math.max(G.h, 5)), xmax = Math.max(G.h, 3) * 1.15 + 1;
+  const X0 = 56, Y0 = 40, Wd = 560, Hd = 240, sc = Math.min(Wd / (xmax - xmin), Hd / zmax), xmax2 = xmin + Wd / sc;
+  const fx = x => X0 + (x - xmin) * sc, fz = z => Y0 + z * sc;
+  el('rect', { x: X0, y: Y0, width: Wd, height: Hd, fill: 'none', stroke: '#e5e7eb' }, s);
+  const stp = niceStep(zmax, 5);
+  for (let z = 0; z <= zmax + 1e-9; z += stp) { if (fz(z) > Y0 + Hd) break; el('line', { x1: X0, y1: fz(z), x2: X0 + Wd, y2: fz(z), stroke: '#f1f5f9' }, s); el('text', { x: X0 - 6, y: fz(z) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, s, fmt(z, stp < 1 ? 1 : 0)); }
+  el('text', { x: 14, y: Y0 + Hd / 2, 'text-anchor': 'middle', 'font-size': 12, fill: '#374151', transform: `rotate(-90 14 ${Y0 + Hd / 2})` }, s, 'Βάθος (km)');
+  el('line', { x1: X0, y1: fz(0), x2: X0 + Wd, y2: fz(0), stroke: '#374151', 'stroke-width': 2 }, s);
+  if (fz(p.zbsz) <= Y0 + Hd) { el('line', { x1: X0, y1: fz(p.zbsz), x2: X0 + Wd, y2: fz(p.zbsz), stroke: '#2563eb', 'stroke-dasharray': '6 4' }, s); el('text', { x: X0 + Wd - 6, y: fz(p.zbsz) - 5, 'text-anchor': 'end', 'font-size': 11, fill: '#1d4ed8' }, s, `βάση σεισμογενούς ζώνης ${fmt(p.zbsz, 1)} km`); }
+  const a = [fx(0), fz(p.ztor)], b = [fx(G.h), fz(G.zbot)];
+  if (p.ztor > 0 && p.dip < 90) el('line', { x1: fx(-p.ztor / Math.tan(p.dip * D2R)), y1: fz(0), x2: a[0], y2: a[1], stroke: '#b91c1c', 'stroke-dasharray': '3 4' }, s);
+  el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#dc2626', 'stroke-width': 3.5 }, s);
+  el('line', { x1: b[0], y1: fz(0), x2: b[0], y2: b[1], stroke: '#9ca3af', 'stroke-dasharray': '3 3' }, s);
+  // dimension W cos δ at surface
+  el('line', { x1: a[0], y1: fz(0) - 10, x2: b[0], y2: fz(0) - 10, stroke: '#6b7280' }, s); el('text', { x: (a[0] + b[0]) / 2, y: fz(0) - 14, 'text-anchor': 'middle', 'font-size': 11, fill: '#374151' }, s, `W·cosδ = ${fmt(G.h, 2)} km`);
+  el('text', { x: (a[0] + b[0]) / 2 + 10, y: (a[1] + b[1]) / 2 - 4, 'font-size': 12, 'font-weight': 700, fill: '#991b1b', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, s, `W = ${fmt(p.W, 1)} km`);
+  // dip arc
+  const ra = 34, ang = p.dip * D2R; el('path', { d: `M${a[0] + ra},${a[1]} A${ra},${ra} 0 0 1 ${a[0] + ra * Math.cos(ang)},${a[1] + ra * Math.sin(ang)}`, fill: 'none', stroke: '#374151' }, s);
+  el('line', { x1: a[0], y1: a[1], x2: a[0] + ra + 14, y2: a[1], stroke: '#9ca3af' }, s);
+  el('text', { x: a[0] + ra + 6, y: a[1] + 16, 'font-size': 12, fill: '#111827' }, s, `δ = ${fmt(p.dip, 0)}°`);
+  el('text', { x: b[0] + 6, y: b[1] + 4, 'font-size': 11, fill: '#374151' }, s, `Z = ${fmt(G.zbot, 2)} km`);
+  el('text', { x: X0 + Wd / 2, y: Y0 + Hd + 32, 'text-anchor': 'middle', 'font-size': 12, fill: '#374151' }, s, `Απόσταση κατά τη διεύθυνση κλίσης ${fmt(G.dd, 0)}° (km)`);
+  const xs = niceStep(xmax2 - xmin, 8);
+  for (let x = Math.ceil(xmin / xs) * xs; x <= xmax2 + 1e-9; x += xs) el('text', { x: fx(x), y: Y0 + Hd + 14, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, s, fmt(x, 0));
+}
+
+
+function drawMech(p, G) {
+  $('bbOff').hidden = p.useRk; $('bbOn').hidden = !p.useRk;
+  if (!p.useRk) { RES_M = null; return; }
+  const M = mechanism(G.st, p.dip, p.rake), s = $('gBB'); s.innerHTML = ''; RES_M = M;
+  drawBall(s, 170, 172, 135, M, { axes: true, north: true });
+  const cl = rakeClass(p.rake), t = (a, d) => fmt(a, d), ln = [
+    ['Επίπεδο 1 (ρήγμα)', `${t(M.np1[0], 0)}° / ${t(M.np1[1], 0)}° / ${t(M.np1[2], 0)}°`],
+    ['Επίπεδο 2 (βοηθητικό)', `${t(M.np2[0], 0)}° / ${t(M.np2[1], 0)}° / ${t(M.np2[2], 0)}°`],
+    ['Άξονας P (τάση/βύθιση)', `${t(M.P[0], 0)}° / ${t(M.P[1], 0)}°`], ['Άξονας T', `${t(M.T[0], 0)}° / ${t(M.T[1], 0)}°`], ['Άξονας B', `${t(M.B[0], 0)}° / ${t(M.B[1], 0)}°`]];
+  let y = 60; el('text', { x: 345, y: 34, 'font-size': 13, 'font-weight': 700, fill: '#111827' }, s, cl[1]);
+  el('text', { x: 345, y: 50, 'font-size': 11, fill: '#6b7280' }, s, 'παράταξη / κλίση / rake');
+  ln.forEach(([a, b]) => { y += 26; el('text', { x: 345, y, 'font-size': 12, fill: '#374151' }, s, a); el('text', { x: 620, y, 'text-anchor': 'end', 'font-size': 12.5, 'font-weight': 700, fill: '#111827' }, s, b); });
+  $('bbTab').innerHTML = '<thead><tr><th></th><th>Παράταξη (°)</th><th>Κλίση (°)</th><th>Rake (°)</th></tr></thead><tbody>'
+    + `<tr><td>Επίπεδο 1 (ρήγμα)</td><td>${t(M.np1[0], 1)}</td><td>${t(M.np1[1], 1)}</td><td>${t(M.np1[2], 1)}</td></tr><tr><td>Επίπεδο 2 (βοηθητικό)</td><td>${t(M.np2[0], 1)}</td><td>${t(M.np2[1], 1)}</td><td>${t(M.np2[2], 1)}</td></tr></tbody>`
+    + '<thead><tr><th></th><th>Τάση (°)</th><th>Βύθιση (°)</th><th></th></tr></thead><tbody>'
+    + [['P (συμπίεση)', M.P], ['T (εφελκυσμός)', M.T], ['B (ουδέτερος)', M.B]].map(([a, v]) => `<tr><td>${a}</td><td>${t(v[0], 1)}</td><td>${t(v[1], 1)}</td><td></td></tr>`).join('') + '</tbody>';
+  const sel = p.type, al = [];
+  if (sel !== 'ALL' && cl[0] !== 'O' && cl[0] !== sel) al.push(`Η γωνία ολίσθησης αντιστοιχεί σε ρήγμα «${cl[1].toLowerCase()}», ενώ ο τύπος που επιλέχθηκε για τις εμπειρικές σχέσεις είναι «${TYPE_NAME[sel]}».`);
+  if (cl[0] === 'O') al.push(`Πλάγια ολίσθηση: επιλέξτε τον τύπο ρήγματος για τις εμπειρικές σχέσεις ανάλογα με την κύρια συνιστώσα (ή «όλοι οι τύποι»).`);
+  $('rkAl').innerHTML = al.join('<br>');
+}
+let RES_M = null;
+
+/* ================= charts ================= */
+const COL = { L: '#1d4ed8', A: '#15803d', W: '#c2410c' };
+function chartM(rows) {
+  const s = $('cM'); s.innerHTML = '';
+  const R = rows.filter(r => Number.isFinite(r.M)), n = R.length, X0 = 300, Wd = 560, rh = 24, Y0 = 16;
+  s.setAttribute('viewBox', `0 0 900 ${Math.max(140, Y0 + n * rh + 56)}`);
+  if (!n) return;
+  const lo = Math.floor(Math.min(...R.map(r => r.M - (r.sig || 0))) * 2) / 2 - 0.25, hi = Math.ceil(Math.max(...R.map(r => r.M + (r.sig || 0))) * 2) / 2 + 0.25;
+  const fx = m => X0 + (m - lo) / (hi - lo) * Wd, H = n * rh;
+  for (let m = Math.ceil(lo * 2) / 2; m <= hi + 1e-9; m += 0.5) { el('line', { x1: fx(m), y1: Y0, x2: fx(m), y2: Y0 + H, stroke: '#eef0f3' }, s); el('text', { x: fx(m), y: Y0 + H + 15, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, s, fmt(m, 1)); }
+  el('rect', { x: X0, y: Y0, width: Wd, height: H, fill: 'none', stroke: '#9ca3af' }, s);
+  el('text', { x: X0 + Wd / 2, y: Y0 + H + 34, 'text-anchor': 'middle', 'font-size': 12, fill: '#374151' }, s, 'Μέγεθος (Mw ή Ms)');
+  R.forEach((r, i) => { const y = Y0 + (i + 0.5) * rh, c = COL[r.inp];
+    el('text', { x: X0 - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#374151' }, s, r.clab);
+    if (r.sig > 0) el('line', { x1: fx(r.M - r.sig), y1: y, x2: fx(r.M + r.sig), y2: y, stroke: c, 'stroke-width': 1.6 }, s);
+    el(r.scale === 'Ms' ? 'rect' : 'circle', r.scale === 'Ms' ? { x: fx(r.M) - 4.5, y: y - 4.5, width: 9, height: 9, fill: r.ok ? c : '#fff', stroke: c, 'stroke-width': 1.8 } : { cx: fx(r.M), cy: y, r: 4.8, fill: r.ok ? c : '#fff', stroke: c, 'stroke-width': 1.8 }, s); });
+  el('text', { x: X0, y: Y0 + H + 48, 'font-size': 10.5, fill: '#6b7280' }, s, 'κύκλος: Mw · τετράγωνο: Ms');
+}
+function chartD(rows) {
+  const s = $('cD'); s.innerHTML = '';
+  const R = rows.filter(r => [r.AD, r.MD, r.D0].some(v => Number.isFinite(v) && v > 0)), n = R.length, X0 = 300, Wd = 560, rh = 24, Y0 = 16;
+  s.setAttribute('viewBox', `0 0 900 ${Math.max(140, Y0 + n * rh + 56)}`);
+  if (!n) return;
+  const vals = R.flatMap(r => [r.AD, r.MD, r.D0]).filter(v => Number.isFinite(v) && v > 0);
+  const lo = 10 ** Math.floor(lg(Math.min(...vals))), hi = 10 ** Math.ceil(lg(Math.max(...vals)));
+  const fx = v => X0 + (lg(v) - lg(lo)) / (lg(hi) - lg(lo)) * Wd, H = n * rh;
+  for (let e = lg(lo); e <= lg(hi) + 1e-9; e++) [1, 2, 5].forEach(m => { const v = m * 10 ** e; if (v < lo * 0.999 || v > hi * 1.001) return; el('line', { x1: fx(v), y1: Y0, x2: fx(v), y2: Y0 + H, stroke: m === 1 ? '#e5e7eb' : '#f3f4f6' }, s); el('text', { x: fx(v), y: Y0 + H + 15, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#6b7280' }, s, v >= 1 ? fmt(v, 0) : fmt(v, v >= 0.1 ? 1 : v >= 0.01 ? 2 : 3)); });
+  el('rect', { x: X0, y: Y0, width: Wd, height: H, fill: 'none', stroke: '#9ca3af' }, s);
+  el('text', { x: X0 + Wd / 2, y: Y0 + H + 34, 'text-anchor': 'middle', 'font-size': 12, fill: '#374151' }, s, 'Μετατόπιση (m, λογαριθμική κλίμακα)');
+  R.forEach((r, i) => { const y = Y0 + (i + 0.5) * rh;
+    el('text', { x: X0 - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#374151' }, s, r.clab);
+    if (Number.isFinite(r.D0) && r.D0 > 0) el('path', { d: `M${fx(r.D0)},${y - 5} l5,5 l-5,5 l-5,-5 z`, fill: '#9ca3af' }, s);
+    if (Number.isFinite(r.AD) && r.AD > 0) el('circle', { cx: fx(r.AD), cy: y, r: 4.8, fill: '#1d4ed8' }, s);
+    if (Number.isFinite(r.MD) && r.MD > 0) el('circle', { cx: fx(r.MD), cy: y, r: 4.8, fill: '#fff', stroke: '#dc2626', 'stroke-width': 2 }, s); });
+  el('text', { x: X0, y: Y0 + H + 48, 'font-size': 10.5, fill: '#6b7280' }, s, 'μπλε: μέση (AD) · κόκκινο κενό: μέγιστη (MD) · γκρι: από M0');
+}
+
+/* ================= main ================= */
+let RES = null;
+const SHORT = { WC: 'W&C 1994', PC: 'P&C 2004', PZ: 'Papazachos 2004', AJ: 'A&J 1998', BL: 'Blaser 2010', LE: 'Leonard 2014', TH: 'Thingbaijam 2017', HU: 'Huang 2024', DM: 'de Melo 2025' };
+function params() {
+  const mode = $('aMode').value, a = V('iA');
+  return { type: $('fType').value, L: V('iL'), W: V('iW'), dip: V('iD'), dipDir: mode === 'dd' ? norm360(a) : norm360(a + 90), ztor: V('iZt'), zbsz: V('iZs'), mu: V('iMu'), mode, angle: a, useRk: $('useRk').checked, rake: V('iRk') };
+}
+function recalc() {
+  const p = params(), al = [];
+  if (![p.L, p.W, p.dip, p.dipDir, p.ztor, p.zbsz, p.mu].every(Number.isFinite) || p.L <= 0 || p.W <= 0 || p.dip <= 0 || p.dip > 90 || p.mu <= 0 || p.zbsz <= 0 || p.ztor < 0) { $('gAl').innerHTML = 'Συμπληρώστε έγκυρες τιμές (L, W &gt; 0, 0 &lt; δ ≤ 90°, Z<sub>tor</sub> ≥ 0).'; return; }
+  const G = geometry(p);
+  if (G.zbot > p.zbsz + 1e-9) al.push(`Το κάτω όριο του ρήγματος (${fmt(G.zbot, 1)} km) βρίσκεται κάτω από τη βάση της σεισμογενούς ζώνης (${fmt(p.zbsz, 1)} km): ελέγξτε το πλάτος W ή την κλίση.`);
+  if (p.W > p.L) al.push('Το πλάτος είναι μεγαλύτερο από το μήκος (λόγος L/W &lt; 1), κάτι ασυνήθιστο για σεισμικές διαρρήξεις.');
+  if (p.type === 'SS' && p.dip < 60) al.push('Για ρήγμα οριζόντιας μετατόπισης αναμένεται απότομη κλίση (συνήθως &gt; 60°).');
+  if (p.type === 'R' && p.dip > 70) al.push('Για ανάστροφο ρήγμα η κλίση είναι ασυνήθιστα μεγάλη.');
+  if (p.type === 'N' && (p.dip < 30 || p.dip > 75)) al.push('Τα κανονικά ρήγματα έχουν συνήθως κλίση 30°–75°.');
+  $('gAl').innerHTML = al.join('<br>');
+  $('gKv').innerHTML = kv('Εμβαδόν A = L·W', fmt(p.L * p.W, 1), 'km²') + kv('Παράταξη / Δ. κλίσης', `${fmt(G.st, 0)}° / ${fmt(G.dd, 0)}°`, '', 'κανόνας δεξιού χεριού') + kv('Πλάτος προβολής W·cosδ', fmt(G.h, 2), 'km') + kv('Βάθος κάτω ορίου', fmt(G.zbot, 2), 'km', `L/W = ${fmt(p.L / p.W, 2)}`);
+  $('iRk').disabled = $('iRk_r').disabled = !p.useRk;
+  if (p.useRk && !(Number.isFinite(p.rake) && p.rake >= -180 && p.rake <= 180)) { $('rkAl').innerHTML = 'Η γωνία ολίσθησης πρέπει να είναι από −180° έως 180°.'; p.useRk = false; } else $('rkAl').innerHTML = '';
+  drawMap(p, G); draw3D(p, G); drawSec(p, G); drawMech(p, G);
+  // results
+  const C = compute(p), showNA = $('showNA').checked, nonASC = $('nonASC').checked;
+  const rows = C.rows.filter(r => (r.applicable || showNA) && (!r.nonASC || nonASC));
+  rows.forEach(r => { r.short = SHORT[r.group]; r.inpLab = r.inp === 'L' ? (r.lenType || 'L') : r.inp; r.clab = `${r.short} – ${r.inpLab}${r.tag ? ' ' + r.tag : ''}`; });
+  RES = { p, G, rows, all: C.rows };
+  const IN = { L: `L = ${fmt(p.L, 1)} km`, W: `W = ${fmt(p.W, 1)} km`, A: `A = ${fmt(C.A, 1)} km²` };
+  let h = '<thead><tr><th>Σχέση</th><th>Είσοδος</th><th>Εξίσωση</th><th>Μέγεθος</th><th>±σ</th><th>Μέση μετατόπιση (m)</th><th>Μέγιστη μετατόπιση (m)</th><th>D από M<sub>0</sub> (m)</th><th>Έλεγχος</th></tr></thead><tbody>';
+  let last = '';
+  rows.forEach(r => {
+    const first = r.ref !== last; last = r.ref;
+    const D = (v, flag) => Number.isFinite(v) ? fmt(v, v < 0.1 ? 3 : 2) + (flag ? '<sup>*</sup>' : '') : '–';
+    h += `<tr${first ? ' style="border-top:2px solid #d1d5db"' : ''}${r.applicable ? '' : ' style="opacity:.55"'}><td>${first ? `<b>${r.ref}</b><br>` : ''}<small>${r.note}</small></td><td>${r.inpLab}<br><small>${IN[r.inp]}</small></td><td><small>${r.eq}</small></td>`
+      + `<td><b>${fmt(r.M, 2)}</b> <small>${r.scale === 'Ms' ? 'M<sub>s</sub>' : 'M<sub>w</sub>'}</small></td><td>${Number.isFinite(r.sig) ? (r.sigApprox ? '≈' : '') + fmt(r.sig, 2) : '–'}</td>`
+      + `<td>${D(r.AD, r.Dflag)}</td><td>${D(r.MD, r.Dflag)}${r.MDvert ? '<br><small>κατακόρυφη</small>' : ''}</td><td>${D(r.D0)}</td>`
+      + `<td>${r.applicable ? '' : '<span class="tag">άλλος τύπος</span> '}${r.ok ? '<span class="tag g">εντός εύρους</span>' : r.msgs.map(m => `<small style="color:#b45309">⚠ ${m}</small>`).join('<br>')}${r.Dsrc ? `<br><small style="color:#6b7280">D: ${r.Dsrc}</small>` : ''}${r.Dflag ? `<br><small style="color:#b45309">* ${r.Dflag}</small>` : ''}</td></tr>`;
+  });
+  $('rTab').innerHTML = h + '</tbody>';
+  // summary
+  const mw = rows.filter(r => r.applicable && !r.nonASC && r.scale === 'Mw' && Number.isFinite(r.M));
+  const med = a => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+  const S = k => { const a = mw.filter(r => r.inp === k).map(r => r.M); return a.length ? [med(a), Math.min(...a), Math.max(...a), a.length] : null; };
+  const sL = S('L'), sA = S('A'), sW = S('W'), sAll = mw.map(r => r.M), sOk = mw.filter(r => r.ok).map(r => r.M);
+  const kvS = (lab, s) => s ? kv(lab, fmt(s[0], 2), 'M<sub>w</sub>', `${fmt(s[1], 2)}–${fmt(s[2], 2)} (${s[3]} σχέσεις)`) : kv(lab, '–', '');
+  $('rKv').innerHTML = kvS('Διάμεσος από μήκος', sL) + kvS('Διάμεσος από εμβαδόν', sA) + kvS('Διάμεσος από πλάτος', sW) + kv('Διάμεσος όλων (εντός εύρους)', fmt(med(sOk.length ? sOk : sAll), 2), 'M<sub>w</sub>', `${sOk.length} από ${sAll.length} εκτιμήσεις M<sub>w</sub>`);
+  $('rNote').innerHTML = `Τύπος ρήγματος: <b>${TYPE_NAME[p.type]}</b>. Οι διάμεσοι τιμές αφορούν μόνο εκτιμήσεις M<sub>w</sub> σχέσεων για ενεργές επιφανειακές πηγές του φλοιού που ισχύουν για τον επιλεγμένο τύπο (οι εκτιμήσεις M<sub>s</sub> των Ambraseys &amp; Jackson και Pavlides &amp; Caputo δεν συμμετέχουν). Οι εκτιμήσεις από το πλάτος είναι οι λιγότερο αξιόπιστες, γιατί το πλάτος κορεννύεται στο σεισμογενές πάχος. «≈σ»: τυπική απόκλιση της αρχικής σχέσης διαιρεμένη με την κλίση της (αντιστροφή). «D από M<sub>0</sub>»: μέση ολίσθηση D = M<sub>0</sub>/(μ·A) με μ = ${fmt(p.mu, 0)} GPa και το εμβαδόν που δόθηκε· για M<sub>s</sub> θεωρείται M<sub>s</sub> ≈ M<sub>w</sub>.`
+    + (p.type === 'ALL' ? ' Για «όλους τους τύπους» δεν εφαρμόζονται οι σχέσεις των Papazachos et al., Leonard και Thingbaijam et al., που δίνονται μόνο ανά τύπο ρήγματος.' : '')
+    + (p.type === 'R' ? ' Για ανάστροφα ρήγματα οι σχέσεις μετατόπισης των Wells &amp; Coppersmith δεν είναι στατιστικά σημαντικές (*).' : '');
+  chartM(rows); chartD(rows);
+  // vertices
+  const lat = num($('p_lat').value), lon = num($('p_lon').value), geo = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  RES.geo = geo ? { lat, lon } : null;
+  $('bGeo').disabled = $('bKml').disabled = !geo;
+  let v = `<thead><tr><th>Κορυφή</th><th>E (km)</th><th>N (km)</th><th>Βάθος (km)</th>${geo ? '<th>Γεωγρ. πλάτος (°)</th><th>Γεωγρ. μήκος (°)</th>' : ''}</tr></thead><tbody>`;
+  const lab = ['1 (πάνω όριο)', '2 (πάνω όριο)', '3 (κάτω όριο)', '4 (κάτω όριο)'];
+  G.P.forEach((q, i) => { const c = geo ? destPoint(lat, lon, q[0], q[1]) : null; v += `<tr><td>${lab[i]}</td><td>${fmt(q[0], 3)}</td><td>${fmt(q[1], 3)}</td><td>${fmt(q[2], 2)}</td>${geo ? `<td>${fmt(c[0], 5)}</td><td>${fmt(c[1], 5)}</td>` : ''}</tr>`; });
+  $('vTab').innerHTML = v + '</tbody>';
+}
+
+/* ================= export ================= */
+function download(name, text, type) { const b = new Blob([text], { type }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function exportProps() { const p = RES.p, G = RES.G; return { name: $('p_name').value || 'Ρήγμα', type: TYPE_NAME[p.type], length_km: p.L, width_km: p.W, strike_deg: +G.st.toFixed(1), dip_direction_deg: +G.dd.toFixed(1), dip_deg: p.dip, top_depth_km: p.ztor, rake_deg: p.useRk ? p.rake : null, bottom_depth_km: +G.zbot.toFixed(3), area_km2: +(p.L * p.W).toFixed(2) }; }
+const fileBase = () => (($('p_name').value || 'fault').trim().replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, '_') || 'fault');
+$('bGeo').onclick = () => { if (!RES || !RES.geo) return; const { lat, lon } = RES.geo, c = RES.G.P.map(q => destPoint(lat, lon, q[0], q[1])), ring = [...c, c[0]].map(q => [+q[1].toFixed(6), +q[0].toFixed(6)]);
+  const tr = [0, 1].map(i => [+c[i][1].toFixed(6), +c[i][0].toFixed(6)]), props = exportProps();
+  const gj = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: Object.assign({ part: 'surface projection of fault plane' }, props), geometry: { type: 'Polygon', coordinates: [ring] } }, { type: 'Feature', properties: Object.assign({ part: 'upper edge (trace)' }, props), geometry: { type: 'LineString', coordinates: tr } }] };
+  download(fileBase() + '.geojson', JSON.stringify(gj, null, 2), 'application/geo+json'); };
+$('bKml').onclick = () => { if (!RES || !RES.geo) return; const { lat, lon } = RES.geo, c = RES.G.P.map(q => destPoint(lat, lon, q[0], q[1])), props = exportProps();
+  const co = [...c, c[0]].map(q => `${q[1].toFixed(6)},${q[0].toFixed(6)},0`).join(' '), tr = [0, 1].map(i => `${c[i][1].toFixed(6)},${c[i][0].toFixed(6)},0`).join(' ');
+  const desc = Object.entries(props).map(([k, v]) => `${k}: ${v}`).join('\n');
+  const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(props.name)}</name>\n<Style id="poly"><LineStyle><color>ff1c1cb9</color><width>2</width></LineStyle><PolyStyle><color>551c1cdc</color></PolyStyle></Style>\n<Style id="trace"><LineStyle><color>ff2626dc</color><width>4</width></LineStyle></Style>\n<Placemark><name>${esc(props.name)} – προβολή επιφάνειας ρήγματος</name><description>${esc(desc)}</description><styleUrl>#poly</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>${co}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n<Placemark><name>${esc(props.name)} – πάνω όριο (ίχνος)</name><styleUrl>#trace</styleUrl><LineString><tessellate>1</tessellate><coordinates>${tr}</coordinates></LineString></Placemark>\n</Document></kml>\n`;
+  download(fileBase() + '.kml', kml, 'application/vnd.google-earth.kml+xml'); };
+
+/* ================= equations list ================= */
+(function () {
+  const E = [];
+  const s = t => E.push(['s', t]), q = (k, m) => E.push([k, m]);
+  s('Wells &amp; Coppersmith (1994) — M<sub>w</sub>, παγκόσμια δεδομένα (Πίν. 2A, 2B, 2C)');
+  q('M από SRL', 'M = a + b·log SRL · SS: 5,16 + 1,12 · R: 5,00 + 1,22 · N: 4,86 + 1,32 · Όλοι: 5,08 + 1,16 (σ = 0,28 / 0,28 / 0,34 / 0,28)');
+  q('M από RLD', 'SS: 4,33 + 1,49 · R: 4,49 + 1,49 · N: 4,34 + 1,54 · Όλοι: 4,38 + 1,49 (σ = 0,24 / 0,26 / 0,31 / 0,26)');
+  q('M από RW', 'SS: 3,80 + 2,59 · R: 4,37 + 1,95 · N: 4,04 + 2,11 · Όλοι: 4,06 + 2,25 (σ = 0,45 / 0,32 / 0,31 / 0,41)');
+  q('M από RA', 'SS: 3,98 + 1,02 · R: 4,33 + 0,90 · N: 3,93 + 1,02 · Όλοι: 4,07 + 0,98 (σ = 0,23 / 0,25 / 0,25 / 0,24)');
+  q('Μετατόπιση από M', 'log MD = a + b·M · SS: −7,03 + 1,03 · R: −1,84 + 0,29* · N: −5,90 + 0,89 · Όλοι: −5,46 + 0,82 · log AD: SS −6,32 + 0,90 · R −0,74 + 0,08* · N −4,45 + 0,63 · Όλοι −4,80 + 0,69');
+  q('Μετατόπιση από SRL', 'log MD = a + b·log SRL · SS: −1,69 + 1,16 · R: −0,44 + 0,42* · N: −1,98 + 1,51 · Όλοι: −1,38 + 1,02 · log AD: SS −1,70 + 1,04 · R −0,60 + 0,31* · N −1,99 + 1,24 · Όλοι −1,43 + 0,88 (* μη σημαντική σε επίπεδο 95 %)');
+  s('Pavlides &amp; Caputo (2004) — M<sub>s</sub>, κανονικά ρήγματα του Αιγαίου (M<sub>s</sub> 5,6–7,2)');
+  q('Βέλτιστη προσαρμογή', 'M<sub>s</sub> = 0,90·log SRL + 5,48 (εξ. 1) · log MVD = 1,14·M<sub>s</sub> − 7,82 (εξ. 4, MVD σε m)');
+  q('Περιβάλλουσες', 'άνω: M<sub>s</sub> = 1,00·log SRL + 5,60 (εξ. 5) · κάτω: M<sub>s</sub> = 1,42·log SRL + 4,36 (εξ. 7)');
+  s('Papazachos et al. (2004) — M<sub>w</sub>, υπεπιφανειακές παράμετροι');
+  q('Οριζόντιας μετατόπισης (6,0 ≤ M ≤ 8,0)', 'log L = 0,59M − 2,30 (σ = 0,14) · log S = 0,82M − 2,79 (σ = 0,19) · log w = 0,23M − 0,49 · log u = 0,68M − 2,59 (u σε cm)');
+  q('Κατά την κλίση, ηπειρωτικά (6,0 ≤ M ≤ 7,5)', 'log L = 0,50M − 1,86 (σ = 0,13) · log S = 0,78M − 2,56 (σ = 0,21) · log w = 0,28M − 0,70 · log u = 0,72M − 2,82 (u σε cm)');
+  q('Χρήση', 'Οι σχέσεις δίνουν τη διάσταση συναρτήσει του M· για την εκτίμηση του M αντιστρέφονται: M = (log X − a)/b.');
+  s('Ambraseys &amp; Jackson (1998) — Ανατολική Μεσόγειος, όλοι οι μηχανισμοί');
+  q('M<sub>s</sub> από L', 'M<sub>s</sub> = 5,13 + 1,14·log L (εξ. 2, ορθογώνια, σ = 0,15) · M<sub>s</sub> = 5,27 + 1,04·log L (εξ. 3, σ = 0,22) · M<sub>s</sub> = 5,06 + 1,42·log L − 0,14·(log L)² (εξ. 5)');
+  q('M<sub>w</sub> με κλίση', 'M = (1/B)·log(μcd/sinθ) − A/B + (2/B)·log L (εξ. 10) με μ = 3·10<sup>10</sup> N/m², c = u/L = 5·10<sup>−5</sup>, A = 9,0, B = 1,5· εδώ d/sinθ = W. Για d = 15 km και θ = 90° δίνει M<sub>w</sub> = 4,9 + 1,33·log L (εξ. 11).');
+  q('Μετατόπιση', 'R ≈ 5,0 (± 4,0)·10<sup>−5</sup>·L (μέγιστη συνισταμένη μετατόπιση, ανεξάρτητα από τον μηχανισμό)');
+  s('Blaser et al. (2010) — log X = a + b·M<sub>w</sub> (Πίν. 1, 2)');
+  q('Χρησιμοποιούνται', 'R (continental): log L = −2,17 + 0,54M, log W = −1,83 + 0,45M · N (προτεινόμενες, ορθογώνιες): log L = −1,91 + 0,52M, log W = −1,20 + 0,36M · SS (continental): log L = −2,55 + 0,62M, log W = −0,75 + 0,27M · Όλοι (continental): log L = −2,26 + 0,57M, log W = −1,14 + 0,34M');
+  q('Σχόλιο', 'Για ανάστροφα, οριζόντιας μετατόπισης και «όλους» επιλέγονται τα ηπειρωτικά (continental) υποσύνολα, ώστε να αποκλείονται οι σεισμοί ζωνών υποβύθισης· για κανονικά δεν υπάρχει τέτοιο υποσύνολο και χρησιμοποιείται η προτεινόμενη ορθογώνια σχέση. Οι σχέσεις αντιστρέφονται για τον υπολογισμό του M<sub>w</sub>.');
+  s('Leonard (2014) — interplate (ενεργές πηγές του φλοιού), Πίν. 3 και 4');
+  q('Κατά την κλίση (N, R)', 'M<sub>w</sub> = 4,00 + log A · M<sub>w</sub> = 4,00 + 2,0·log L (L ≤ 5,4 km) και 4,24 + 1,667·log L (L &gt; 5,4 km) · M<sub>w</sub> = 3,63 + 2,5·log W (W &gt; 5,4 km)');
+  q('Οριζόντιας μετατόπισης', 'M<sub>w</sub> = 3,99 + log A · M<sub>w</sub> = 4,17 + 1,667·log L (3,4–45 km) και 5,27 + log L (&gt; 45 km) · M<sub>w</sub> = 3,88 + 2,5·log W (3,4–19 km)');
+  q('Μέση ολίσθηση (m)', 'log D<sub>av</sub> = −4,420 + 0,5·log A (κλίση) / −4,432 + 0,5·log A (οριζ.), A σε m² · από L και W οι αντίστοιχες τμηματικές σχέσεις του Πίν. 3 (L, W σε m)');
+  q('Σημείωση', 'Για τα οριζόντιας μετατόπισης, ο συντελεστής 3,88 της σχέσης M<sub>w</sub>–W του Πίν. 4 διαφέρει από τον 3,73 που προκύπτει από τον Πίν. 3 (log M<sub>0</sub> = 3,441 + 3,75·log W και M<sub>w</sub> = (log M<sub>0</sub> − 9,1)/1,5). Η εφαρμογή χρησιμοποιεί την τιμή του Πίν. 4 όπως δημοσιεύτηκε.');
+  s('Thingbaijam et al. (2017) — γενική ορθογώνια παλινδρόμηση (Πίν. 1, 2)');
+  q('Ανάστροφα (shallow crustal)', 'log L = −2,693 + 0,614M · log W = −1,669 + 0,435M · log A = −4,362 + 1,049M · log D = −1,456 + 0,975·log L = −1,022 + 0,767·log W = −1,213 + 0,429·log A');
+  q('Κανονικά', 'log L = −1,722 + 0,485M · log W = −0,829 + 0,323M · log A = −2,551 + 0,808M · log D = −2,302 + 1,302·log L = −3,698 + 2,512·log W = −2,779 + 0,858·log A');
+  q('Οριζόντιας μετατόπισης', 'log L = −2,943 + 0,681M · log W = −0,543 + 0,261M · log A = −3,486 + 0,942M · log D = −1,473 + 0,789·log L = −3,092 + 2,391·log W = −1,875 + 0,593·log A');
+  s('Huang et al. (2024) — εμβαδόν με επίδραση κλίσης και σεισμογενούς πάχους');
+  q('Εξίσωση', 'log A<sub>e</sub> = (M − 4) + max[d<sub>0</sub>(max(M, M<sub>BP</sub>) − M<sub>BPL</sub>) + d<sub>1</sub>, d<sub>1</sub>] + d<sub>3</sub> + d<sub>4</sub>·NZ<sub>bor</sub> (εξ. 7–10)');
+  q('Συντελεστές', 'M<sub>BP</sub> = 7,17 − 0,0105·δ (εξ. 3) · M<sub>BPL</sub> = M<sub>BP</sub> + 1,371 · d<sub>0</sub> = −0,215, d<sub>1</sub> = −0,068 · d<sub>3</sub>, d<sub>4</sub> = −0,248, 0,408 (Z<sub>tor</sub> &lt; 1 km) ή −0,269, 0,296 (τυφλό) · σ = 0,2411');
+  q('NZ<sub>bor</sub>', 'NZ<sub>bor</sub> = Z<sub>bor</sub>/Z<sub>BSZ</sub>, Z<sub>bor</sub> = Z<sub>tor</sub> + W·sinδ. Οι συγγραφείς χρησιμοποιούν Z<sub>BSZ</sub> = 19,3 (Καλιφόρνια), 27,4 (Ταϊβάν), 20,4 (Ιαπωνία) και 35,0 km (λοιπές περιοχές) ή τιμή για το συγκεκριμένο ρήγμα, αν είναι γνωστή. Το M<sub>w</sub> βρίσκεται με αριθμητική αντιστροφή (διχοτόμηση).');
+  s('de Melo et al. (2025) — ωκεάνια ρήγματα μετασχηματισμού (όχι ASC)');
+  q('Σχέση', 'log RL = 0,81(± 0,07)·M<sub>w</sub> − 3,68(± 0,42), CC = 0,96, 5,6 ≤ M<sub>w</sub> ≤ 7,1');
+  s('Γεωμετρία και σεισμική ροπή');
+  q('Προσανατολισμός', 'Παράταξη = διεύθυνση κλίσης − 90° (κανόνας δεξιού χεριού: το ρήγμα κλίνει δεξιά όταν κοιτάμε κατά την παράταξη)');
+  q('Πολύγωνο', 'Κορυφές 1, 2 = κέντρο ∓ (L/2)·ŝ σε βάθος Z<sub>tor</sub> · 3, 4 = 2, 1 + W·cosδ·d̂ σε βάθος Z<sub>tor</sub> + W·sinδ (ŝ, d̂ μοναδιαία διανύσματα παράταξης και διεύθυνσης κλίσης)');
+  q('Γεωγραφικές συντεταγμένες', 'Σφαιρική Γη, R = 6371,0088 km, τύπος του σημείου προορισμού (αζιμούθιο και απόσταση από το κέντρο του ίχνους)');
+  q('Μηχανισμός γένεσης', 'n = (−sinδ·sinφ, sinδ·cosφ, −cosδ), u = (cosλ·cosφ + cosδ·sinλ·sinφ, cosλ·sinφ − cosδ·sinλ·cosφ, −sinλ·sinδ) σε (Β, Α, κάτω) · T = (n + u)/√2, P = (n − u)/√2, B = n × u · βοηθητικό επίπεδο: κάθετο στο u με ολίσθηση n · συμπίεση όπου (r·n)(r·u) &gt; 0 (Aki &amp; Richards 1980)');
+  q('Ταξινόμηση από rake', '|λ| ≤ 30°: αριστερόστροφο· |λ| ≥ 150°: δεξιόστροφο· 60° ≤ λ ≤ 120°: ανάστροφο· −120° ≤ λ ≤ −60°: κανονικό· ενδιάμεσες τιμές: πλάγια ολίσθηση');
+  q('Μέση ολίσθηση από M<sub>0</sub>', 'log M<sub>0</sub> = 1,5·M<sub>w</sub> + 9,1 (N·m) · D = M<sub>0</sub>/(μ·A)');
+  $('eqList').innerHTML = E.map(([k, m]) => k === 's' ? `<div class="s">${m}</div>` : `<div class="k">${k}</div><div class="m">${m}</div>`).join('');
+})();
+
+/* ================= events, example, print ================= */
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.closest('section') && !t.closest('.card')) return;
+  if (t.type === 'range' && t.id.endsWith('_r')) { const id = t.id.slice(0, -2); $(id).value = String(+(+t.value).toFixed(SL[id] ?? 4)); }
+  else if (t.type === 'number' && $(t.id + '_r')) { const v = num(t.value); if (Number.isFinite(v)) $(t.id + '_r').value = v; }
+  recalc();
+});
+document.addEventListener('change', e => { if (e.target.matches('select, input[type=checkbox]')) recalc(); });
+$('aMode').addEventListener('change', () => { const p = RES ? RES.p : null; if (p) setV('iA', $('aMode').value === 'dd' ? p.dipDir : norm360(p.dipDir - 90)); $('iA').closest('.sl').querySelector('label').textContent = $('aMode').value === 'dd' ? 'Διεύθυνση κλίσης' : 'Παράταξη (κανόνας δεξιού χεριού)'; recalc(); });
+function loadEx() {
+  $('fType').value = 'N'; $('aMode').value = 'dd'; $('iA').closest('.sl').querySelector('label').textContent = 'Διεύθυνση κλίσης';
+  setV('iL', 25); setV('iW', 15); setV('iA', 0); setV('iD', 50); setV('iRk', -90); $('useRk').checked = true; setV('iZt', 0); setV('iZs', 35); setV('iMu', 30); setV('vAz', 210); setV('vEl', 30);
+  $('p_name').value = 'Παράδειγμα κανονικού ρήγματος'; $('p_lat').value = ''; $('p_lon').value = '';
+  $('nonASC').checked = false; $('showNA').checked = false; recalc();
+}
+$('bEx').onclick = loadEx;
+$('bPrint').onclick = () => { const f = id => $(id).value ? esc($(id).value) : '–'; $('printhead').innerHTML = `<b>ΡΗΓΜΑ:</b> ${f('p_name')} · <b>ΚΕΝΤΡΟ:</b> ${f('p_lat')}, ${f('p_lon')} · <b>ΗΜΕΡΟΜΗΝΙΑ:</b> ${f('p_date')}`; window.print(); };
+
+loadEx(); $('p_date').valueAsDate = new Date();
+window.__FP = { mechanism, sdrVectors, vecToSdr, rakeClass, eaProj, eaInv, get RES_M() { return RES_M; }, compute, geometry, destPoint, huangLogA, huangM, leonardML, leonardMW, leonardD, slipM0, params, recalc, setV, get RES() { return RES; } };
+</script>
+</body>
+</html>
